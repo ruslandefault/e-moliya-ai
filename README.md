@@ -1,0 +1,43 @@
+# E-Moliya AI — UI prototipi
+
+E-Moliya sun'iy intellekt tizimining interaktiv UI prototipi (prezentatsiya uchun). Barcha ma'lumotlar demo, backend yo'q.
+
+## Ishga tushirish
+
+`index.html` faylini brauzerda oching. Server shart emas.
+
+Ixtiyoriy, lokal server orqali:
+
+```
+python -m http.server 5178
+```
+
+so'ng `http://localhost:5178` manzilini oching.
+
+## Demo hisoblar (login = parol)
+
+| Login | Rol |
+|---|---|
+| `admin` | Administrator (to'liq huquq) |
+| `rahbar` | Rahbariyat |
+| `hudud` | Hududiy rahbar (Samarqand viloyati) |
+| `revizor` | Revizor |
+| `buxgalter` | Bosh buxgalter |
+
+## Tarkib
+
+| Fayl | Vazifasi |
+|---|---|
+| `index.html` | Lokal ochish uchun sahifa |
+| `artifact.html` | claude.ai Artifact sifatida nashr qilish uchun sahifa |
+| `styles.css`, `auth.css` | Dizayn tokenlari (kun/tun rejimi) va stillar |
+| `core.js` | Yordamchi funksiyalar, ikonkalar, SVG diagrammalar, menyu va routing |
+| `chat.js` | AI Chat javob mexanizmi (demo ssenariylar) |
+| `pages.js` | Asosiy sahifalar: Bosh sahifa, AI Chat, Analitika, Reviziya, Monitoring, Qonunchilik, Xavflar, Topshiriqlar, Ijrochilar, Hisobotlar, Boshqaruv |
+| `extra.js` | Qo'shimcha ekranlar: ma'lumotlar sifati, tashkilotlar taqqoslash, tavsiyalar, affillanganlik, qarzlar yoshi, revizor tasdiqlashi, audit jurnali, menyu qamrovi |
+| `filters.js` | Davr, manba, hudud va tashkilot filtrlari |
+| `auth.js` | Login, rollar, ruxsatlar matritsasi, foydalanuvchilar |
+
+## Eslatma
+
+Bu faqat interfeys. Raqamlar, tashkilotlar va ismlar to'qib chiqarilgan. Login sahifasiga haqiqiy parol kiritmang: hech narsa hech qayerga yuborilmaydi.
