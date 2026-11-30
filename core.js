@@ -204,14 +204,17 @@ function barChart(el, cfg) {
       const v = s.data[i], bx = cx - gw / 2 + si * (bw + gap), by = y(v), bh = Math.max(1, y(0) - by);
       const col = (s.colors && s.colors[i]) || s.color, gr = (cfg.grads && cfg.grads[i]) || s.grad;
       if (gr) defs += `<linearGradient id="${gid}${si}_${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gr[0]}"/><stop offset="1" stop-color="${gr[1]}" stop-opacity=".92"/></linearGradient>`;
-      const rx = Math.min(cfg.rx || 4, bw / 3, bh / 2);
-      g += gr && cfg.rx ? `<path d="M${bx} ${by + bh}V${by + rx}Q${bx} ${by} ${bx + rx} ${by}H${bx + bw - rx}Q${bx + bw} ${by} ${bx + bw} ${by + rx}V${by + bh}Z" fill="url(#${gid}${si}_${i})"/>` : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${rx}" style="fill:${gr ? `url(#${gid}${si}_${i})` : col}"/>`;
+      /* Ustun o'q chizig'idan tekis boshlanadi, faqat tepasi yumaloq */
+      g += `<path class="bar" d="${barPath(bx, by, bw, bh, Math.min(cfg.rx || 5, bw / 3, bh))}" style="fill:${gr ? `url(#${gid}${si}_${i})` : col};--d:${i * 35}ms"/>`;
       if (cfg.labels_on) g += `<text x="${bx + bw / 2}" y="${by - 6}" class="pl" text-anchor="middle">${(cfg.lfmt || yf)(v)}</text>`;
       /* Qiymat ustun ichida, vertikal oq yozuv */
       if (cfg.labels_in && bh > 40) g += `<text x="${bx + bw / 2}" y="${by + 8}" transform="rotate(-90 ${bx + bw / 2} ${by + 8})" text-anchor="end" dominant-baseline="central" class="pl-in">${(cfg.lfmt || yf)(v)}</text>`;
     });
   });
-  el.innerHTML = `<svg width="${W}" height="${H}">${defs ? `<defs>${defs}</defs>` : ''}${g}</svg><div class="tt"></div>`;
+  g += axisBase(pl, W - pr, y(0));
+  /* Birinchi chizishda ustunlar o'qdan yuqoriga o'sib chiqadi */
+  el.innerHTML = `<svg width="${W}" height="${H}" class="${cfg._anim ? '' : 'grow'}">${defs ? `<defs>${defs}</defs>` : ''}${g}</svg><div class="tt"></div>`;
+  cfg._anim = true;
   tipBind(el, n, mx => Math.floor((mx - pl) / slot), i => pl + slot * i + slot / 2,
     i => tipRows(cfg.full ? cfg.full[i] : cfg.labels[i], cfg.series.map(s => ({ c: (s.colors && s.colors[i]) || s.color, n: s.name, v: (cfg.tfmt || (v => fmt(v)))(s.data[i]) }))));
 }
@@ -229,13 +232,24 @@ function waterfall(el, cfg) {
   for (let k = 0; k <= 4; k++) { const v = max * k / 4, yy = y(v); g += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" class="gl"/><text x="${pl - 8}" y="${yy + 4}" class="ax" text-anchor="end">${fmt0(v)}</text>`; }
   bars.forEach((b, i) => {
     const cx = pl + slot * i + slot / 2, col = b.type === 'total' ? 'var(--primary)' : b.v >= 0 ? 'var(--success)' : 'var(--danger)';
-    g += `<rect x="${cx - bw / 2}" y="${y(b.b)}" width="${bw}" height="${Math.max(2, y(b.a) - y(b.b))}" rx="5" style="fill:${col}"/>`;
+    const bh = Math.max(2, y(b.a) - y(b.b));
+    /* Jami ustunlari o'q chizig'idan tekis boshlanadi; oraliq o'zgarishlar "suzib" turadi va punktir bilan ulanadi */
+    g += b.type === 'total' ? `<path class="bar" d="${barPath(cx - bw / 2, y(b.b), bw, bh, 5)}" style="fill:${col};--d:${i * 60}ms"/>` : `<rect class="bar" x="${cx - bw / 2}" y="${y(b.b)}" width="${bw}" height="${bh}" rx="4" style="fill:${col};--d:${i * 60}ms"/>`;
     g += `<text x="${cx}" y="${y(b.b) - 7}" class="pl" text-anchor="middle">${b.type === 'total' ? '' : b.v > 0 ? '+' : ''}${fmt(b.v)}</text>`;
     g += `<text x="${cx}" y="${H - 9}" class="ax" text-anchor="middle">${b.l}</text>`;
     if (i < bars.length - 1) { const nb = bars[i + 1]; const lvl = b.type === 'total' ? b.b : (b.v >= 0 ? b.b : b.a); g += `<line x1="${cx + bw / 2}" x2="${pl + slot * (i + 1) + slot / 2 - bw / 2}" y1="${y(lvl)}" y2="${y(lvl)}" style="stroke:var(--muted);stroke-dasharray:3 3"/>`; void nb; }
   });
-  el.innerHTML = `<svg width="${W}" height="${H}">${g}</svg>`;
+  g += axisBase(pl, W - pr, y(0));
+  el.innerHTML = `<svg width="${W}" height="${H}" class="${cfg._anim ? '' : 'grow'}">${g}</svg>`;
+  cfg._anim = true;
 }
+/* Tagi tekis, tepasi yumaloq ustun */
+function barPath(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h));
+  return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
+}
+/* Ustunlar turadigan asosiy o'q chizig'i */
+const axisBase = (x1, x2, yy) => `<line class="ax-base" x1="${x1}" x2="${x2}" y1="${yy}" y2="${yy}"/>`;
 
 function donutSVG(segs, size = 168, center = '', sw = 20) {
   const r = size / 2 - sw / 2 - 4, C = 2 * Math.PI * r, tot = sum(segs.map(s => s.v)), gap = sw > 24 ? 3 : 2; let acc = 0;
@@ -271,8 +285,14 @@ const legend = items => `<div class="legend">${items.map(i => `<span><i class="$
 
 /* ===================== UI qismlari ===================== */
 function card(id, title, body, right = '', cls = '') {
+  /* cs-fit: kartochka balandligi qatordagi qo'shnisiga teng, sig'magan qismi ichida aylantiriladi */
+  if (/\bcs-fit\b/.test(cls)) body = `<div class="card-b">${body}</div>`;
   return `<section class="card ${cls}" ${id ? `id="${id}"` : ''}><div class="card-h"><h3>${title}</h3><div class="r">${right}</div></div>${body}</section>`;
 }
+/* Ichki aylantiriladigan blok oxiriga yetdimi — pastki soya (davomi bor belgisi) shunga qarab */
+function cbEdge(b) { b.classList.toggle('more', b.scrollHeight - b.scrollTop - b.clientHeight > 4); }
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('card-b')) cbEdge(e.target); }, true);
+window.addEventListener('resize', debounce(() => $$('.card-b').forEach(cbEdge), 150));
 function kpi(k) {
   return `<div class="card kpi"><div class="kpi-top"><span class="kpi-ic" style="color:var(--${k.c});background:var(--${k.c}-soft)">${ic(k.icon, 19)}</span><span class="kpi-l">${k.l}</span></div>
   <div class="kpi-v">${k.v}<small>${k.u || ''}</small></div>
@@ -428,7 +448,7 @@ function route() {
   c.innerHTML = PAGES[state.page].render();
   c.scrollTo({ top: 0, behavior: 'instant' });
   $('#fab').classList.toggle('hide', state.mod === 'chat');
-  setTimeout(() => { if (PAGES[state.page].mount) PAGES[state.page].mount(); if (window.applyFilters) applyFilters(); }, 0);
+  setTimeout(() => { if (PAGES[state.page].mount) PAGES[state.page].mount(); if (window.applyFilters) applyFilters(); $$('.card-b').forEach(cbEdge); }, 0);
 }
 
 function bindGlobal() {

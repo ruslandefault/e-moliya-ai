@@ -79,7 +79,7 @@ PAGES.dashboard = {
     <div class="grid g-kpi" id="s-kpi">${K.map(kpi).join('')}</div>
     <div class="grid g-21">
       ${card('s-dyn', 'Moliyalashtirish va kassa xarajatlari <small>oylik, mlrd so\'m</small>', `<div class="ch" id="ch-dyn"></div>`, legend([{ n: 'Reja', c: 'var(--muted)', t: 'dash' }, { n: 'Moliyalashtirish', c: 'var(--primary)' }, { n: 'Kassa xarajati', c: 'var(--cyan)' }]))}
-      ${card('s-ai', `${ic('zap', 16)} SI tashabbusi bilan aniqlangan holatlar`, ins.map(i => `<div class="ins"><p>${i[1]}</p><div class="meta"><span class="basis">${ic('db', 13)} Asos: ${i[2]}</span><span style="display:flex;gap:6px;align-items:center">${riskBadge(i[0])}<button class="btn btn-sm btn-ghost" data-newaudit>${ic('play', 12)} Reviziya</button></span></div></div>`).join(''), `<span class="badge b-info">Avtomatik · bugun 08:00</span>`, 'ai-card')}
+      ${card('s-ai', `${ic('zap', 16)} SI tashabbusi bilan aniqlangan holatlar`, ins.map(i => `<div class="ins"><p>${i[1]}</p><div class="meta"><span class="basis">${ic('db', 13)} Asos: ${i[2]}</span><span style="display:flex;gap:6px;align-items:center">${riskBadge(i[0])}<button class="btn btn-sm btn-ghost" data-newaudit>${ic('play', 12)} Reviziya</button></span></div></div>`).join(''), `<span class="badge b-info">Avtomatik · bugun 08:00</span>`, 'ai-card cs-fit')}
     </div>
     <div class="grid g-21">
       ${card('s-map', 'Hududlar kesimida moliyaviy holat', `<div class="map-w"><div><div class="tmap" id="tmap"></div>
@@ -87,7 +87,7 @@ PAGES.dashboard = {
         `<div class="seg" id="mapSeg"><button data-m="risk" class="on">Xavf bali</button><button data-m="ih">Ish haqi</button><button data-m="xr">Xaridlar</button><button data-m="use">O'zlashtirish</button></div>`)}
       ${card('s-smeta', "Smeta ijrosi va mablag' qoldig'i <small>mlrd so'm</small>", `<div class="stats"><div class="stat"><span>Yillik reja</span><b>9 670.0</b></div><div class="stat"><span>Kassa xarajati</span><b>7 905.1</b></div><div class="stat on"><span>Ijro</span><b style="color:var(--primary)">81.7%</b></div></div>
         <div style="margin:14px 0 6px">${[['Budjet', 81.6, 'var(--primary)', '6 512.4 / 7 980.0'], ['Budjetdan tashqari', 82.4, 'var(--purple)', '1 392.7 / 1 690.0']].map(b => `<div class="hb" style="grid-template-columns:130px 1fr 52px"><span class="hb-l">${b[0]}<br><small class="sub-t">${b[3]}</small></span><div class="hb-t"><i style="width:${b[1]}%;background:${b[2]}"></i></div><span class="hb-v">${b[1]}%</span></div>`).join('')}</div>
-        <div class="sub-t" style="margin:8px 0 2px">Mablag' qoldig'i harakati</div><div class="ch" id="ch-wf"></div>`)}
+        <div class="sub-t" style="margin:8px 0 2px">Mablag' qoldig'i harakati</div><div class="ch" id="ch-wf"></div>`, '', 'cs-fit')}
     </div>
     <div class="grid g-hc">
       ${card('s-heat', `<span class="card-ic">${ic('bar', 18, 2.2)}</span>Xavf darajasi: yo'nalishlar × oylar`, heatmap(heat, MONTHS.map(m => m.split(' ')[0]), { lw: 110 }), `<button class="btn btn-sm" data-go="risks">Batafsil ${ic('arrowr', 13)}</button>`)}
@@ -96,7 +96,7 @@ PAGES.dashboard = {
     <div class="grid g-21">
       ${card('s-top', 'Eng yuqori xavfli tashkilotlar', `<div class="tbl-w"><table class="tbl"><thead><tr><th>Tashkilot</th><th>Xavf bali</th><th class="num">Kamchiliklar</th><th class="num">Tafovut, mlrd</th><th>Holat</th></tr></thead><tbody>
         ${top.map(t => `<tr class="click" data-go="audit"><td><div class="t-main">${t[0]}</div><div class="t-sub">${regN(t[1])}</div></td><td style="min-width:150px"><div style="display:flex;gap:8px;align-items:center"><div class="pb" style="flex:1"><i style="width:${t[2]}%;background:var(--${t[2] >= 80 ? 'danger' : t[2] >= 72 ? 'orange' : 'warning'})"></i></div><b>${t[2]}</b></div></td><td class="num">${t[3]}</td><td class="num">${fmt(t[4], 2)}</td><td><span class="badge ${t[5]}">${t[6]}</span></td></tr>`).join('')}
-        </tbody></table></div>`, `<button class="btn btn-sm" data-go="audit">Reviziya ${ic('chevr', 13)}</button>`)}
+        </tbody></table></div>`, `<button class="btn btn-sm" data-go="audit">Reviziya ${ic('chevr', 13)}</button>`, 'cs-fit')}
       ${card('s-rev', 'Reviziya va ijro holati', `${[["Toshkent v. — to'liq reviziya (yan–okt)", 68], ["Farg'ona v. — ish haqi reviziyasi", 42], ['Samarqand v. — xaridlar narx tahlili', 91], ["Respublika — qarzdorliklar yoshi", 23]].map(r => `<div class="rev-i"><div class="t">${r[0]}<span>${r[1]}%</span></div><div class="pb"><i style="width:${r[1]}%"></i></div></div>`).join('')}
         <div class="stats" style="margin-top:12px"><div class="stat"><span>Bajarilmagan topshiriqlar</span><b>214</b></div><div class="stat"><span>Muddati o'tgan</span><b style="color:var(--danger)">38</b></div><div class="stat"><span>Bartaraf etildi</span><b style="color:var(--success)">62%</b></div></div>`)}
     </div>`;
@@ -158,7 +158,7 @@ PAGES.chat = {
         <div class="composer">
           <div class="sugg">${sugg.map(s => `<button data-ask="${esc(s)}">${s}</button>`).join('')}</div>
           <div class="comp-box"><textarea id="chatIn" rows="1" placeholder="Savolingizni kiriting… Masalan: 2026-yil xarajatlarini tahlil qil"></textarea>
-            <div class="comp-row"><button class="tb-btn" title="Fayl biriktirish" data-toast="Fayl biriktirish (demo): PDF, Word, Excel">${ic('clipfile', 17)}</button><button class="tb-btn" title="Ovozli so'rov" data-toast="Ovozli so'rov (demo)">${ic('mic', 17)}</button>
+            <div class="comp-row"><button class="tb-btn" id="attachBtn" title="Fayl biriktirish: audio (mp3, wav, ogg, m4a), PDF, Word, Excel">${ic('clipfile', 17)}</button><input type="file" id="attachIn" accept="audio/*,.pdf,.doc,.docx,.xls,.xlsx" hidden><button class="tb-btn mic-btn" id="micBtn" title="Ovozli xabar yozish (Esc — bekor qilish)">${ic('mic', 17)}</button>
             <span class="lang-pill" id="langPill"><b>O'zb</b> · Рус · Eng</span><div class="grow"></div><span class="sub-t" style="margin-right:6px">Enter — yuborish</span><button class="send" id="chatSend" title="Yuborish">${ic('send', 16)}</button></div></div>
         </div>
       </section>
@@ -177,7 +177,7 @@ PAGES.chat = {
     const box = $('#msgs');
     const draw = () => {
       const mounts = [];
-      box.innerHTML = CHAT.msgs.length ? CHAT.msgs.map(m => { if (m.role === 'user') return userMsgHTML(m.text); const r = aiMsgHTML(m.ans); mounts.push(...r.mounts); return r.html; }).join('') : NEW_CHAT_HTML();
+      box.innerHTML = CHAT.msgs.length ? CHAT.msgs.map(m => { if (m.role === 'user') return m.audio ? audioMsgHTML(m) : userMsgHTML(m.text); const r = aiMsgHTML(m.ans); mounts.push(...r.mounts); return r.html; }).join('') : NEW_CHAT_HTML();
       mountCharts(mounts); renderCtx(); box.scrollTop = box.scrollHeight;
     };
     draw();

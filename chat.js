@@ -164,9 +164,11 @@ function renderCtx() {
 /* Xabar yuborish: "fikrlash" qadamlari animatsiyasi bilan */
 function ask(text, box, opts = {}) {
   text = text.trim(); if (!text || !box) return;
-  box.insertAdjacentHTML('beforeend', userMsgHTML(text));
+  /* Ovozli xabar (voice.js): audio pufakcha + transkripsiya */
+  box.insertAdjacentHTML('beforeend', opts.audio ? audioMsgHTML({ text, audio: opts.audio }) : userMsgHTML(text));
   const A = answer(text);
-  if (!opts.mini) CHAT.msgs.push({ role: 'user', text }, { role: 'ai', ans: A });
+  if (opts.audio) A.steps = [`Ovozli xabar matnga aylantirildi (${Math.max(1, Math.round(opts.audio.dur || 0))} s · nutqni aniqlash, ichki server)`, ...A.steps];
+  if (!opts.mini) CHAT.msgs.push({ role: 'user', text, audio: opts.audio }, { role: 'ai', ans: A });
   const tid = uid();
   box.insertAdjacentHTML('beforeend', `<div class="msg ai" id="${tid}"><span class="ai-av">${ic('sparkles', 16, 2)}</span><div class="ai-body"><div class="thinking"></div></div></div>`);
   box.scrollTop = box.scrollHeight;
