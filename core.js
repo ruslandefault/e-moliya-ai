@@ -113,7 +113,8 @@ const CHARTS = [];
 function chart(el, fn, cfg) {
   if (typeof el === 'string') el = document.getElementById(el);
   if (!el) return;
-  if (window.scaleCfg && state.fScale && state.fScale !== 1) scaleCfg(cfg, state.fScale);
+  /* Filtr ulushi: kartochka filtri bo'lsa — o'shaniki, bo'lmasa sahifaniki */
+  if (window.scaleCfg) { const k = window.scaleFor ? scaleFor(el) : state.fScale; if (k && (k !== 1 || cfg._o)) scaleCfg(cfg, k); }
   CHARTS.push({ el, fn, cfg }); fn(el, cfg);
 }
 function redrawCharts() { for (const c of CHARTS) if (c.el.isConnected) c.fn(c.el, c.cfg); }
@@ -173,7 +174,7 @@ function lineChart(el, cfg) {
   if (cfg.endBadge) {
     const bs = cfg.series.map(s => { const i = s.data.length - 1; return { s, v: s.data[i], y: y(s.data[i]) }; }).filter(b => b.v != null).sort((a, b) => a.y - b.y);
     bs.forEach((b, k) => { if (k && b.y - bs[k - 1].y < 20) b.y = bs[k - 1].y + 20; });
-    bs.forEach(b => { const t = (cfg.lfmt || yf)(b.v), w = t.length * 6.6 + 12, bx = Math.min(W - w - 2, x(n - 1) - w / 2); g += `<g class="end-badge"><rect x="${bx}" y="${b.y - 22}" width="${w}" height="18" rx="6" style="fill:${b.s.color}"/><text x="${bx + w / 2}" y="${b.y - 9}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:750">${t}</text></g>`; });
+    bs.forEach(b => { const t = (cfg.lfmt || yf)(b.v), w = t.length * 6.6 + 12, bx = Math.min(W - w - 2, x(n - 1) - w / 2); g += `<g class="end-badge"><rect x="${bx}" y="${b.y - 22}" width="${w}" height="18" rx="6" style="fill:${b.s.color}"/><text x="${bx + w / 2}" y="${b.y - 9}" text-anchor="middle" style="fill:#fff;font-size:calc(11px * var(--fs, 1));font-weight:750">${t}</text></g>`; });
   }
   el.innerHTML = `<svg width="${W}" height="${H}">${defs ? `<defs>${defs}</defs>` : ''}${g}<line class="hover-line" y1="${pt}" y2="${H - pb}" style="display:none"/></svg><div class="tt"></div>`;
   const step = (W - pl - pr) / Math.max(n - 1, 1);
@@ -243,7 +244,7 @@ function donutSVG(segs, size = 168, center = '', sw = 20) {
 }
 function donut(segs, opts = {}) {
   const tot = sum(segs.map(s => s.v)), big = (opts.size || 168) >= 200;
-  const center = `<text x="50%" y="${big ? 49 : 47}%" text-anchor="middle" style="font-size:${big ? 34 : 22}px;font-weight:780;fill:var(--text)">${opts.total || fmt0(tot)}</text><text x="50%" y="${big ? 59 : 60}%" text-anchor="middle" class="ax" style="${big ? 'font-size:13px' : ''}">${opts.label || 'jami'}</text>`;
+  const center = `<text x="50%" y="${big ? 49 : 47}%" text-anchor="middle" style="font-size:calc(${big ? 34 : 22}px * var(--fs, 1));font-weight:780;fill:var(--text)">${opts.total || fmt0(tot)}</text><text x="50%" y="${big ? 59 : 60}%" text-anchor="middle" class="ax" style="${big ? 'font-size:calc(13px * var(--fs, 1))' : ''}">${opts.label || 'jami'}</text>`;
   return `<div class="donut-w${big ? ' big' : ''}">${donutSVG(segs, opts.size || 168, center, opts.sw || 20)}<div class="legend">${segs.map(s => `<span><em><i style="background:${s.c}"></i>${s.n}</em><b>${fmt0(s.v)}${opts.pct ? ` <small class="sub-t">${fmt(s.v / tot * 100)}%</small>` : ''}</b></span>`).join('')}</div></div>`;
 }
 function spark(data, color) {
@@ -338,7 +339,7 @@ let PAGES = {};
 function shell() {
   $('#app').innerHTML = `<div class="app" id="shell">
     <nav class="rail">
-      <a href="#dashboard" class="logo" title="E-moliya nazorat">${ic('sparkles', 22, 2)}</a>
+      <a href="#dashboard" class="logo" title="E-moliyaviy monitoring">${ic('sparkles', 22, 2)}</a>
       ${NAV.filter(n => canAccess(n.id)).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
       <div class="grow"></div>
       <a data-toast="Yordam markazi (demo)"><span class="ri">${ic('help', 19)}</span><span class="rl">Yordam</span></a>
@@ -358,7 +359,7 @@ function renderSub() {
   const pages = (nav.pages || []).filter(pg => canAccess(pg[0]));
   $('#sub').innerHTML = `
     <div class="brand-card">
-      <div class="bc-top"><span class="bc-mark">${ic('shield', 14, 2.4)}</span><span class="t">E-moliya nazorat</span><span class="bc-live" title="Tizim faol"></span></div>
+      <div class="bc-top"><span class="bc-mark">${ic('shield', 14, 2.4)}</span><span class="t">E-moliyaviy monitoring</span><span class="bc-live" title="Tizim faol"></span></div>
       <div class="org"><span class="av">${state.org.av}</span><div class="org-t"><b title="${esc(state.org.t)}">${state.org.t}</b><small>${state.user.role || 'Foydalanuvchi'}</small></div>
         <button class="bc-sw" data-toast="Tashkilot tanlash oynasi (demo)" title="Tashkilotni o'zgartirish" aria-label="Tashkilotni o'zgartirish">${ic('refresh', 15, 2.2)}</button></div>
       <div class="bc-meta">${state.org.s.split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
@@ -383,7 +384,7 @@ function renderTop() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#topbar').innerHTML = `
     <button class="tb-btn" id="toggleSub" title="Panel">${ic('panel', 18)}</button>
-    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliya nazorat</span>${ic('chevr', 14)}${sub ? `<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
+    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliyaviy monitoring</span>${ic('chevr', 14)}${sub ? `<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
     <div class="grow"></div>
     <span class="demo-badge">${ic('info', 13)} Demo ma'lumotlar</span>
     <button class="tb-btn soft" data-go="chat">${ic('sparkles', 16)} <span>AI'dan so'rash</span></button>

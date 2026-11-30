@@ -69,25 +69,25 @@ function renderLogin() {
   state.timers.forEach(clearInterval); state.timers = [];
   document.body.removeAttribute('data-role'); document.body.removeAttribute('data-perm'); document.body.removeAttribute('data-nochat');
   const dark = document.documentElement.dataset.theme === 'dark';
-  const body = `<h2>Tizimga kirish</h2><p class="sub-t" style="font-size:13px;margin:4px 0 18px">Davlat moliya nazorati axborot tizimi</p>
+  const body = `<h2>Tizimga kirish</h2><p class="sub-t" style="font-size:calc(13px * var(--fs, 1));margin:4px 0 18px">Davlat moliya nazorati axborot tizimi</p>
       <div class="seg w100" style="display:flex;margin-bottom:16px" id="authTabs"><button data-t="pwd" class="${AUTH.tab === 'pwd' ? 'on' : ''}" style="flex:1">${ic('lock', 14)} Login va parol</button><button data-t="eri" class="${AUTH.tab === 'eri' ? 'on' : ''}" style="flex:1">${ic('key', 14)} ERI kaliti</button></div>
       <form id="credForm" novalidate style="display:flex;flex-direction:column;gap:14px">
       ${AUTH.tab === 'eri' ? `
         <label class="fld-l">ERI kaliti<div class="inp">${ic('key', 17)}<select id="eriKey">${ERI_KEYS.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('')}</select></div></label>
         <label class="fld-l">Kalit paroli<div class="inp" id="pwBox">${ic('lock', 17)}<input type="password" id="pw" autocomplete="off" placeholder="ERI kaliti paroli"><button type="button" class="tb-btn" id="pwEye" style="height:30px;min-width:30px">${ic('eye', 16)}</button></div><span class="err-t" id="pwErr"></span></label>
-        <div class="note info" style="font-size:12px">${ic('info', 15)}<div>Kalit kompyuteringizdagi E-IMZO dasturi orqali o'qiladi. Demo: istalgan kalit paroli qabul qilinadi.</div></div>`
+        <div class="note info" style="font-size:calc(12px * var(--fs, 1))">${ic('info', 15)}<div>Kalit kompyuteringizdagi E-IMZO dasturi orqali o'qiladi. Demo: istalgan kalit paroli qabul qilinadi.</div></div>`
       : `
         <label class="fld-l">Login<div class="inp" id="lgBox">${ic('users', 17)}<input id="lg" autocomplete="off" placeholder="Masalan: admin"></div><span class="err-t" id="lgErr"></span></label>
         <label class="fld-l">Parol<div class="inp" id="pwBox">${ic('lock', 17)}<input type="password" id="pw" autocomplete="off" placeholder="Parolingiz"><button type="button" class="tb-btn" id="pwEye" style="height:30px;min-width:30px">${ic('eye', 16)}</button></div><span class="err-t" id="pwErr"></span></label>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px"><label style="display:flex;gap:7px;align-items:center;cursor:pointer"><input type="checkbox" style="accent-color:var(--primary)"> Eslab qolish</label><a style="color:var(--primary);font-weight:600;cursor:pointer" id="forgot">Parolni unutdingizmi?</a></div>`}
-        <div class="note danger" id="credErr" style="display:none;font-size:12.5px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:calc(12.5px * var(--fs, 1))"><label style="display:flex;gap:7px;align-items:center;cursor:pointer"><input type="checkbox" style="accent-color:var(--primary)"> Eslab qolish</label><a style="color:var(--primary);font-weight:600;cursor:pointer" id="forgot">Parolni unutdingizmi?</a></div>`}
+        <div class="note danger" id="credErr" style="display:none;font-size:calc(12.5px * var(--fs, 1))"></div>
         <button class="btn btn-p btn-lg" type="submit">${ic('arrowr', 16)} ${AUTH.tab === 'eri' ? 'ERI bilan kirish' : 'Kirish'}</button>
       </form>
-      ${AUTH.tab === 'pwd' ? `<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px"><span class="sub-t" style="font-size:12px;font-weight:600">Demo hisoblar (login = parol), bosing:</span><div class="filter-chips">${Object.entries(DEMO_ACC).map(([k, a]) => `<button type="button" class="fchip" data-acc="${k}"><b>${k}</b> · ${ROLE_DEF[a.role].t}</button>`).join('')}</div></div>` : ''}
-      <div class="note warn" style="font-size:12px;margin-top:14px">${ic('alert', 15)}<div><b>Demo sahifa.</b> Haqiqiy login, parol yoki ERI parolingizni kiritmang. Kiritilgan ma'lumot hech qayerga yuborilmaydi va saqlanmaydi.</div></div>`;
+      ${AUTH.tab === 'pwd' ? `<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px"><span class="sub-t" style="font-size:calc(12px * var(--fs, 1));font-weight:600">Demo hisoblar (login = parol), bosing:</span><div class="filter-chips">${Object.entries(DEMO_ACC).map(([k, a]) => `<button type="button" class="fchip" data-acc="${k}"><b>${k}</b> · ${ROLE_DEF[a.role].t}</button>`).join('')}</div></div>` : ''}
+      <div class="note warn" style="font-size:calc(12px * var(--fs, 1));margin-top:14px">${ic('alert', 15)}<div><b>Demo sahifa.</b> Haqiqiy login, parol yoki ERI parolingizni kiritmang. Kiritilgan ma'lumot hech qayerga yuborilmaydi va saqlanmaydi.</div></div>`;
   $('#app').innerHTML = `<div class="auth">
     <aside class="auth-brand"><div class="auth-glow"></div>
-      <div class="auth-logo"><span>${ic('sparkles', 26, 2)}</span><div><b>E-moliya nazorat</b><small>Intellektual moliyaviy yordamchi va revizor</small></div></div>
+      <div class="auth-logo"><span>${ic('sparkles', 26, 2)}</span><div><b>E-moliyaviy monitoring</b><small>Intellektual moliyaviy yordamchi va revizor</small></div></div>
       <div><h1>Moliyaviy faoliyatni uzluksiz tahlil, nazorat va reviziya</h1><p>E-Moliya ma'lumotlari asosida savollarga javob, avtomatik reviziya, real vaqt monitoringi va qonunchilik nazorati — yagona platformada.</p></div>
       <div class="auth-feat">${[['sparkles', "Tabiiy tilda savol-javob", "o'zbek, rus, ingliz tillari va shevalar"], ['clip', 'Mustaqil reviziya', 'dalillar va manbalar bilan'], ['activity', 'Real vaqt monitoringi', 'xavfli operatsiyalar haqida darhol xabar'], ['scale', 'Qonunchilik nazorati', "operatsiya sanasidagi tahrir bo'yicha"]].map(f => `<div><span>${ic(f[0], 18)}</span><div><b>${f[1]}</b><small>${f[2]}</small></div></div>`).join('')}</div>
       <div class="auth-chips"><span>${ic('server', 13)} Ichki server</span><span>${ic('lock', 13)} Faqat o'qish huquqi</span><span>${ic('shield', 13)} O'zgarmas audit jurnali</span></div>
@@ -95,7 +95,7 @@ function renderLogin() {
     <main class="auth-main">
       <div class="auth-top"><select class="lang-sel" id="authLang">${[['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].map(([v, t]) => `<option value="${v}" ${state.lang === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="tb-btn" id="authTheme" title="${dark ? 'Kunduzgi rejim' : 'Tungi rejim'}">${ic(dark ? 'sun' : 'moon', 18)}</button></div>
       <div class="auth-card">${body}</div>
-      <div class="auth-foot"><span class="demo-badge">${ic('info', 12)} Demo versiya — ma'lumotlar hech qayerga yuborilmaydi</span><span>© 2026 E-moliya nazorat · Yordam: ichki 1-23</span></div>
+      <div class="auth-foot"><span class="demo-badge">${ic('info', 12)} Demo versiya — ma'lumotlar hech qayerga yuborilmaydi</span><span>© 2026 E-moliyaviy monitoring · Yordam: ichki 1-23</span></div>
     </main></div><div class="toasts" id="toasts"></div><div class="modal-wrap" id="modal"></div>`;
   $('#authTheme').onclick = authToggleTheme;
   $('#authLang').onchange = e => { state.lang = e.target.value; toast({ uz: "Til: O'zbekcha", ru: 'Язык: Русский', en: 'Language: English' }[state.lang], 'globe'); };
@@ -212,9 +212,9 @@ PAGES.denied = {
     const nav = NAV.find(n => n.id === state.mod), r = ROLE_DEF[state.role];
     const sub = (nav.pages || []).find(p => p[0] === state.denied);
     return `<div class="card denied"><span class="big">${ic('lock', 34)}</span><h2>Ruxsat yo'q</h2>
-      <p class="sub-t" style="font-size:13.5px">"${sub ? sub[1] : nav.t.uz}" bo'limi <b style="color:var(--text)">${r.t}</b> roli uchun ochiq emas. Ma'lumotlarga kirish vakolatlar asosida cheklangan (TZ 13.4).</p>
+      <p class="sub-t" style="font-size:calc(13.5px * var(--fs, 1))">"${sub ? sub[1] : nav.t.uz}" bo'limi <b style="color:var(--text)">${r.t}</b> roli uchun ochiq emas. Ma'lumotlarga kirish vakolatlar asosida cheklangan (TZ 13.4).</p>
       <div class="acts" style="justify-content:center;margin-top:6px"><a class="btn btn-p" href="${toHash(r.home)}">${ic('dash', 15)} Bosh sahifaga</a><button class="btn" id="askAccess">${ic('send', 15)} Ruxsat so'rash</button><button class="btn" id="swRole2">${ic('refresh', 15)} Rolni almashtirish</button></div>
-      <div class="sub-t" style="font-size:11.5px">Urinish audit jurnalida qayd etildi · ${new Date().toTimeString().slice(0, 5)}</div></div>`;
+      <div class="sub-t" style="font-size:calc(11.5px * var(--fs, 1))">Urinish audit jurnalida qayd etildi · ${new Date().toTimeString().slice(0, 5)}</div></div>`;
   },
   mount() {
     $('#swRole2').onclick = openRoleSwitch;
@@ -250,7 +250,7 @@ PAGES['settings/access'] = {
   },
   users() {
     const rows = USERS.map((u, i) => ({ u, i })).filter(({ u }) => (this.rf === 'all' || u[2] === this.rf) && (!this.q || (u[0] + u[1]).toLowerCase().includes(this.q)));
-    $('#uTbl').innerHTML = `<table class="tbl"><thead><tr><th>Foydalanuvchi</th><th>Rol</th><th>Ma'lumot doirasi</th><th>Holat</th><th>2FA</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody>${rows.map(({ u, i }) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="mini-av" style="width:30px;height:30px;font-size:11px">${u[0].split(' ').map(x => x[0]).join('').replace('.', '')}</span><div><div class="t-main">${u[0]}</div><div class="t-sub mono">${u[1]}</div></div></div></td><td><span class="badge b-info nodot">${ROLE_DEF[u[2]].t}</span></td><td class="sub-t">${u[3]}</td><td>${u[4] ? '<span class="badge b-low">Faol</span>' : '<span class="badge b-crit">Bloklangan</span>'}</td><td>${u[5] ? `<span class="ok-c">${ic('checkc', 16)}</span>` : `<span class="warn-c" title="2FA yoqilmagan">${ic('alert', 16)}</span>`}</td><td class="sub-t">${u[6]}</td><td style="white-space:nowrap"><button class="btn btn-sm" data-eu="${i}">${ic('sliders', 13)} Tahrirlash</button> <button class="btn btn-sm ${u[4] ? 'btn-danger' : ''}" data-bl="${i}" ${u[1] === state.user.login ? 'disabled title="O\'zingizni bloklay olmaysiz"' : ''}>${ic(u[4] ? 'userx' : 'checkc', 13)}</button></td></tr>`).join('') || '<tr><td colspan="7" class="sub-t" style="text-align:center;padding:20px">Topilmadi</td></tr>'}</tbody></table>`;
+    $('#uTbl').innerHTML = `<table class="tbl"><thead><tr><th>Foydalanuvchi</th><th>Rol</th><th>Ma'lumot doirasi</th><th>Holat</th><th>2FA</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody>${rows.map(({ u, i }) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="mini-av" style="width:30px;height:30px;font-size:calc(11px * var(--fs, 1))">${u[0].split(' ').map(x => x[0]).join('').replace('.', '')}</span><div><div class="t-main">${u[0]}</div><div class="t-sub mono">${u[1]}</div></div></div></td><td><span class="badge b-info nodot">${ROLE_DEF[u[2]].t}</span></td><td class="sub-t">${u[3]}</td><td>${u[4] ? '<span class="badge b-low">Faol</span>' : '<span class="badge b-crit">Bloklangan</span>'}</td><td>${u[5] ? `<span class="ok-c">${ic('checkc', 16)}</span>` : `<span class="warn-c" title="2FA yoqilmagan">${ic('alert', 16)}</span>`}</td><td class="sub-t">${u[6]}</td><td style="white-space:nowrap"><button class="btn btn-sm" data-eu="${i}">${ic('sliders', 13)} Tahrirlash</button> <button class="btn btn-sm ${u[4] ? 'btn-danger' : ''}" data-bl="${i}" ${u[1] === state.user.login ? 'disabled title="O\'zingizni bloklay olmaysiz"' : ''}>${ic(u[4] ? 'userx' : 'checkc', 13)}</button></td></tr>`).join('') || '<tr><td colspan="7" class="sub-t" style="text-align:center;padding:20px">Topilmadi</td></tr>'}</tbody></table>`;
     $$('#uTbl [data-eu]').forEach(b => b.onclick = () => this.editUser(+b.dataset.eu));
     $$('#uTbl [data-bl]').forEach(b => b.onclick = () => { const u = USERS[+b.dataset.bl]; u[4] = u[4] ? 0 : 1; toast(u[4] ? `${u[0]} blokdan chiqarildi` : `${u[0]} bloklandi — barcha sessiyalari yopildi`, u[4] ? 'checkc' : 'userx'); this.users(); });
   },
