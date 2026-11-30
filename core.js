@@ -183,7 +183,8 @@ function barChart(el, cfg) {
   const slot = (W - pl - pr) / n, gap = 3;
   const bw = Math.min(cfg.bw || 26, (slot * .72 - (m - 1) * gap) / m), gw = bw * m + (m - 1) * gap;
   const yf = cfg.yfmt || axFmt;
-  let g = '';
+  let g = '', defs = '';
+  const gid = 'bg' + Math.random().toString(36).slice(2, 7);
   const ticks = cfg.ticks || 4;
   for (let k = 0; k <= ticks; k++) { const v = max * k / ticks, yy = y(v); g += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" class="gl"/><text x="${pl - 8}" y="${yy + 4}" class="ax" text-anchor="end">${yf(v)}</text>`; }
   const every = Math.max(1, Math.ceil(n / Math.max(2, (W - pl) / 54)));
@@ -192,12 +193,14 @@ function barChart(el, cfg) {
     if (i % every === 0) g += `<text x="${cx}" y="${H - 9}" class="ax" text-anchor="middle">${l}</text>`;
     cfg.series.forEach((s, si) => {
       const v = s.data[i], bx = cx - gw / 2 + si * (bw + gap), by = y(v), bh = Math.max(1, y(0) - by);
-      const col = (s.colors && s.colors[i]) || s.color;
-      g += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${Math.min(4, bw / 3)}" style="fill:${col}"/>`;
+      const col = (s.colors && s.colors[i]) || s.color, gr = cfg.grads && cfg.grads[i];
+      if (gr) defs += `<linearGradient id="${gid}${si}_${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gr[0]}"/><stop offset="1" stop-color="${gr[1]}" stop-opacity=".92"/></linearGradient>`;
+      const rx = Math.min(cfg.rx || 4, bw / 3, bh / 2);
+      g += gr && cfg.rx ? `<path d="M${bx} ${by + bh}V${by + rx}Q${bx} ${by} ${bx + rx} ${by}H${bx + bw - rx}Q${bx + bw} ${by} ${bx + bw} ${by + rx}V${by + bh}Z" fill="url(#${gid}${si}_${i})"/>` : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${rx}" style="fill:${gr ? `url(#${gid}${si}_${i})` : col}"/>`;
       if (cfg.labels_on) g += `<text x="${bx + bw / 2}" y="${by - 6}" class="pl" text-anchor="middle">${(cfg.lfmt || yf)(v)}</text>`;
     });
   });
-  el.innerHTML = `<svg width="${W}" height="${H}">${g}</svg><div class="tt"></div>`;
+  el.innerHTML = `<svg width="${W}" height="${H}">${defs ? `<defs>${defs}</defs>` : ''}${g}</svg><div class="tt"></div>`;
   tipBind(el, n, mx => Math.floor((mx - pl) / slot), i => pl + slot * i + slot / 2,
     i => tipRows(cfg.full ? cfg.full[i] : cfg.labels[i], cfg.series.map(s => ({ c: (s.colors && s.colors[i]) || s.color, n: s.name, v: (cfg.tfmt || (v => fmt(v)))(s.data[i]) }))));
 }
@@ -223,15 +226,15 @@ function waterfall(el, cfg) {
   el.innerHTML = `<svg width="${W}" height="${H}">${g}</svg>`;
 }
 
-function donutSVG(segs, size = 168, center = '') {
-  const r = size / 2 - 14, C = 2 * Math.PI * r, tot = sum(segs.map(s => s.v)); let acc = 0;
-  const arcs = segs.map(s => { const len = s.v / tot * C; const el = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:${s.c}" stroke-width="20" stroke-dasharray="${Math.max(0, len - 2)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${size / 2} ${size / 2})"><title>${s.n}: ${fmt0(s.v)}</title></circle>`; acc += len; return el; }).join('');
-  return `<svg width="${size}" height="${size}" style="flex:none"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--surface-3)" stroke-width="20"/>${arcs}${center}</svg>`;
+function donutSVG(segs, size = 168, center = '', sw = 20) {
+  const r = size / 2 - sw / 2 - 4, C = 2 * Math.PI * r, tot = sum(segs.map(s => s.v)), gap = sw > 24 ? 3 : 2; let acc = 0;
+  const arcs = segs.map(s => { const len = s.v / tot * C; const el = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:${s.c}" stroke-width="${sw}" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${size / 2} ${size / 2})"><title>${s.n}: ${fmt0(s.v)}</title></circle>`; acc += len; return el; }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex:none;max-width:100%;height:auto"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--surface-3)" stroke-width="${sw}"/>${arcs}${center}</svg>`;
 }
 function donut(segs, opts = {}) {
-  const tot = sum(segs.map(s => s.v));
-  const center = `<text x="50%" y="47%" text-anchor="middle" style="font-size:22px;font-weight:760;fill:var(--text)">${opts.total || fmt0(tot)}</text><text x="50%" y="60%" text-anchor="middle" class="ax">${opts.label || 'jami'}</text>`;
-  return `<div class="donut-w">${donutSVG(segs, opts.size || 168, center)}<div class="legend">${segs.map(s => `<span><em><i style="background:${s.c}"></i>${s.n}</em><b>${fmt0(s.v)}${opts.pct ? ` <small class="sub-t">${fmt(s.v / tot * 100)}%</small>` : ''}</b></span>`).join('')}</div></div>`;
+  const tot = sum(segs.map(s => s.v)), big = (opts.size || 168) >= 200;
+  const center = `<text x="50%" y="${big ? 49 : 47}%" text-anchor="middle" style="font-size:${big ? 34 : 22}px;font-weight:780;fill:var(--text)">${opts.total || fmt0(tot)}</text><text x="50%" y="${big ? 59 : 60}%" text-anchor="middle" class="ax" style="${big ? 'font-size:13px' : ''}">${opts.label || 'jami'}</text>`;
+  return `<div class="donut-w${big ? ' big' : ''}">${donutSVG(segs, opts.size || 168, center, opts.sw || 20)}<div class="legend">${segs.map(s => `<span><em><i style="background:${s.c}"></i>${s.n}</em><b>${fmt0(s.v)}${opts.pct ? ` <small class="sub-t">${fmt(s.v / tot * 100)}%</small>` : ''}</b></span>`).join('')}</div></div>`;
 }
 function spark(data, color) {
   const mn = Math.min(...data), mx = Math.max(...data), n = data.length;
@@ -246,9 +249,10 @@ function hbars(items, o = {}) {
 }
 function heatmap(rows, cols, opts = {}) {
   const lw = opts.lw || 120;
-  let h = `<div class="hm" style="grid-template-columns:${lw}px repeat(${cols.length},minmax(26px,1fr))">`;
-  rows.forEach(r => { h += `<div class="rl">${r.n}</div>` + r.v.map((v, i) => `<div class="c" style="background:${heatColor(v)}" title="${r.n} · ${cols[i]}: ${v}">${v}</div>`).join(''); });
-  h += `<div></div>` + cols.map(c => `<div class="cl">${c}</div>`).join('') + `</div>`;
+  const head = `<div></div>` + cols.map(c => `<div class="cl">${c}</div>`).join('');
+  let h = `<div class="hm" style="grid-template-columns:${lw}px repeat(${cols.length},minmax(26px,1fr))">` + head;
+  rows.forEach(r => { h += `<div class="rl">${r.n}</div>` + r.v.map((v, i) => { const c = heatColor(v); return `<div class="c ${v >= 4 && v < 10 ? 'lt' : ''}" style="background:linear-gradient(180deg, color-mix(in srgb, ${c} 78%, #fff), ${c})" title="${r.n} · ${cols[i]}: ${v}">${v}</div>`; }).join(''); });
+  h += head + `</div>`;
   h += `<div class="hm-legend"><b style="color:var(--text)">Xavf darajasi:</b>${[['var(--hm1)', 'Juda past (1–3)'], ['var(--hm2)', 'Past (4–6)'], ['var(--hm3)', "O'rta (7–9)"], ['var(--hm4)', 'Yuqori (10–14)'], ['var(--hm5)', 'Kritik (15–25)']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
   return h;
 }

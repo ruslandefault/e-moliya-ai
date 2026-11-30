@@ -82,25 +82,57 @@ const CMP_ORGS = [
 ];
 const CMP_MED = [316, 329, 12, 33.4, 105.8, 22, 9, 7.1, 2.5, 14];
 const CMP_MET = [['Xodimlar soni', 'nafar'], ['Shtat birliklari', 'birlik'], ['Vakant lavozimlar', 'birlik'], ['Ish haqi fondi', 'mlrd'], ['1 xodimga ish haqi', 'mln'], ['Ustamalar ulushi', '%'], ['Mukofotlar ulushi', '%'], ['Xaridlar hajmi', 'mlrd'], ['TMZ qoldig\'i', 'mlrd'], ['Qayta hisob-kitoblar', 'ta']];
+ICONS.percent = '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>';
+ICONS.award = '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>';
+ICONS.briefcase = '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>';
+ICONS.idbadge = '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-1a5 5 0 0 1 10 0v1"/>';
+ICONS.archive = '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>';
+/* Har bir ko'rsatkich uchun ikonka va rang */
+const CMP_UI = [['users', 'primary'], ['idbadge', 'success'], ['briefcase', 'orange'], ['wallet', 'danger'], ['coins', 'cyan'], ['percent', 'purple'], ['award', 'warning'], ['cart', 'primary'], ['archive', 'orange'], ['refresh', 'cyan']];
+/* KPI kartochkalar gradientlari (tashkilotlar tartibida, oxirgisi — mediana) */
+const CMP_GRAD = [['#2f6bff', '#1d4fd8'], ['#16b364', '#0e9a55'], ['#8b5cf6', '#6d3fe0'], ['#14b8a6', '#0d9488'], ['#f97316', '#ea580c']];
+const CMP_MED_GRAD = ['#1e40af', '#172f80'];
+const cmpShort = n => n.split(' — ')[0];
+const cmpDev = (v, m) => { const d = Math.abs(v / m - 1); return d > .25 ? 'd' : d > .15 ? 'w' : ''; };
+const cmpWave = (seed, w = 160, h = 34) => {
+  const pts = Array.from({ length: 9 }, (_, i) => [i * w / 8, h * (.35 + .5 * hr(seed, i))]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg class="cmp-wave" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d} L${w} ${h} L0 ${h}Z" fill="rgba(255,255,255,.16)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/></svg>`;
+};
+
 PAGES['analytics/compare'] = {
-  sections: [['c-sel', 'Guruh va tashkilotlar'], ['c-tbl', "Ko'rsatkichlar jadvali"], ['c-ch', 'Diagramma'], ['c-ai', 'SI izohi']],
+  sections: [['c-sel', 'Guruh va tashkilotlar'], ['c-kpi', 'Asosiy raqamlar'], ['c-tbl', "Ko'rsatkichlar jadvali"], ['c-ai', "Asosiy ko'rsatkichlar"], ['c-ch', 'Diagramma']],
   on: [0, 1, 2, 3], met: 4,
   render() {
+    const factors = [['Xodimlar soni va shtat', "±3% — farq yo'q", 'ok'], ['Ish haqi stavkalari', 'Bir xil (yagona tarif setkasi)', 'ok'], ['Vakant lavozimlar', "Me'yorda", 'ok'], ['Ustamalar ulushi', '+12 va +9 foiz punkt', 'bad'], ['Mukofotlar ulushi', '+9 va +8 foiz punkt', 'bad'], ['Qayta hisob-kitoblar', "3.4 va 2.7 baravar ko'p", 'bad']];
+    const parts = [{ n: 'Ustamalar', v: 12, c: 'var(--purple)' }, { n: 'Mukofotlar', v: 9, c: 'var(--warning)' }, { n: 'Qayta hisob-kitoblar', v: 3, c: 'var(--cyan)' }];
     return `${pageHead('compare', 'Tashkilotlar taqqoslash', "Bir xil faoliyatdagi tashkilotlar faoliyat turi, xodimlar soni va moliyalashtirish hajmi hisobga olingan holda solishtiriladi", `<button class="btn btn-p" data-toast="Taqqoslash jadvali Excel ko'rinishida tayyorlandi (demo)">${ic('download', 16)} Eksport</button>`)}
-    ${card('c-sel', "Taqqoslash guruhi", `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <label class="fsel"><span class="fl">Faoliyat turi</span><select data-filter><option>Quyi tashkilotlar · 300–350 xodim (46 ta)</option><option>Hududiy boshqarmalar (14 ta)</option><option>O'quv markazlari (38 ta)</option><option>Tibbiyot muassasalari (52 ta)</option></select></label>
-        <label class="fsel"><span class="fl">Davr</span><select data-filter><option>2026 yan–noy</option><option>2025 yil</option></select></label>
-        <span class="sub-t">Tashkilotlar:</span><div class="filter-chips" id="cmpChips">${CMP_ORGS.map((o, i) => `<button class="fchip ${this.on.includes(i) ? 'on' : ''}" data-i="${i}">${o.n}</button>`).join('')}</div></div>`).replace('class="card "', 'class="card" style="margin-top:4px"')}
-    <div class="grid">
-      ${card('c-tbl', "Ko'rsatkichlar <small>guruh medianasidan og'ish rang bilan</small>", `<div class="tbl-w" id="cmpTbl"></div><div class="legend" style="margin-top:10px"><span><i style="background:var(--warning-soft);border:1px solid var(--warning)"></i>og'ish 15–25%</span><span><i style="background:var(--danger-soft);border:1px solid var(--danger)"></i>og'ish &gt; 25%</span></div>`)}
-    </div>
-    <div class="grid g-12">
-      ${card('c-ai', `${ic('sparkles', 16)} SI izohi: tafovut sabablari`, `<div class="note warn">${ic('alert', 16)}<div><b>Toshkent v.</b> va <b>Farg'ona v.</b> 3-son quyi tashkilotlarida 1 xodimga ish haqi guruh medianasidan <b>+24%</b> va <b>+21%</b> yuqori.</div></div>
-        <div class="sec-t" style="margin:12px 0 6px">Tekshirilgan omillar</div>
-        ${[['Xodimlar soni va shtat', '±3% — farq yo\'q', 'ok'], ['Ish haqi stavkalari', 'Bir xil (yagona tarif setkasi)', 'ok'], ['Vakant lavozimlar', 'Me\'yorda', 'ok'], ['Ustamalar ulushi', '+12 va +9 foiz punkt', 'bad'], ['Mukofotlar ulushi', '+9 va +8 foiz punkt', 'bad'], ['Qayta hisob-kitoblar', '3.4 va 2.7 baravar ko\'p', 'bad']].map(s => `<div class="qa-step"><span class="${s[2] === 'ok' ? 'ok-c' : 'bad-c'}">${ic(s[2] === 'ok' ? 'checkc' : 'xc', 16)}</span><span>${s[0]}</span><span class="res ${s[2] === 'ok' ? 'ok-c' : 'bad-c'}">${s[1]}</span></div>`).join('')}
-        <p style="font-size:13px;margin-top:12px">Xulosa: tafovut faoliyat ko'lami bilan izohlanmaydi. Asosiy omil — ustama va mukofotlar. Bu <b>shubhali holat</b>, qonunbuzilish sifatida tasdiqlanmagan.</p>
-        <div class="acts" style="margin-top:10px"><button class="btn btn-sm btn-p" data-newaudit>${ic('play', 13)} Reviziya savoliga aylantirish</button><button class="btn btn-sm" data-go="chat">${ic('sparkles', 13)} AI'dan so'rash</button></div>`)}
-      ${card('c-ch', 'Diagramma', `<div class="ch" id="ch-cmp"></div>`, `<div class="seg" id="cmpSeg">${[4, 5, 6, 7, 9].map(i => `<button data-m="${i}" class="${i === this.met ? 'on' : ''}">${CMP_MET[i][0]}</button>`).join('')}</div>`)}
+    <section class="card cmp-sel" id="c-sel">
+      <label class="fsel"><span class="fl">Faoliyat turi</span><select data-filter><option>Quyi tashkilotlar · 300–350 xodim (46 ta)</option><option>Hududiy boshqarmalar (14 ta)</option><option>O'quv markazlari (38 ta)</option><option>Tibbiyot muassasalari (52 ta)</option></select></label>
+      <label class="fsel"><span class="fl">Davr</span><select data-filter><option>2026 yan–noy</option><option>2025 yil</option></select></label>
+      <span class="sub-t">Tashkilotlar:</span><div class="filter-chips" id="cmpChips">${CMP_ORGS.map((o, i) => `<button class="fchip ${this.on.includes(i) ? 'on' : ''}" data-i="${i}">${o.n}</button>`).join('')}</div>
+    </section>
+    <div class="cmp-tiles" id="c-kpi"></div>
+    <section class="card" id="c-tbl">
+      <div class="card-h"><h3><span class="card-ic">${ic('scale', 18, 2.2)}</span>Tashkilotlar bo'yicha taqqoslash <small>guruh medianasiga nisbatan</small></h3>
+        <div class="cmp-legend"><span><i style="background:var(--primary)"></i>Me'yorda</span><span><i style="background:var(--warning)"></i>og'ish 15–25%</span><span><i style="background:var(--danger)"></i>og'ish &gt; 25%</span></div></div>
+      <div class="tbl-w" id="cmpTbl"></div>
+    </section>
+    <div class="grid cmp-bottom">
+      ${card('c-ai', `<span class="card-ic">${ic('pie', 18, 2.2)}</span>Asosiy ko'rsatkichlar <small>SI izohi</small>`, `
+        <div class="cmp-ai-top">
+          ${donutSVG(parts, 150, `<text x="50%" y="50%" text-anchor="middle" style="font-size:26px;font-weight:800;fill:var(--danger)">+24%</text><text x="50%" y="63%" text-anchor="middle" class="ax" style="font-size:12px">Og'ish</text>`, 22)}
+          <div class="cmp-ai-r">
+            <div class="cmp-ai-h"><b>Toshkent v.</b> va <b>Farg'ona v.</b> 3-son QT da 1 xodimga ish haqi medianadan <b style="color:var(--danger)">+24%</b> va <b style="color:var(--danger)">+21%</b> yuqori</div>
+            <div class="sub-t" style="margin:10px 0 6px;font-weight:650">Tafovut tarkibi, foiz punkt</div>
+            ${parts.map(p => `<div class="cmp-part"><span><i style="background:${p.c}"></i>${p.n}</span><b>+${p.v}</b></div>`).join('')}
+          </div>
+        </div>
+        <div class="sec-t" style="margin:16px 0 4px">Tekshirilgan omillar</div>
+        ${factors.map(s => `<div class="qa-step"><span class="${s[2] === 'ok' ? 'ok-c' : 'bad-c'}">${ic(s[2] === 'ok' ? 'checkc' : 'xc', 16)}</span><span>${s[0]}</span><span class="res ${s[2] === 'ok' ? 'ok-c' : 'bad-c'}">${s[1]}</span></div>`).join('')}
+        <div class="note warn" style="margin-top:12px">${ic('alert', 16)}<div>Tafovut faoliyat ko'lami bilan izohlanmaydi. Asosiy omil — ustama va mukofotlar. Bu <b>shubhali holat</b>, qonunbuzilish sifatida tasdiqlanmagan.</div></div>
+        <div class="acts" style="margin-top:12px"><button class="btn btn-sm btn-p" data-newaudit>${ic('play', 13)} Reviziya savoliga aylantirish</button><button class="btn btn-sm" data-go="chat">${ic('sparkles', 13)} AI'dan so'rash</button></div>`)}
+      ${card('c-ch', `<span class="card-ic">${ic('bar', 18, 2.2)}</span>Diagramma`, `<div class="ch" id="ch-cmp"></div>`, `<div class="seg cmp-seg" id="cmpSeg">${[4, 5, 6, 7, 9].map(i => `<button data-m="${i}" class="${i === this.met ? 'on' : ''}">${CMP_MET[i][0]}</button>`).join('')}</div>`)}
     </div>`;
   },
   mount() {
@@ -109,13 +141,27 @@ PAGES['analytics/compare'] = {
     $('#cmpSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; this.met = +b.dataset.m; $$('#cmpSeg button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
   },
   draw() {
-    const os = this.on.map(i => CMP_ORGS[i]);
-    const cls = (v, m) => { const d = Math.abs(v / m - 1); return d > .25 ? 'hl-d' : d > .15 ? 'hl-w' : ''; };
-    $('#cmpTbl').innerHTML = `<table class="tbl cmp"><thead><tr><th>Ko'rsatkich</th>${os.map(o => `<th class="num">${o.n}</th>`).join('')}<th class="num">Guruh medianasi</th></tr></thead><tbody>
-      ${CMP_MET.map((m, k) => `<tr><td style="white-space:nowrap"><span class="t-main">${m[0]}</span> <span class="t-sub">${m[1]}</span></td>${os.map(o => `<td class="num ${cls(o.v[k], CMP_MED[k])}">${axFmt(o.v[k])}</td>`).join('')}<td class="num sub-t">${axFmt(CMP_MED[k])}</td></tr>`).join('')}</tbody></table>`;
+    const os = this.on.map(i => CMP_ORGS[i]), k = this.met, med = CMP_MED[k], unit = CMP_MET[k][1];
+    /* 1. Rangli kartochkalar: tanlangan ko'rsatkich bo'yicha */
+    const tile = (name, v, grad, icon, delta, seed) => `<div class="cmp-tile" style="background:linear-gradient(135deg, ${grad[0]}, ${grad[1]})">
+      <div class="cmp-tile-top"><span class="cmp-tile-ic">${ic(icon, 20, 2)}</span>${delta}</div><div class="cmp-tile-v"><b>${axFmt(v)}<small>${unit}</small></b><span title="${esc(name)}">${name}</span></div>
+      ${cmpWave(seed)}</div>`;
+    $('#c-kpi').innerHTML = os.map((o, j) => {
+      const d = (o.v[k] / med - 1) * 100;
+      return tile(cmpShort(o.n), o.v[k], CMP_GRAD[this.on[j] % CMP_GRAD.length], 'building', `<span class="cmp-delta">${ic(d >= 0 ? 'tup' : 'tdown', 12, 2.6)}${d > 0 ? '+' : ''}${fmt(d)}%</span>`, o.n + k);
+    }).join('') + tile('Guruh medianasi', med, CMP_MED_GRAD, 'scale', '', 'med' + k);
+    /* 2. Jadval: har katakda chiziq va qiymat */
+    $('#cmpTbl').innerHTML = `<table class="tbl cmp2"><thead><tr><th>Ko'rsatkich</th>${os.map(o => `<th>${o.n}</th>`).join('')}<th>Guruh medianasi</th></tr></thead><tbody>
+      ${CMP_MET.map((m, r) => {
+        const vals = os.map(o => o.v[r]).concat(CMP_MED[r]), mx = Math.max(...vals), [icn, col] = CMP_UI[r];
+        const cell = (v, isMed) => { const dv = isMed ? '' : cmpDev(v, CMP_MED[r]), c = dv === 'd' ? 'var(--danger)' : dv === 'w' ? 'var(--warning)' : `var(--${col})`;
+          return `<td class="${dv ? 'dv-' + dv : ''}${isMed ? ' med' : ''}"><div class="cmp-cell"><span class="cmp-bar"><i style="width:${Math.max(6, v / mx * 100)}%;background:${c}"></i></span><b>${axFmt(v)}</b></div></td>`; };
+        return `<tr><td class="cmp-m"><span class="cmp-m-ic" style="color:var(--${col});background:var(--${col}-soft)">${ic(icn, 15, 2)}</span><span class="t-main">${m[0]}</span> <span class="t-sub">${m[1]}</span></td>${os.map(o => cell(o.v[r])).join('')}${cell(CMP_MED[r], true)}</tr>`;
+      }).join('')}</tbody></table>`;
+    /* 3. Diagramma: gradientli ustunlar */
     CHARTS.length = 0;
-    const k = this.met;
-    chart('ch-cmp', barChart, { height: 250, labels: os.map(o => o.n.split(' — ')[0]).concat(['Mediana']), full: os.map(o => o.n).concat(['Guruh medianasi']), labels_on: true, series: [{ name: CMP_MET[k][0] + ', ' + CMP_MET[k][1], data: os.map(o => o.v[k]).concat([CMP_MED[k]]), color: 'var(--primary)', colors: os.map(o => { const d = o.v[k] / CMP_MED[k] - 1; return d > .25 ? 'var(--danger)' : d > .15 ? 'var(--orange)' : 'var(--primary)'; }).concat(['var(--muted)']) }] });
+    const grads = this.on.map(i => CMP_GRAD[i % CMP_GRAD.length]).concat([CMP_MED_GRAD]);
+    chart('ch-cmp', barChart, { height: 360, bw: 58, rx: 10, grads, labels: os.map(o => cmpShort(o.n)).concat(['Mediana']), full: os.map(o => o.n).concat(['Guruh medianasi']), labels_on: true, series: [{ name: CMP_MET[k][0] + ', ' + unit, data: os.map(o => o.v[k]).concat([med]), color: 'var(--primary)', colors: grads.map(g => g[0]) }] });
   },
 };
 
