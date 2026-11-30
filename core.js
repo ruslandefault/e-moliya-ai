@@ -338,11 +338,11 @@ const drHead = (title, sub = '', extra = '') => `<div class="dr-h"><div><div cla
 /* ===================== Navigatsiya ===================== */
 const NAV = [
   { id: 'dashboard', icon: 'dash', uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview', t: { uz: 'Rahbariyat paneli', ru: 'Панель руководства', en: 'Executive overview' } },
-  { id: 'chat', icon: 'sparkles', uz: 'AI Chat', ru: 'AI Чат', en: 'AI Chat', t: { uz: 'AI moliyaviy yordamchi', ru: 'AI финансовый ассистент', en: 'AI financial assistant' } },
   { id: 'analytics', icon: 'bar', uz: 'Analitika', ru: 'Аналитика', en: 'Analytics', t: { uz: 'Moliyaviy analitika', ru: 'Финансовая аналитика', en: 'Financial analytics' } },
   { id: 'audit', icon: 'clip', uz: 'Reviziya', ru: 'Ревизия', en: 'Audit', t: { uz: 'Avtomatlashtirilgan reviziya', ru: 'Автоматизированная ревизия', en: 'Automated audit' } },
   { id: 'monitoring', icon: 'activity', uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring', t: { uz: 'Real vaqt monitoringi', ru: 'Мониторинг в реальном времени', en: 'Real-time monitoring' } },
   { id: 'legal', icon: 'scale', uz: 'Qonunchilik', ru: 'Законы', en: 'Legal', t: { uz: 'Qonunchilik nazorati', ru: 'Правовой контроль', en: 'Legal compliance' } },
+  { id: 'chat', icon: 'sparkles', uz: 'AI Chat', ru: 'AI Чат', en: 'AI Chat', t: { uz: 'AI moliyaviy yordamchi', ru: 'AI финансовый ассистент', en: 'AI financial assistant' } },
   { id: 'risks', icon: 'alert', uz: 'Xavflar', ru: 'Риски', en: 'Risks', t: { uz: 'Xavflar reyestri', ru: 'Реестр рисков', en: 'Risk register' } },
   { id: 'tasks', icon: 'listcheck', uz: 'Topshiriqlar', ru: 'Поручения', en: 'Tasks', t: { uz: 'Kamchiliklar ijrosi nazorati', ru: 'Контроль исполнения', en: 'Remediation tracking' } },
   { id: 'staff', icon: 'users', uz: 'Ijrochilar', ru: 'Исполнители', en: 'Staff', t: { uz: 'Ijrochilar faoliyati', ru: 'Деятельность исполнителей', en: 'Staff activity' } },

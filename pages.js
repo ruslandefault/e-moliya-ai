@@ -156,7 +156,7 @@ PAGES.chat = {
           <div class="acts"><button class="btn btn-sm" data-toast="Suhbat nomlandi va saqlandi (demo)">${ic('file', 13)} Saqlash</button><button class="btn btn-sm" data-toast="Suhbat PDF ko'rinishida eksport qilindi (demo)">${ic('download', 13)} Eksport</button></div></div>
         <div class="msgs" id="msgs"></div>
         <div class="composer">
-          <div class="sugg">${sugg.map(s => `<button data-ask="${esc(s)}">${s}</button>`).join('')}</div>
+          <div class="sugg">${sugg.map(s => `<button data-ask="${esc(s)}">${ic('sparkles', 13, 2.2)}${s}</button>`).join('')}</div>
           <div class="comp-box"><textarea id="chatIn" rows="1" placeholder="Savolingizni kiriting… Masalan: 2026-yil xarajatlarini tahlil qil"></textarea>
             <div class="comp-row"><button class="tb-btn" id="attachBtn" title="Fayl biriktirish: audio (mp3, wav, ogg, m4a), PDF, Word, Excel">${ic('clipfile', 17)}</button><input type="file" id="attachIn" accept="audio/*,.pdf,.doc,.docx,.xls,.xlsx" hidden><button class="tb-btn mic-btn" id="micBtn" title="Ovozli xabar yozish (Esc — bekor qilish)">${ic('mic', 17)}</button>
             <span class="lang-pill" id="langPill"><b>O'zb</b> · Рус · Eng</span><div class="grow"></div><span class="sub-t" style="margin-right:6px">Enter — yuborish</span><button class="send" id="chatSend" title="Yuborish">${ic('send', 16)}</button></div></div>
@@ -208,49 +208,107 @@ PAGES.chat = {
 
 /* ===================== 3. Analitika ===================== */
 PAGES.analytics = {
-  sections: [['a-reg', 'Hududlar kesimida'], ['a-plan', 'Reja va ijro'], ['a-kpi', 'Samaradorlik (KPI)'], ['a-fc', 'Prognoz'], ['a-flow', 'Pul oqimi zanjiri']],
-  m: 'ih',
+  sections: [['a-reg', 'Hududlar kesimida'], ['a-plan', 'Reja va ijro'], ['a-kpi', 'Samaradorlik (KPI)'], ['a-fc', 'Prognoz'], ['a-short', "Mablag' yetishmovchiligi"], ['a-flow', 'Pul oqimi zanjiri']],
+  m: 'ih', kt: 0,
+  /* KPI mavzulari: [nomi, qiymat, birlik, maqsad, yo'nalish (up — ko'p yaxshi, down — kam yaxshi), o'zgarish, ikonka] */
+  KPI_T: [
+    { n: 'Moliyaviy samaradorlik', icon: 'wallet', items: [["Mablag'lardan foydalanish samaradorligi", 86, '%', 90, 'up', 2.1, 'wallet'], ['Reja va ijro tafovuti', 8.3, '%', 10, 'down', -1.4, 'scale'], ['Kassa ijrosi', 81.7, '%', 85, 'up', 3.2, 'bank'], ['Smeta bajarilishi', 91.4, '%', 90, 'up', 1.8, 'checkc'], ["Mablag' qoldig'i ulushi", 12.9, '%', 15, 'down', -2.3, 'coins'], ["Budjetdan tashqari daromad o'sishi", 6.8, '%', 5, 'up', 1.1, 'trend'], ['Kommunal limit ijrosi', 90.1, '%', 92, 'up', 4.6, 'zap']] },
+    { n: 'Xaridlar', icon: 'cart', items: [['Xaridlarda tejamkorlik', 6.1, '%', 5, 'up', .9, 'percent'], ['Tanlov orqali xaridlar ulushi', 72, '%', 80, 'up', 4, 'cart'], ['Yagona yetkazib beruvchidan xarid', 18.4, '%', 15, 'down', 2.2, 'users'], ["Narxning mediandan og'ishi", 9.4, '%', 10, 'down', -1.3, 'scale'], ['Shartnomalar muddatida ijrosi', 88, '%', 95, 'up', -1.5, 'clock'], ['Bekor qilingan shartnomalar', 3.2, '%', 5, 'down', -.6, 'xc']] },
+    { n: 'Ish haqi va kadrlar', icon: 'users', items: [["Ish haqi fondi o'sishi", 10.7, '%', 12, 'down', 1.9, 'users'], ['Ustamalar ulushi', 14.2, '%', 12, 'down', 1.2, 'percent'], ['Mukofotlar ulushi', 8.9, '%', 10, 'down', .4, 'award'], ['Vakant shtatlar', 6.4, '%', 8, 'down', -.7, 'briefcase'], ['Qayta hisob-kitoblar', 1.8, '%', 1.5, 'down', .3, 'refresh'], ["Hisoblangan va to'langan farqi", 1.6, '%', 2, 'down', -.5, 'coins']] },
+    { n: 'Qarzdorlik', icon: 'coins', items: [['Qarzdorlikni kamaytirish', 4.3, '%', 5, 'up', 1.2, 'tdown'], ["Muddati o'tgan debitorlik", 11.6, '%', 10, 'down', -.8, 'hourglass'], ['Kreditorlik aylanmasi', 38, 'kun', 30, 'down', -4, 'clock'], ['90 kundan oshgan qarzlar', 7.2, '%', 8, 'down', -1.1, 'alert'], ['Undirilgan qarzlar', 64, '%', 70, 'up', 6.5, 'checkc']] },
+    { n: 'Hisobot intizomi', icon: 'file', items: [["Hisobotlarni o'z vaqtida topshirish", 94, '%', 95, 'up', 1, 'cal'], ["Hujjatlar to'liqligi", 91, '%', 90, 'up', 2.4, 'file'], ['Operatsiyani rasmiylashtirish', 2.4, 'kun', 3, 'down', -.3, 'clock'], ['Qayta topshirilgan hisobotlar', 5.1, '%', 5, 'down', -.9, 'refresh'], ["Ma'lumotlar sifati", 93.6, '%', 95, 'up', 1.7, 'dbcheck']] },
+    { n: 'Nazorat va ijro', icon: 'shield', items: [['Kamchiliklarni bartaraf etish', 62, '%', 80, 'up', 5, 'checkc'], ['Topshiriqlar muddatida ijrosi', 78, '%', 85, 'up', 3.1, 'listcheck'], ["Muddati o'tgan topshiriqlar", 38, 'ta', 20, 'down', -6, 'alert'], ['Takroriy kamchiliklar', 7.5, '%', 8, 'down', -1.2, 'history'], ['Reviziya qamrovi', 41, '%', 50, 'up', 7, 'clip'], ["Qaytarilgan mablag'lar", 57, '%', 70, 'up', 9.4, 'coins']] },
+    { n: 'Aktivlar va TMZ', icon: 'box', items: [['Asosiy vositalar inventarizatsiyasi', 87, '%', 100, 'up', 12, 'box'], ['TMZ aylanmasi', 46, 'kun', 40, 'down', -3, 'refresh'], ["Foydalanilmayotgan aktivlar", 4.1, '%', 5, 'down', -.6, 'archive'], ["Ombor kirimi tasdiqlangan to'lovlar", 96.2, '%', 100, 'up', .8, 'checksq'], ['Eskirgan asosiy vositalar', 23.5, '%', 25, 'down', 1.1, 'hourglass']] },
+  ],
+  /* Mablag' yetishmovchiligi prognozi (dekabr–mart): hudud → [mlrd so'm, xavfdagi tashkilotlar soni]; qolganlari ta'minlangan */
+  SHORT: { qas: [4.8, 9], far: [3.1, 6], sur: [2.6, 5], qqr: [1.9, 4], jiz: [1.2, 3], nam: [.7, 2], xor: [.4, 1] },
+  kpiMet: k => k[4] === 'up' ? k[1] >= k[3] : k[1] <= k[3],
   render() {
     const P = [['Ish haqi va tenglashtirilgan to\'lovlar', 2850, 2578.9, 'Me\'yorda'], ['Ijtimoiy soliq', 342, 309.5, 'Me\'yorda'], ['Kommunal xizmatlar', 412, 371.2, '9 ta tashkilotda limit tugash arafasida'], ['Tovar-moddiy zaxiralar xaridi', 1120, 1164.8, '23 ta tashkilotda rejalashtirilmagan xarid'], ['Asosiy vositalar', 980, 412.6, "Sust: 14 ta shartnoma bo'yicha yetkazib berish kechikkan"], ['Xizmat safarlari', 96, 88.4, 'Me\'yorda'], ["Joriy ta'mirlash", 640, 301.7, "Mavsumiy: ishlar IV chorakka rejalashtirilgan"], ['Boshqa xarajatlar', 3230, 2678.0, 'Me\'yorda']];
-    const kpis = [['Mablag\'lardan foydalanish samaradorligi', 86, 'success'], ['Reja va ijro tafovuti', 8.3, 'warning', true], ['Xaridlarda tejamkorlik', 6.1, 'primary', true], ['Qarzdorlikni kamaytirish', 4.3, 'cyan', true], ["Hisobotlarni o'z vaqtida topshirish", 94, 'success'], ['Hujjatlar to\'liqligi', 91, 'primary'], ['Kamchiliklarni bartaraf etish', 62, 'orange'], ['Operatsiyani rasmiylashtirish (kun)', 2.4, 'purple', true]];
+    const PLAN_UI = [['users', 'purple'], ['percent', 'cyan'], ['zap', 'warning'], ['box', 'orange'], ['building', 'primary'], ['pin', 'pink'], ['refresh', 'success'], ['layers', 'primary']];
     const flow = [['Manba', 'Respublika budjeti', '120.0 mlrd ajratildi', 'ok'], ['Tashkilot', 'Samarqand v. hududiy boshqarmasi', 'Smeta moddasi tasdiqlangan', 'ok'], ["Yo'nalish", "Tovar xaridi (ofis jihozlari)", 'Reja: 2.1 mlrd', 'ok'], ['Hisobvaraq', 'Shaxsiy hisobvaraq ••4021', "G'azna orqali", 'ok'], ['Shartnoma', '№ SH-2026/417', '1.84 mlrd · UZEX', 'ok'], ['Yetkazib beruvchi', '«Yetkazib beruvchi A» MChJ', "To'landi: 27.08.2026", 'ok'], ['Ombor kirimi', 'Topilmadi', 'Qabul dalolatnomasi yo\'q', 'bad']];
     const checks = [["Xarid uchun mablag' ajratilganmi?", 1], ['Smetada nazarda tutilganmi?', 1], ['Tegishli tartibda rejalashtirilganmi?', 1], ['Qonunchilikdagi usulda amalga oshirilganmi?', 1], ['Yetkazib beruvchi tekshirilganmi?', 1], ["Shartnoma to'g'ri rasmiylashtirilganmi?", 1], ['Tovar haqiqatda yetkazib berilganmi?', 0], ['Qabul qilish hujjatlari mavjudmi?', 0], ["To'lov to'g'ri manbadan amalga oshirilganmi?", 1], ['Buxgalteriya hisobida to\'g\'ri aks ettirilganmi?', 2], ['Hisobotlarda aks etganmi?', 2]];
     return `${pageHead('bar', 'Moliyaviy analitika', 'Respublika, hudud va tashkilotlar kesimida · kunlik / oylik / choraklik / yillik', `<div class="seg"><button data-toast="Kunlik kesim (demo)">Kun</button><button data-toast="Haftalik kesim (demo)">Hafta</button><button class="on">Oy</button><button data-toast="Choraklik kesim (demo)">Chorak</button><button data-toast="Yillik kesim (demo)">Yil</button></div><button class="btn btn-p" data-toast="Analitik hisobot Excel ko'rinishida tayyorlandi (demo)">${ic('download', 16)} Eksport</button>`)}
     ${filters()}
     <div class="grid g-21">
       ${card('a-reg', 'Hududlar kesimida taqqoslash', `<div class="ch" id="ch-reg"></div>`, `<div class="seg" id="regSeg"><button data-m="ih" class="on">Ish haqi fondi</button><button data-m="xr">Xaridlar</button><button data-m="debt">Qarzdorlik</button><button data-m="use">O'zlashtirish %</button></div>`)}
-      ${card('', "Respublika o'rtachasidan og'ish", `<div class="tbl-w" id="regTbl"></div>`, `<span class="sub-t">1 tashkilotga</span>`)}
+      ${card('', `<span class="card-ic">${ic('scale', 18, 2.2)}</span>Respublika o'rtachasidan og'ish <small>1 tashkilotga</small>`, `<div class="tbl-w" id="regTbl"></div>`, `<div class="cmp-legend"><span><i style="background:var(--primary)"></i>&lt; 15%</span><span><i style="background:var(--warning)"></i>15–25%</span><span><i style="background:var(--danger)"></i>&gt; 25%</span></div>`, 'cs-fit')}
     </div>
-    ${card('a-plan', "Reja va amaldagi ijro — xarajat moddalari <small>mlrd so'm · kutilgan ijro 91.7% (11/12 oy)</small>", `<div class="tbl-w"><table class="tbl"><thead><tr><th>Xarajat moddasi</th><th class="num">Reja</th><th class="num">Ijro</th><th class="num">Qoldiq</th><th style="width:22%">Ijro darajasi</th><th>SI izohi (sabab)</th></tr></thead><tbody>
-      ${P.map(p => { const pc = p[2] / p[1] * 100, c = pc > 100 ? 'danger' : pc < 60 ? 'warning' : 'success'; return `<tr><td class="t-main">${p[0]}</td><td class="num">${fmt(p[1])}</td><td class="num">${fmt(p[2])}</td><td class="num ${p[1] - p[2] < 0 ? 'down' : ''}">${fmt(p[1] - p[2])}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="pb" style="flex:1;position:relative"><i style="width:${Math.min(100, pc)}%;background:var(--${c})"></i></div><b style="color:var(--${c});min-width:46px;text-align:right">${fmt(pc)}%</b></div></td><td>${p[3] === "Me'yorda" ? `<span class="sub-t">${p[3]}</span>` : `<span class="badge ${c === 'danger' ? 'b-crit' : 'b-mid'} nodot">${p[3]}</span>`}</td></tr>`; }).join('')}
-      </tbody></table></div>`, '', '').replace('class="card "', 'class="card" style="margin-top:14px"')}
-    <div class="grid g-4" id="a-kpi">${kpis.map(k => `<div class="card" style="padding:14px 16px"><div class="sub-t" style="font-weight:600;color:var(--text-2)">${k[0]}</div><div style="display:flex;align-items:baseline;gap:6px;margin:6px 0 8px"><b style="font-size:calc(24px * var(--fs, 1));font-weight:760">${axFmt(k[1])}</b><span class="sub-t">${k[0].includes('kun') ? 'kun' : '%'}</span></div><div class="pb"><i style="width:${k[3] ? Math.min(100, k[1] * 8) : k[1]}%;background:var(--${k[2]})"></i></div></div>`).join('')}</div>
-    <div class="grid g-21">
+    ${card('a-plan', `<span class="card-ic">${ic('listcheck', 18, 2.2)}</span>Reja va amaldagi ijro — xarajat moddalari <small>mlrd so'm · kutilgan ijro 91.7% (11/12 oy)</small>`, `<div class="tbl-w"><table class="tbl cmp2 an-tbl"><thead><tr><th>Xarajat moddasi</th><th class="num">Reja</th><th class="num">Ijro</th><th class="num">Qoldiq</th><th style="width:22%">Ijro darajasi</th><th>SI izohi (sabab)</th></tr></thead><tbody>
+      ${P.map((p, r) => { const pc = p[2] / p[1] * 100, c = pc > 100 ? 'danger' : pc < 60 ? 'warning' : 'success', [icn, col] = PLAN_UI[r]; return `<tr><td class="cmp-m"><div class="an-m"><span class="cmp-m-ic" style="color:var(--${col});background:var(--${col}-soft)">${ic(icn, 15, 2)}</span><div><span class="t-main">${p[0]}</span></div></div></td><td class="num">${fmt(p[1])}</td><td class="num">${fmt(p[2])}</td><td class="num ${p[1] - p[2] < 0 ? 'down' : ''}">${fmt(p[1] - p[2])}</td><td class="${c === 'danger' ? 'dv-d' : c === 'warning' ? 'dv-w' : ''}"><div class="cmp-cell"><span class="cmp-bar"><i style="width:${Math.min(100, pc)}%;background:var(--${c})"></i></span><b style="color:var(--${c});min-width:50px">${fmt(pc)}%</b></div></td><td>${p[3] === "Me'yorda" ? `<span class="badge b-low">${p[3]}</span>` : `<span class="badge ${c === 'danger' ? 'b-crit' : 'b-mid'} nodot">${p[3]}</span>`}</td></tr>`; }).join('')}
+      </tbody></table></div>`, `<div class="cmp-legend"><span><i style="background:var(--success)"></i>Me'yorda</span><span><i style="background:var(--warning)"></i>Sust (&lt; 60%)</span><span><i style="background:var(--danger)"></i>Rejadan oshgan</span></div>`, '').replace('class="card "', 'class="card" style="margin-top:14px"')}
+    ${card('a-kpi', `<span class="card-ic">${ic('award', 18, 2.2)}</span>Samaradorlik ko'rsatkichlari (KPI) <small>2026 yan–noy · maqsadga nisbatan</small>`, `
+      <div class="kt-wrap"><button class="kt-nav" data-kt="-1" title="Oldingi mavzular" aria-label="Oldingi mavzular">${ic('chevl', 16, 2.4)}</button>
+        <div class="kt-tabs" id="ktTabs" role="tablist">${this.KPI_T.map((t, i) => { const met = t.items.filter(this.kpiMet).length, sh = met / t.items.length, c = sh >= .75 ? 'success' : sh >= .5 ? 'warning' : 'danger';
+          return `<button class="kt-tab ${i === this.kt ? 'on' : ''}" data-ti="${i}" role="tab"><span class="kt-tab-ic">${ic(t.icon, 17, 2.1)}</span><span class="kt-tab-t"><b>${t.n}</b><small><i style="background:var(--${c})"></i>${t.items.length} ko'rsatkich · ${met} tasi maqsadda</small></span></button>`; }).join('')}</div>
+        <button class="kt-nav" data-kt="1" title="Keyingi mavzular" aria-label="Keyingi mavzular">${ic('chevr', 16, 2.4)}</button></div>
+      <div class="kt-inds card-b" id="ktInds"></div>`, `<span class="kt-meta" id="ktMeta"></span>`).replace('class="card "', 'class="card" style="margin-top:14px"')}
+    <div class="grid an-fs">
       ${card('a-fc', "Prognoz: oylik ish haqi ehtiyoji <small>mlrd so'm</small>", `<div class="note warn" style="margin-bottom:10px">${ic('trend', 16)}<div><b>Taxminiy.</b> Prognoz haqiqiy operatsiyalardan alohida ko'rsatiladi · Model: mavsumiy vaqt qatori · 90% ishonch oralig'i</div></div><div class="ch" id="ch-fc"></div>`, legend([{ n: 'Haqiqiy', c: 'var(--primary)' }, { n: 'Prognoz', c: 'var(--purple)', t: 'dash' }]))}
-      ${card('', "Mablag' yetishmovchiligi xavfi (prognoz)", hbars([['Qashqadaryo v. — 9 tashkilot', 4.8], ["Farg'ona v. — 6 tashkilot", 3.1], ['Surxondaryo v. — 5 tashkilot', 2.6], ["Qoraqalpog'iston R. — 4 tashkilot", 1.9], ['Jizzax v. — 3 tashkilot', 1.2]].map(x => ({ l: x[0], v: x[1], c: 'var(--orange)' })), { lw: 190, fmt: v => fmt(v) + ' mlrd' }) + `<div class="sub-t" style="margin-top:10px">Kutilayotgan yetishmovchilik summasi, dekabr–mart</div>`, `<span class="badge b-purple nodot">Taxminiy</span>`)}
+      ${card('a-short', `<span class="card-ic orange">${ic('wallet', 18, 2.2)}</span>Mablag' yetishmovchiligi xavfi <small>prognoz · dekabr–mart</small>`, this.shortHTML(), `<span class="badge b-purple nodot">Taxminiy</span>`)}
     </div>
     ${card('a-flow', "Pul oqimi zanjiri: manbadan yakuniy sarfgacha <small>SH-2026/417 misolida</small>", `<div class="flow">${flow.map((f, i) => `<div class="fnode"><div class="fbox ${f[3]}"><small>${f[0]}</small><b>${f[1]}</b><span>${f[2]}</span></div>${i < flow.length - 1 ? `<div class="farrow">${ic('arrowr', 16)}</div>` : ''}</div>`).join('')}</div>
       <div class="grid g-11" style="margin-top:6px"><div class="chain">${checks.slice(0, 6).map(c => this.chk(c)).join('')}</div><div class="chain">${checks.slice(6).map(c => this.chk(c)).join('')}</div></div>
       <div class="note danger" style="margin-top:10px">${ic('alert', 16)}<div>Zanjirning <b>7-bosqichida</b> uzilish: to'lov 100% amalga oshirilgan, ammo tovar qabul qilinganligi va omborga kirim qilinganligi tasdiqlanmagan. Holat reviziyaga yuborildi: <b>RV-2026-0371</b>.</div></div>`, `<button class="btn btn-sm" data-go="audit">Reviziyada ochish ${ic('chevr', 13)}</button>`).replace('class="card "', 'class="card" style="margin-top:14px"')}`;
   },
   chk(c) { const m = [['xc', 'bad-c', "Yo'q"], ['checkc', 'ok-c', 'Ha'], ['clock', 'warn-c', 'Kutilmoqda']][c[1]]; return `<div class="chain-i ${c[1] === 0 ? 'bad' : ''}"><span class="${m[1]}">${ic(m[0], 16)}</span><span>${c[0]}</span><b class="${m[1]}" style="font-size:calc(12px * var(--fs, 1))">${m[2]}</b></div>`; },
+  /* Mablag' yetishmovchiligi: barcha quyi tashkilotlar (hududlar), kamayish tartibida; yetishmovchilik yo'q bo'lsa — yashil */
+  shortHTML() {
+    const rows = REGIONS.map(r => { const s = this.SHORT[r.id] || [0, 0]; return { r, v: s[0], n: s[1] }; }).sort((a, b) => b.v - a.v || a.r.n.localeCompare(b.r.n));
+    const mx = Math.max(...rows.map(x => x.v)), tot = sum(rows.map(x => x.v)), bad = rows.filter(x => x.v > 0);
+    const lv = v => v >= 3 ? ['danger', 'b-crit', 'Kritik'] : v >= 1.5 ? ['orange', 'b-high', 'Yuqori'] : ['warning', 'b-mid', "O'rta"];
+    return `<div class="sh-sum"><div class="sh-st"><span>Jami kutilayotgan</span><b style="color:var(--danger)">${fmt(tot)}<small>mlrd</small></b></div><div class="sh-st"><span>Xavfdagi hududlar</span><b style="color:var(--orange)">${bad.length}<small>/ ${rows.length}</small></b></div><div class="sh-st"><span>Ta'minlangan</span><b style="color:var(--success)">${rows.length - bad.length}<small>hudud</small></b></div></div>
+      <div class="sh-scroll card-b"><table class="tbl cmp2 an-tbl sh-tbl"><thead><tr><th>Quyi tashkilot</th><th style="width:44%">Yetishmovchilik</th><th>Holat</th></tr></thead><tbody>
+      ${rows.map(x => { if (!x.v) return `<tr class="sh-ok"><td class="cmp-m"><div class="an-m"><span class="cmp-m-ic" style="color:var(--success);background:var(--success-soft)">${ic('checkc', 15, 2.2)}</span><div><span class="t-main">${x.r.n}</span><div class="t-sub">${fmt0(x.r.org)} ta tashkilot to'liq ta'minlangan</div></div></div></td><td><div class="cmp-cell"><span class="cmp-bar"><i style="width:100%;background:var(--success)"></i></span><b style="color:var(--success);min-width:64px">Yo'q</b></div></td><td><span class="badge b-low">Ta'minlangan</span></td></tr>`;
+        const [c, b, t] = lv(x.v);
+        return `<tr><td class="cmp-m"><div class="an-m"><span class="cmp-m-ic" style="color:var(--${c});background:var(--${c}-soft)">${ic('alert', 15, 2.2)}</span><div><span class="t-main">${x.r.n}</span><div class="t-sub">${x.n} ta tashkilotda xavf</div></div></div></td><td class="${c === 'danger' ? 'dv-d' : 'dv-w'}"><div class="cmp-cell"><span class="cmp-bar"><i style="width:${Math.max(6, x.v / mx * 100)}%;background:var(--${c})"></i></span><b style="color:var(--${c});min-width:64px">${fmt(x.v)} mlrd</b></div></td><td><span class="badge ${b}">${t}</span></td></tr>`; }).join('')}
+      </tbody></table></div>`;
+  },
+  /* KPI: tanlangan mavzu indikatorlari (Tashkilotlar taqqoslash kartochkalari uslubida) */
+  kpiDraw() {
+    const t = this.KPI_T[this.kt], met = t.items.filter(this.kpiMet).length;
+    $$('#ktTabs .kt-tab').forEach(b => { const on = +b.dataset.ti === this.kt; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $('#ktMeta').innerHTML = `${ic(t.icon, 14, 2.2)} <b>${t.n}</b> · ${t.items.length} ta ko'rsatkich · <span style="color:var(--success)">${met} tasi maqsadda</span>`;
+    $('#ktInds').innerHTML = t.items.map((k, i) => {
+      const ok = this.kpiMet(k), pg = Math.min(100, k[4] === 'up' ? k[1] / k[3] * 100 : k[3] / k[1] * 100), du = k[2] === '%' ? ' p.p.' : ' ' + k[2];
+      return `<div class="cmp-tile kt-tile" style="background:linear-gradient(135deg, ${CMP_GRAD[(i + this.kt) % CMP_GRAD.length][0]}, ${CMP_GRAD[(i + this.kt) % CMP_GRAD.length][1]});--d:${i * 40}ms">
+        <div class="cmp-tile-top"><span class="cmp-tile-ic">${ic(k[6], 20, 2)}</span><span class="cmp-delta" title="O'tgan davrga nisbatan">${ic(k[5] >= 0 ? 'tup' : 'tdown', 12, 2.6)}${k[5] > 0 ? '+' : ''}${axFmt(k[5])}${du}</span></div>
+        <div class="cmp-tile-v"><b>${axFmt(k[1])}<small>${k[2]}</small></b><span class="kt-name" title="${esc(k[0])}">${k[0]}</span></div>
+        <div class="kt-goal"><span>Maqsad: ${k[4] === 'up' ? '≥' : '≤'} ${axFmt(k[3])} ${k[2]}</span><em class="${ok ? 'ok' : 'bad'}">${ic(ok ? 'check' : 'alert', 11, 2.8)}${ok ? 'Erishildi' : 'Past'}</em></div>
+        <div class="kt-pb"><i style="width:${pg}%"></i></div>
+        ${cmpWave(t.n + k[0])}</div>`;
+    }).join('');
+    const ind = $('#ktInds'); ind.scrollTop = 0; cbEdge(ind);
+    const tabs = $('#ktTabs'), b = tabs.querySelector('.kt-tab.on');
+    if (b) tabs.scrollTo({ left: b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  },
   mount() {
     this.regs();
     $('#regSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; this.m = b.dataset.m; $$('#regSeg button').forEach(x => x.classList.toggle('on', x === b)); CHARTS.length = 0; this.regs(); this.fc(); };
     this.fc();
+    this.kpiDraw();
+    $('#ktTabs').onclick = e => { const b = e.target.closest('[data-ti]'); if (!b || +b.dataset.ti === this.kt) return; this.kt = +b.dataset.ti; this.kpiDraw(); };
+    $$('#a-kpi [data-kt]').forEach(b => b.onclick = () => $('#ktTabs').scrollBy({ left: +b.dataset.kt * 280, behavior: 'smooth' }));
+    const tabs = $('#ktTabs'), edge = () => { const w = tabs.closest('.kt-wrap'); w.classList.toggle('at-s', tabs.scrollLeft < 4); w.classList.toggle('at-e', tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 4); };
+    tabs.addEventListener('scroll', edge, { passive: true }); edge();
+    /* Sichqoncha g'ildiragi bilan mavzular qatorini gorizontal aylantirish */
+    tabs.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tabs.scrollWidth > tabs.clientWidth) { e.preventDefault(); tabs.scrollBy({ left: e.deltaY }); } }, { passive: false });
   },
   regs() {
     const m = this.m, rs = REGIONS.slice().sort((a, b) => b[m] - a[m]);
     const col = { ih: 'var(--purple)', xr: 'var(--orange)', debt: 'var(--warning)', use: 'var(--success)' }[m];
     chart('ch-reg', barChart, { height: 270, labels: rs.map(r => r.s), full: rs.map(r => r.n), labels_on: true, lfmt: v => fmt0(v), series: [{ name: { ih: 'Ish haqi fondi, mlrd', xr: 'Xaridlar, mlrd', debt: 'Qarzdorlik, mlrd', use: "O'zlashtirish, %" }[m], data: rs.map(r => r[m]), color: col }] });
     const per = r => m === 'use' ? r.use : r[m] / r.org, avg = m === 'use' ? sum(REGIONS.map(r => r.use)) / 14 : sum(REGIONS.map(r => r[m])) / TOT_ORG;
-    const rows = REGIONS.map(r => ({ r, d: (per(r) / avg - 1) * 100 })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 7);
-    $('#regTbl').innerHTML = `<table class="tbl"><thead><tr><th>Hudud</th><th class="num">Og'ish</th><th>Izoh</th></tr></thead><tbody>${rows.map(x => `<tr><td class="t-main">${x.r.n}</td><td class="num"><b class="${x.d > 0 ? 'down' : 'up'}">${x.d > 0 ? '+' : ''}${fmt(x.d)}%</b></td><td>${Math.abs(x.d) > 15 ? '<span class="badge b-mid nodot">Sabab tekshirilmoqda</span>' : '<span class="sub-t">Me\'yorda</span>'}</td></tr>`).join('')}</tbody></table>`;
+    const rows = REGIONS.map(r => ({ r, d: (per(r) / avg - 1) * 100 })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)), mx = Math.abs(rows[0].d) || 1;
+    /* Taqqoslash sahifasi uslubida: ikonka, chiziqli katak, og'ish darajasiga qarab rang */
+    $('#regTbl').innerHTML = `<table class="tbl cmp2 an-tbl"><thead><tr><th>Hudud</th><th style="width:46%">Og'ish</th></tr></thead><tbody>${rows.map(x => {
+      const a = Math.abs(x.d), dv = a > 25 ? 'd' : a > 15 ? 'w' : '', c = dv === 'd' ? 'danger' : dv === 'w' ? 'warning' : 'primary', rc = RISK[riskLvl(x.r.risk)].c;
+      return `<tr><td class="cmp-m"><div class="an-m"><span class="cmp-m-ic reg" style="color:var(--${rc});background:var(--${rc}-soft)">${x.r.s}</span><div><span class="t-main">${shortReg(x.r.n)}</span><div class="t-sub an-st ${a > 15 ? (dv === 'd' ? 'crit' : 'mid') : 'ok'}" ${a > 15 ? `title="Og'ish sababi tekshirilmoqda"` : ''}>${a > 15 ? 'Tekshiruvda' : "Me'yorda"}</div></div></div></td><td class="${dv ? 'dv-' + dv : ''}"><div class="cmp-cell"><span class="cmp-bar"><i style="width:${Math.max(6, a / mx * 100)}%;background:var(--${c})"></i></span><b>${x.d > 0 ? '+' : ''}${fmt(x.d)}%</b></div></td></tr>`; }).join('')}</tbody></table>`;
   },
   fc() {
     const act = [2380.2, 2402.5, 2431.8, 2455.4, 2478.9, 2502.6, 2519.3, 2533.1, 2548.8, 2562.4, 2578.9].map(v => +(v / 10.4).toFixed(1));
     const fcv = [null, null, null, null, null, null, null, null, null, null, act[10], 271.8, 252.6, 255.1, 258.4];
-    chart('ch-fc', lineChart, { height: 230, min: 200, labels: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek', 'Yan 27', 'Fev 27', 'Mar 27'], marker: 10, markerLabel: 'Bugun',
+    chart('ch-fc', lineChart, { height: 330, min: 200, labels: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek', 'Yan 27', 'Fev 27', 'Mar 27'], marker: 10, markerLabel: 'Bugun',
       band: { lo: fcv.map(v => v && +(v * .965).toFixed(1)), hi: fcv.map(v => v && +(v * 1.035).toFixed(1)), color: 'var(--purple)' },
       series: [{ name: 'Haqiqiy', data: act.concat([null, null, null, null]), color: 'var(--primary)', area: true }, { name: 'Prognoz', data: fcv, color: 'var(--purple)', dash: true }] });
   },
