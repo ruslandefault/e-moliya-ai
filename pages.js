@@ -257,9 +257,25 @@ PAGES.analytics = {
 };
 
 /* ===================== 4. Reviziya ===================== */
+/* Toifalar va xavf darajasi: interaktiv doira, toifalar ro'yxati va xavf kartochkalari */
+const RISK_LV = [{ k: 'crit', v: 37, icon: 'alert' }, { k: 'high', v: 142, icon: 'zap' }, { k: 'mid', v: 468, icon: 'info' }, { k: 'low', v: 637, icon: 'checkc' }];
+function catRiskBlock() {
+  const tot = sum(CATS.map(c => c.v)), mx = Math.max(...CATS.map(c => c.v)), rt = sum(RISK_LV.map(r => r.v)), rmx = Math.max(...RISK_LV.map(r => r.v));
+  const S = 230, sw = 30, r = S / 2 - sw / 2 - 10, C = 2 * Math.PI * r; let acc = 0;
+  const segs = CATS.map((c, i) => { const len = c.v / tot * C; const el = `<circle class="rc-seg" data-ci="${i}" cx="${S / 2}" cy="${S / 2}" r="${r}" fill="none" style="stroke:${c.c};--d:${i * 60}ms" stroke-dasharray="${Math.max(0, len - 3)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${S / 2} ${S / 2})"><title>${c.n}: ${fmt0(c.v)}</title></circle>`; acc += len; return el; }).join('');
+  return `<div class="rc-wrap" id="rcWrap">
+    <div class="rc-donut"><svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><circle cx="${S / 2}" cy="${S / 2}" r="${r}" fill="none" style="stroke:var(--surface-3)" stroke-width="${sw}"/>${segs}</svg><div class="rc-center" id="rcCenter"></div></div>
+    <div class="rc-list">${CATS.map((c, i) => `<button class="rc-row" data-ci="${i}" style="--c:${c.c}"><i></i><span class="rc-n">${c.n}</span><span class="rc-bar"><b style="width:${c.v / mx * 100}%"></b></span><span class="rc-v">${fmt0(c.v)}</span><span class="rc-p">${fmt(c.v / tot * 100)}%</span></button>`).join('')}</div>
+    <div class="rc-risk">
+      <div class="rc-sub">Xavf darajasi bo'yicha taqsimot</div>
+      <div class="rc-stack">${RISK_LV.map(x => `<i data-rk="${x.k}" style="width:${x.v / rt * 100}%;background:var(--${RISK[x.k].c})" title="${RISK[x.k].t}: ${fmt0(x.v)}"></i>`).join('')}</div>
+      ${RISK_LV.map(x => `<button class="rc-rk" data-rk="${x.k}" style="--c:var(--${RISK[x.k].c});--cs:var(--${RISK[x.k].c}-soft)"><span class="rc-rk-ic">${ic(x.icon, 17, 2.2)}</span><span class="rc-rk-t"><b>${RISK[x.k].t}</b><small>${fmt(x.v / rt * 100)}% ulush</small></span><span class="rc-rk-bar"><b style="width:${x.v / rmx * 100}%"></b></span><span class="rc-rk-v">${fmt0(x.v)}</span></button>`).join('')}
+    </div>
+  </div>`;
+}
 PAGES.audit = {
   sections: [['r-active', 'Faol reviziya'], ['r-qa', 'SI savol-javob jarayoni'], ['r-find', 'Aniqlangan kamchiliklar'], ['r-cat', 'Toifalar va xavf']],
-  flt: 'all',
+  flt: 'all', cat: null,
   render() {
     const K = [
       { l: 'Faol reviziyalar', v: '4', u: 'ta', d: 33.3, tone: 'neu', c: 'primary', icon: 'clip', note: "o'tgan oyga", sp: walk(14, 20, 6, .8) },
@@ -283,16 +299,53 @@ PAGES.audit = {
         <div class="note warn" style="margin-top:8px">${ic('alert', 16)}<div><b>Oraliq xulosa:</b> o'sish shtat o'zgarishi bilan asoslanmagan. Asosiy omillar: buyruqsiz mukofotlar (~61%), qo'shimcha ish vaqti (~27%), takroriy hisoblash (~12%). <b>Holat: qo'shimcha tekshiruv talab etiladi</b> — qonunbuzilish sifatida tasdiqlanmagan.</div></div>`, `<span class="badge b-purple nodot">Agent · 9 qadam</span>`)}
     </div>
     <div class="grid">
-      ${card('r-find', 'Aniqlangan kamchiliklar', `<div class="tbl-w" id="findTbl"></div>`, `<div class="filter-chips" id="fChips">${[['all', 'Barchasi'], ['crit', 'Kritik'], ['high', 'Yuqori'], ['mid', "O'rta"], ['low', 'Past']].map(([k, t]) => `<button class="fchip ${k === this.flt ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>`)}
-      ${card('r-cat', 'Toifalar va xavf darajasi', `<div class="grid g-11" style="margin-top:0;align-items:center">` + donut(CATS, { size: 150, label: 'kamchilik' }) + `<div>${hbars([{ l: 'Kritik', v: 37, c: 'var(--danger)' }, { l: 'Yuqori', v: 142, c: 'var(--orange)' }, { l: "O'rta", v: 468, c: 'var(--warning)' }, { l: 'Past', v: 637, c: 'var(--success)' }], { fmt: fmt0, lw: 70 })}</div></div>`)}
+      ${card('r-find', 'Aniqlangan kamchiliklar', `<div id="catFlt"></div><div class="tbl-w" id="findTbl"></div>`, `<div class="filter-chips" id="fChips">${[['all', 'Barchasi'], ['crit', 'Kritik'], ['high', 'Yuqori'], ['mid', "O'rta"], ['low', 'Past']].map(([k, t]) => `<button class="fchip ${k === this.flt ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>`)}
+      ${card('r-cat', `<span class="card-ic">${ic('pie', 18, 2.2)}</span>Toifalar va xavf darajasi <small>bosing — jadval filtrlanadi</small>`, catRiskBlock(), `<button class="btn btn-sm" id="rcReset" hidden>${ic('x', 13)} Filtrni tozalash</button>`)}
     </div>`;
   },
   mount() {
     this.table();
-    $('#fChips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; this.flt = b.dataset.f; $$('#fChips .fchip').forEach(x => x.classList.toggle('on', x === b)); this.table(); };
+    $('#fChips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; this.setRisk(b.dataset.f); };
+    /* Toifalar doirasi va ro'yxati: sichqoncha bilan ajratish, bosish bilan filtrlash */
+    const wrap = $('#rcWrap'), center = $('#rcCenter'), tot = sum(CATS.map(c => c.v));
+    const showCenter = i => {
+      const c = CATS[i];
+      center.innerHTML = i == null ? `<b>${fmt0(tot)}</b><span>kamchilik</span><em>8 ta toifa</em>` : `<b style="color:${c.c}">${fmt0(c.v)}</b><span>${c.n}</span><em>${fmt(c.v / tot * 100)}% ulush</em>`;
+    };
+    const hl = i => {
+      wrap.classList.toggle('hl', i != null);
+      $$('#rcWrap [data-ci]').forEach(el => el.classList.toggle('on', +el.dataset.ci === i));
+      showCenter(i);
+    };
+    this.hlCat = () => hl(this.cat);
+    wrap.addEventListener('mouseover', e => { const t = e.target.closest('[data-ci]'); if (t) hl(+t.dataset.ci); });
+    wrap.addEventListener('mouseleave', () => hl(this.cat));
+    wrap.addEventListener('focusin', e => { const t = e.target.closest('[data-ci]'); if (t) hl(+t.dataset.ci); });
+    wrap.addEventListener('click', e => {
+      const t = e.target.closest('[data-ci]'), r = e.target.closest('[data-rk]');
+      if (t) { const i = +t.dataset.ci; this.cat = this.cat === i ? null : i; this.table(); hl(this.cat); this.jump(this.cat == null ? 'Toifa filtri olib tashlandi' : `Jadval: ${CATS[i].n}`); }
+      if (r) { this.setRisk(this.flt === r.dataset.rk ? 'all' : r.dataset.rk); this.jump(this.flt === 'all' ? 'Xavf filtri olib tashlandi' : `Jadval: ${RISK[this.flt].t} xavf`); }
+    });
+    $('#rcReset').onclick = () => { this.cat = null; this.setRisk('all'); hl(null); };
+    hl(this.cat);
+    requestAnimationFrame(() => wrap.classList.add('in'));
   },
+  setRisk(k) {
+    this.flt = k;
+    $$('#fChips .fchip').forEach(x => x.classList.toggle('on', x.dataset.f === k));
+    this.table();
+  },
+  jump(msg) { toast(msg, 'filter'); scrollToEl($('#r-find')); },
   table() {
-    const rows = FINDINGS.filter(f => this.flt === 'all' || f.risk === this.flt);
+    const rows = FINDINGS.filter(f => (this.flt === 'all' || f.risk === this.flt) && (this.cat == null || f.cat === CATS[this.cat].n));
+    /* Faol filtrlar: jadval ustida yorliq, kartochkada belgilar */
+    const cf = $('#catFlt');
+    if (cf) cf.innerHTML = this.cat == null ? '' : `<div class="rc-active" style="--c:${CATS[this.cat].c}"><i></i>Toifa: <b>${CATS[this.cat].n}</b><button title="Toifa filtrini olib tashlash" data-catclear>${ic('x', 13, 2.4)}</button></div>`;
+    const cc = $('[data-catclear]'); if (cc) cc.onclick = () => { this.cat = null; this.table(); if (this.hlCat) this.hlCat(); };
+    $$('#rcWrap [data-rk]').forEach(b => b.classList.toggle('sel', b.dataset.rk === this.flt));
+    $$('#rcWrap [data-ci]').forEach(el => el.classList.toggle('sel', +el.dataset.ci === this.cat));
+    const rr = $('#rcReset'); if (rr) rr.hidden = this.cat == null && this.flt === 'all';
+    if (!rows.length) { $('#findTbl').innerHTML = `<div class="rc-empty">${ic('search', 20)}<b>Bu filtr bo'yicha kamchilik topilmadi</b><span>Ro'yxatda faqat eng muhim namunalar ko'rsatilgan — boshqa toifa yoki xavf darajasini tanlang.</span></div>`; return; }
     const stB = s => ({ 'Tekshiruvda': 'b-info', 'Javob kutilmoqda': 'b-mid', 'Ijroda': 'b-purple', 'Bartaraf etildi': 'b-low' }[s]);
     $('#findTbl').innerHTML = `<table class="tbl"><thead><tr><th>ID</th><th>Kamchilik</th><th>Toifa</th><th>Xavf</th><th class="num">Summa, mln</th><th>Maqom</th></tr></thead><tbody>${rows.map(f => `<tr class="click" data-fid="${f.id}"><td class="mono">${f.id}</td><td><div class="t-main">${f.title}</div><div class="t-sub">${f.reg} · ${f.org} · ${f.date}</div></td><td><span class="tag">${f.cat}</span></td><td>${riskBadge(f.risk)}</td><td class="num">${f.sum ? fmt(f.sum) : '—'}</td><td><span class="badge ${stB(f.st)}">${f.st}</span></td></tr>`).join('')}</tbody></table>`;
     $$('#findTbl [data-fid]').forEach(tr => tr.onclick = () => openFinding(FINDINGS.find(f => f.id === tr.dataset.fid)));
