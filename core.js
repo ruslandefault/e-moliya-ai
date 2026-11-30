@@ -205,7 +205,7 @@ function barChart(el, cfg) {
       const col = (s.colors && s.colors[i]) || s.color, gr = (cfg.grads && cfg.grads[i]) || s.grad;
       if (gr) defs += `<linearGradient id="${gid}${si}_${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gr[0]}"/><stop offset="1" stop-color="${gr[1]}" stop-opacity=".92"/></linearGradient>`;
       /* Ustun o'q chizig'idan tekis boshlanadi, faqat tepasi yumaloq */
-      g += `<path class="bar" d="${barPath(bx, by, bw, bh, Math.min(cfg.rx || 5, bw / 3, bh))}" style="fill:${gr ? `url(#${gid}${si}_${i})` : col};--d:${i * 35}ms"/>`;
+      g += `<path class="bar" d="${barPath(bx, by, bw, bh, Math.min(cfg.rx || 5, bw / 3, bh), m > 1 ? gap / 2 : Math.min(5, bw / 4))}" style="fill:${gr ? `url(#${gid}${si}_${i})` : col};--d:${i * 35}ms"/>`;
       if (cfg.labels_on) g += `<text x="${bx + bw / 2}" y="${by - 6}" class="pl" text-anchor="middle">${(cfg.lfmt || yf)(v)}</text>`;
       /* Qiymat ustun ichida, vertikal oq yozuv */
       if (cfg.labels_in && bh > 40) g += `<text x="${bx + bw / 2}" y="${by + 8}" transform="rotate(-90 ${bx + bw / 2} ${by + 8})" text-anchor="end" dominant-baseline="central" class="pl-in">${(cfg.lfmt || yf)(v)}</text>`;
@@ -234,7 +234,7 @@ function waterfall(el, cfg) {
     const cx = pl + slot * i + slot / 2, col = b.type === 'total' ? 'var(--primary)' : b.v >= 0 ? 'var(--success)' : 'var(--danger)';
     const bh = Math.max(2, y(b.a) - y(b.b));
     /* Jami ustunlari o'q chizig'idan tekis boshlanadi; oraliq o'zgarishlar "suzib" turadi va punktir bilan ulanadi */
-    g += b.type === 'total' ? `<path class="bar" d="${barPath(cx - bw / 2, y(b.b), bw, bh, 5)}" style="fill:${col};--d:${i * 60}ms"/>` : `<rect class="bar" x="${cx - bw / 2}" y="${y(b.b)}" width="${bw}" height="${bh}" rx="4" style="fill:${col};--d:${i * 60}ms"/>`;
+    g += b.type === 'total' ? `<path class="bar" d="${barPath(cx - bw / 2, y(b.b), bw, bh, 5, 5)}" style="fill:${col};--d:${i * 60}ms"/>` : `<rect class="bar" x="${cx - bw / 2}" y="${y(b.b)}" width="${bw}" height="${bh}" rx="4" style="fill:${col};--d:${i * 60}ms"/>`;
     g += `<text x="${cx}" y="${y(b.b) - 7}" class="pl" text-anchor="middle">${b.type === 'total' ? '' : b.v > 0 ? '+' : ''}${fmt(b.v)}</text>`;
     g += `<text x="${cx}" y="${H - 9}" class="ax" text-anchor="middle">${b.l}</text>`;
     if (i < bars.length - 1) { const nb = bars[i + 1]; const lvl = b.type === 'total' ? b.b : (b.v >= 0 ? b.b : b.a); g += `<line x1="${cx + bw / 2}" x2="${pl + slot * (i + 1) + slot / 2 - bw / 2}" y1="${y(lvl)}" y2="${y(lvl)}" style="stroke:var(--muted);stroke-dasharray:3 3"/>`; void nb; }
@@ -243,10 +243,13 @@ function waterfall(el, cfg) {
   el.innerHTML = `<svg width="${W}" height="${H}" class="${cfg._anim ? '' : 'grow'}">${g}</svg>`;
   cfg._anim = true;
 }
-/* Tagi tekis, tepasi yumaloq ustun */
-function barPath(x, y, w, h, r) {
+/* Tepasi yumaloq ustun; tagi o'q chizig'idan ravon egilib ko'tariladi (f — tag egriligi, px) */
+function barPath(x, y, w, h, r, f = 0) {
   r = Math.max(0, Math.min(r, w / 2, h));
-  return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
+  f = Math.max(0, Math.min(f, w / 3, h - r));
+  const b = y + h;
+  if (!f) return `M${x} ${b}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${b}Z`;
+  return `M${x - f} ${b}Q${x} ${b} ${x} ${b - f}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${b - f}Q${x + w} ${b} ${x + w + f} ${b}Z`;
 }
 /* Ustunlar turadigan asosiy o'q chizig'i */
 const axisBase = (x1, x2, yy) => `<line class="ax-base" x1="${x1}" x2="${x2}" y1="${yy}" y2="${yy}"/>`;
