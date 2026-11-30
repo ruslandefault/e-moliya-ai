@@ -338,7 +338,7 @@ let PAGES = {};
 function shell() {
   $('#app').innerHTML = `<div class="app" id="shell">
     <nav class="rail">
-      <a href="#dashboard" class="logo" title="E-Moliya AI">${ic('sparkles', 22, 2)}</a>
+      <a href="#dashboard" class="logo" title="E-moliya nazorat">${ic('sparkles', 22, 2)}</a>
       ${NAV.filter(n => canAccess(n.id)).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
       <div class="grow"></div>
       <a data-toast="Yordam markazi (demo)"><span class="ri">${ic('help', 19)}</span><span class="rl">Yordam</span></a>
@@ -357,9 +357,12 @@ function renderSub() {
   const secs = p.sections || [];
   const pages = (nav.pages || []).filter(pg => canAccess(pg[0]));
   $('#sub').innerHTML = `
-    <div class="brand-card"><div class="t">E-MOLIYA AI</div>
-      <div class="org"><span class="av">${state.org.av}</span><div><b>${state.org.t}</b><small>${state.org.s}</small></div></div></div>
-    <div><button class="chip-btn" data-toast="Tashkilot tanlash oynasi (demo)">${ic('refresh', 14)} Tashkilotni o'zgartirish</button></div>
+    <div class="brand-card">
+      <div class="bc-top"><span class="bc-mark">${ic('shield', 14, 2.4)}</span><span class="t">E-moliya nazorat</span><span class="bc-live" title="Tizim faol"></span></div>
+      <div class="org"><span class="av">${state.org.av}</span><div class="org-t"><b title="${esc(state.org.t)}">${state.org.t}</b><small>${state.user.role || 'Foydalanuvchi'}</small></div>
+        <button class="bc-sw" data-toast="Tashkilot tanlash oynasi (demo)" title="Tashkilotni o'zgartirish" aria-label="Tashkilotni o'zgartirish">${ic('refresh', 15, 2.2)}</button></div>
+      <div class="bc-meta">${state.org.s.split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
+    </div>
     <div class="sub-head"><div><h2>${nav[state.lang]}</h2><small>${pages.length ? pages.length + ' sahifa · ' : ''}${secs.length} bo'lim</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
     <div class="search-in">${ic('search', 15)}<input placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
     ${pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[1]}</a>`).join('')}</div>` : ''}
@@ -380,7 +383,7 @@ function renderTop() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#topbar').innerHTML = `
     <button class="tb-btn" id="toggleSub" title="Panel">${ic('panel', 18)}</button>
-    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-Moliya AI</span>${ic('chevr', 14)}${sub ? `<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
+    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliya nazorat</span>${ic('chevr', 14)}${sub ? `<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
     <div class="grow"></div>
     <span class="demo-badge">${ic('info', 13)} Demo ma'lumotlar</span>
     <button class="tb-btn soft" data-go="chat">${ic('sparkles', 16)} <span>AI'dan so'rash</span></button>

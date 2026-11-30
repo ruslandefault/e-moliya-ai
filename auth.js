@@ -87,7 +87,7 @@ function renderLogin() {
       <div class="note warn" style="font-size:12px;margin-top:14px">${ic('alert', 15)}<div><b>Demo sahifa.</b> Haqiqiy login, parol yoki ERI parolingizni kiritmang. Kiritilgan ma'lumot hech qayerga yuborilmaydi va saqlanmaydi.</div></div>`;
   $('#app').innerHTML = `<div class="auth">
     <aside class="auth-brand"><div class="auth-glow"></div>
-      <div class="auth-logo"><span>${ic('sparkles', 26, 2)}</span><div><b>E-Moliya AI</b><small>Intellektual moliyaviy yordamchi va revizor</small></div></div>
+      <div class="auth-logo"><span>${ic('sparkles', 26, 2)}</span><div><b>E-moliya nazorat</b><small>Intellektual moliyaviy yordamchi va revizor</small></div></div>
       <div><h1>Moliyaviy faoliyatni uzluksiz tahlil, nazorat va reviziya</h1><p>E-Moliya ma'lumotlari asosida savollarga javob, avtomatik reviziya, real vaqt monitoringi va qonunchilik nazorati — yagona platformada.</p></div>
       <div class="auth-feat">${[['sparkles', "Tabiiy tilda savol-javob", "o'zbek, rus, ingliz tillari va shevalar"], ['clip', 'Mustaqil reviziya', 'dalillar va manbalar bilan'], ['activity', 'Real vaqt monitoringi', 'xavfli operatsiyalar haqida darhol xabar'], ['scale', 'Qonunchilik nazorati', "operatsiya sanasidagi tahrir bo'yicha"]].map(f => `<div><span>${ic(f[0], 18)}</span><div><b>${f[1]}</b><small>${f[2]}</small></div></div>`).join('')}</div>
       <div class="auth-chips"><span>${ic('server', 13)} Ichki server</span><span>${ic('lock', 13)} Faqat o'qish huquqi</span><span>${ic('shield', 13)} O'zgarmas audit jurnali</span></div>
@@ -95,7 +95,7 @@ function renderLogin() {
     <main class="auth-main">
       <div class="auth-top"><select class="lang-sel" id="authLang">${[['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].map(([v, t]) => `<option value="${v}" ${state.lang === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="tb-btn" id="authTheme" title="${dark ? 'Kunduzgi rejim' : 'Tungi rejim'}">${ic(dark ? 'sun' : 'moon', 18)}</button></div>
       <div class="auth-card">${body}</div>
-      <div class="auth-foot"><span class="demo-badge">${ic('info', 12)} Demo versiya — ma'lumotlar hech qayerga yuborilmaydi</span><span>© 2026 E-Moliya AI · Yordam: ichki 1-23</span></div>
+      <div class="auth-foot"><span class="demo-badge">${ic('info', 12)} Demo versiya — ma'lumotlar hech qayerga yuborilmaydi</span><span>© 2026 E-moliya nazorat · Yordam: ichki 1-23</span></div>
     </main></div><div class="toasts" id="toasts"></div><div class="modal-wrap" id="modal"></div>`;
   $('#authTheme').onclick = authToggleTheme;
   $('#authLang').onchange = e => { state.lang = e.target.value; toast({ uz: "Til: O'zbekcha", ru: 'Язык: Русский', en: 'Language: English' }[state.lang], 'globe'); };

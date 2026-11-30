@@ -1,4 +1,4 @@
-/* ===== E-Moliya AI — dizayn tokenlari (kun / tun) ===== */
+/* ===== E-moliya nazorat — dizayn tokenlari (kun / tun) ===== */
 :root {
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #eef1fb;
@@ -899,3 +899,22 @@ button.dq-kpi.sel { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in s
 .ag-info b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ag-info b small { font-size: 12px; color: var(--muted); margin-left: 2px; }
 .ag-info-bars { position: absolute; right: 12px; bottom: 0; width: 90px; height: 40px; fill: var(--primary); opacity: .18; pointer-events: none; }
+
+/* ===== Chap panel: tizim va tashkilot kartochkasi ===== */
+.brand-card { position: relative; overflow: hidden; padding: 14px 14px 13px; border-radius: 18px; }
+.brand-card::after { content: ''; position: absolute; right: -36px; top: -46px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, .09); pointer-events: none; }
+.bc-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
+.bc-mark { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.brand-card .bc-top .t { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-live { width: 7px; height: 7px; border-radius: 50%; margin-left: auto; flex: none; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .25); }
+.brand-card .org { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px; border-radius: 13px; background: rgba(255, 255, 255, .11); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.brand-card .org .av { width: 38px; height: 38px; border-radius: 11px; flex: none; background: rgba(255, 255, 255, .95); color: var(--brand-a); font-weight: 800; font-size: 12px; letter-spacing: .02em; }
+.brand-card .org-t { min-width: 0; flex: 1; }
+.brand-card .org b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+.brand-card .org small { display: block; font-size: 11.5px; opacity: .8; letter-spacing: 0; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-sw { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; background: rgba(255, 255, 255, .14); transition: background .15s, transform .25s; }
+.bc-sw:hover { background: rgba(255, 255, 255, .26); transform: rotate(-90deg); }
+.bc-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.bc-meta span { white-space: nowrap; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .14); }
+.bc-meta span:first-child { background: rgba(255, 255, 255, .92); color: var(--brand-a); }
+.crumb .mod { white-space: nowrap; }
