@@ -462,7 +462,7 @@ PAGES['audit/review'] = {
 };
 
 /* ===================== 8. Audit jurnali ===================== */
-const LOG_U = [['Rahimova D.', 'Buxgalter'], ['Yusupov B.', 'Xarid mutaxassisi'], ['Ergasheva N.', 'Moliya bo\'limi'], ['Tursunov S.', 'Kadrlar'], ['Qodirova M.', 'Bosh buxgalter'], ['Nazarov O.', 'Buxgalter'], ['Aliyev J.', 'Xarid mutaxassisi'], ['E-Moliya AI', 'SI xizmati']];
+const LOG_U = [['Rahimova D.', 'Buxgalter'], ['Yusupov B.', 'Xarid mutaxassisi'], ['Ergasheva N.', 'Moliya bo\'limi'], ['Tursunov S.', 'Kadrlar'], ['Qodirova M.', 'Bosh buxgalter'], ['Nazarov O.', 'Buxgalter'], ['Aliyev J.', 'Xarid mutaxassisi'], ['E-moliya nazorat', 'SI xizmati']];
 const LOG_A = [['Yaratdi', 'b-info'], ["O'zgartirdi", 'b-mid'], ['Tasdiqladi', 'b-low'], ['Bekor qildi', 'b-high'], ['Kirish', 'b-muted'], ["O'chirishga urinish", 'b-crit'], ['Eksport', 'b-purple'], ["SI so'rovi", 'b-cyan']];
 const LOG = (() => {
   const out = []; let t = new Date(2026, 10, 27, 17, 2).getTime();

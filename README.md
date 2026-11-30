@@ -1,4 +1,4 @@
-# E-Moliya AI — UI prototipi
+# E-moliya nazorat — UI prototipi
 
 E-Moliya sun'iy intellekt tizimining interaktiv UI prototipi (prezentatsiya uchun). Barcha ma'lumotlar demo, backend yo'q.
 

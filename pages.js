@@ -152,7 +152,7 @@ PAGES.chat = {
         <div id="histList">${groups.map(g => `<div class="hist-g">${g}</div>${CHAT_HIST.map((h, i) => h[0] !== g ? '' : `<div class="hist-i ${i === CHAT.active ? 'on' : ''}" data-hist="${i}" title="${esc(h[1])}">${ic('msg', 15)}<span>${h[1]}</span></div>`).join('')}`).join('')}</div>
       </aside>
       <section class="card chat-main">
-        <div class="chat-h"><div class="ai-id"><span class="ai-av">${ic('sparkles', 17, 2)}</span><div><b>E-Moliya AI</b><small><i class="live"></i> Faol · ichki server · ma'lumotlarga faqat o'qish huquqi</small></div></div>
+        <div class="chat-h"><div class="ai-id"><span class="ai-av">${ic('sparkles', 17, 2)}</span><div><b>E-moliya nazorat</b><small><i class="live"></i> Faol · ichki server · ma'lumotlarga faqat o'qish huquqi</small></div></div>
           <div class="acts"><button class="btn btn-sm" data-toast="Suhbat nomlandi va saqlandi (demo)">${ic('file', 13)} Saqlash</button><button class="btn btn-sm" data-toast="Suhbat PDF ko'rinishida eksport qilindi (demo)">${ic('download', 13)} Eksport</button></div></div>
         <div class="msgs" id="msgs"></div>
         <div class="composer">
