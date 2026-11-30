@@ -1,4 +1,4 @@
-# E-moliya nazorat — UI prototipi
+# E-moliyaviy monitoring — UI prototipi
 
 E-Moliya sun'iy intellekt tizimining interaktiv UI prototipi (prezentatsiya uchun). Barcha ma'lumotlar demo, backend yo'q.
 
@@ -37,7 +37,8 @@ so'ng `http://localhost:5178` manzilini oching.
 | `integration.js` | Integratsiya bo'limi: ichki manbalar holati va tashqi platformalar katalogi (my.soliq.uz, Didox, UzASBO, cbu.uz, xarid.uzex.uz va b.) |
 | `extra.js` | Qo'shimcha ekranlar: ma'lumotlar sifati, tashkilotlar taqqoslash, tavsiyalar, affillanganlik, qarzlar yoshi, revizor tasdiqlashi, audit jurnali, menyu qamrovi |
 | `select.js` | Barcha `<select>` lar uchun yagona chiroyli ochiladigan ro'yxat (klaviatura bilan ham ishlaydi) |
-| `filters.js` | Davr, manba, hudud va tashkilot filtrlari |
+| `filters.js` | Davr, manba, hudud va tashkilot filtrlari (sahifa va har bir kartochka uchun alohida) |
+| `appearance.js` | Boshqaruv › Ko'rinish: shrift turi va o'lchami, tizim ranglari, kartochka sarlavhasi foni (shu brauzerda saqlanadi) |
 | `auth.js` | Login, rollar, ruxsatlar matritsasi, foydalanuvchilar |
 
 ## Eslatma
