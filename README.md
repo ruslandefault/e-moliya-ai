@@ -34,6 +34,7 @@ so'ng `http://localhost:5178` manzilini oching.
 | `core.js` | Yordamchi funksiyalar, ikonkalar, SVG diagrammalar, menyu va routing |
 | `chat.js` | AI Chat javob mexanizmi (demo ssenariylar) |
 | `pages.js` | Asosiy sahifalar: Bosh sahifa, AI Chat, Analitika, Reviziya, Monitoring, Qonunchilik, Xavflar, Topshiriqlar, Ijrochilar, Hisobotlar, Boshqaruv |
+| `integration.js` | Integratsiya bo'limi: ichki manbalar holati va tashqi platformalar katalogi (my.soliq.uz, Didox, UzASBO, cbu.uz, xarid.uzex.uz va b.) |
 | `extra.js` | Qo'shimcha ekranlar: ma'lumotlar sifati, tashkilotlar taqqoslash, tavsiyalar, affillanganlik, qarzlar yoshi, revizor tasdiqlashi, audit jurnali, menyu qamrovi |
 | `filters.js` | Davr, manba, hudud va tashkilot filtrlari |
 | `auth.js` | Login, rollar, ruxsatlar matritsasi, foydalanuvchilar |
