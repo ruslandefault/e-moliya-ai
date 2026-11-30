@@ -36,6 +36,7 @@ so'ng `http://localhost:5178` manzilini oching.
 | `voice.js` | AI Chat: ovozli xabar yozish va audio fayl yuborish, tinglash, transkripsiya |
 | `pages.js` | Asosiy sahifalar: Bosh sahifa, AI Chat, Analitika, Reviziya, Monitoring, Qonunchilik, Xavflar, Topshiriqlar, Ijrochilar, Hisobotlar, Boshqaruv |
 | `integration.js` | Integratsiya bo'limi: ichki manbalar holati va tashqi platformalar katalogi (my.soliq.uz, Didox, UzASBO, cbu.uz, xarid.uzex.uz va b.) |
+| `legal-ai.js` | Qonunchilik › AI norma nazorati: real vaqt oqimi, normalar kesimi, nomuvofiqliklar reyestri, SI tahlili, qayta tekshirish, nazorat qoidalari |
 | `extra.js` | Qo'shimcha ekranlar: ma'lumotlar sifati, tashkilotlar taqqoslash, tavsiyalar, affillanganlik, qarzlar yoshi, revizor tasdiqlashi, audit jurnali, menyu qamrovi |
 | `select.js` | Barcha `<select>` lar uchun yagona chiroyli ochiladigan ro'yxat (klaviatura bilan ham ishlaydi) |
 | `filters.js` | Davr, manba, hudud va tashkilot filtrlari (sahifa va har bir kartochka uchun alohida) |
