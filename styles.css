@@ -983,6 +983,66 @@ button.dq-kpi.sel { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in s
 .cf-f { display: flex; justify-content: space-between; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--border); }
 @media (prefers-reduced-motion: reduce) { .card.cf-flash, .cf-pop, .cf-chip { animation: none; } }
 
+/* ===== Ustunli grafiklar: o'q chizig'idan tekis boshlanadi ===== */
+.ax-base { stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
+svg.grow .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: barUp .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d, 0ms); }
+svg.grow .pl, svg.grow .pl-in { animation: barTxt .5s ease backwards; animation-delay: .45s; }
+@keyframes barUp { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes barTxt { from { opacity: 0; } to { opacity: 1; } }
+/* Gorizontal ustunlar: chap tomondagi chiziqdan boshlanadi */
+.hb-t, .cmp-bar, .rc-bar, .dq-pb, .rc-rk-bar {
+  border-radius: 0 99px 99px 0; box-shadow: inset 2px 0 0 color-mix(in srgb, var(--text-2) 55%, transparent);
+}
+.hb-t i, .cmp-bar i, .rc-bar b, .dq-pb i, .rc-rk-bar b { border-radius: 0 99px 99px 0; transform-origin: left center; animation: barRight .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes barRight { from { transform: scaleX(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { svg.grow .bar, svg.grow .pl, svg.grow .pl-in, .hb-t i, .cmp-bar i, .rc-bar b, .dq-pb i, .rc-rk-bar b { animation: none; } }
+
+/* ===== Jadvallar: ustunlar orasida vertikal chiziq ===== */
+.tbl th + th, .tbl td + td { border-left: 1px solid var(--border); }
+.tbl.cmp2 th + th, .tbl.cmp2 td + td { border-left: 1px solid var(--border); }
+.tbl.cmp2 th + th { border-left-color: color-mix(in srgb, var(--border-strong) 70%, transparent); }
+
+/* ===== Dashboard: qatordagi qo'shnisidan baland kartochka ichida aylantiriladi ===== */
+.card.cs-fit { display: flex; flex-direction: column; min-height: 0; }
+.card.cs-fit > .card-b { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding-right: 10px; scroll-behavior: smooth; }
+.card.cs-fit > .card-b.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); }
+.card.cs-fit > .card-b .tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); box-shadow: inset 0 -1px 0 var(--border); }
+@media (min-width: 1201px) {
+  /* Balandlikni qo'shni kartochka belgilaydi (kontent hisobga olinmaydi) */
+  .grid > .card.cs-fit { contain: size; }
+}
+@media (max-width: 1200px) { .card.cs-fit { max-height: 520px; } }
+
+/* ===== AI Chat: ovozli xabar ===== */
+.mic-btn.on { color: #fff; background: var(--danger); }
+.comp-box.recording { border-color: color-mix(in srgb, var(--danger) 55%, var(--border-strong)); box-shadow: 0 0 0 4px var(--danger-soft); }
+.comp-box.recording > textarea, .comp-box.recording > .comp-row { display: none; }
+.rec { display: flex; align-items: center; gap: 10px; min-height: 52px; animation: rise .2s ease; }
+.rec-x:hover { color: var(--danger); }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); flex: none; animation: recPulse 1.2s ease-in-out infinite; }
+@keyframes recPulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); } 50% { opacity: .55; box-shadow: 0 0 0 6px transparent; } }
+.rec-time { font-variant-numeric: tabular-nums; font-size: calc(13px * var(--fs, 1)); min-width: 34px; }
+.rec-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rec-wave { height: 26px; display: flex; align-items: center; gap: 2px; }
+.rec-wave i { flex: 1; min-width: 2px; height: 6%; border-radius: 2px; background: color-mix(in srgb, var(--danger) 75%, var(--primary)); transition: height .08s linear; }
+.rec-tr { font-size: calc(12px * var(--fs, 1)); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-tr span { color: var(--muted); }
+.rec-lang { height: 30px; padding: 0 10px; border-radius: 9px; font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); }
+.rec-lang:hover { color: var(--primary); border-color: var(--primary); }
+.bubble-a { min-width: min(300px, 100%); display: flex; flex-direction: column; gap: 8px; }
+.au { display: flex; align-items: center; gap: 10px; }
+.au-play { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--primary); background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); transition: transform .15s; }
+.au-play:hover { transform: scale(1.06); }
+.au-wave { flex: 1; min-width: 120px; height: 28px; display: flex; align-items: center; gap: 2px; }
+.au-wave i { flex: 1; min-width: 2px; border-radius: 2px; background: rgba(255, 255, 255, .45); transition: background .15s; }
+.au-wave i.on { background: #fff; }
+.au-t { font-size: calc(11.5px * var(--fs, 1)); font-weight: 650; font-variant-numeric: tabular-nums; opacity: .9; min-width: 30px; text-align: right; }
+.au-tr { display: flex; gap: 6px; align-items: flex-start; font-size: calc(12.5px * var(--fs, 1)); line-height: 1.4; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .22); }
+.au-tr .ic { flex: none; margin-top: 2px; opacity: .8; }
+.au-tr em { font-style: normal; font-size: calc(10.5px * var(--fs, 1)); padding: 1px 6px; border-radius: 99px; background: rgba(255, 255, 255, .2); white-space: nowrap; margin-left: auto; }
+.au-f { font-size: calc(11px * var(--fs, 1)); opacity: .8; display: flex; gap: 5px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
 /* ===== Boshqaruv › Ko'rinish ===== */
 .ap-fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
 .ap-font {
