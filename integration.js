@@ -39,44 +39,60 @@ const EXT_SYS = [
 ];
 const EXT_T = { gov: 'Davlat tizimi', priv: 'Xususiy platforma' };
 
+/* ===================== Umumiy: qidiruv, filtr va kartalar ===================== */
+const IG_ST = { ok: ['b-low', 'Faol'], warn: ['b-mid', 'Kechikish'], off: ['b-crit', 'Uzilgan'] };
+function igBar(pg, ph, seg) {
+  return `<div class="ig-bar">
+    <label class="ig-search">${ic('search', 18)}<input id="igQ" type="search" placeholder="${ph}" value="${esc(pg.q)}" autocomplete="off" /></label>
+    <div class="ig-seg" id="igSeg">${seg.map(s => `<button data-f="${s[0]}" class="${pg.f === s[0] ? 'on' : ''}">${ic(s[2], 17)}<span>${s[1]}</span></button>`).join('')}</div>
+  </div>`;
+}
+/* meta — kartadagi ikkinchi qator (manzil havolasi yoki ulanish usuli) */
+function igCard(s, i, meta) {
+  const st = IG_ST[s.st || 'ok'];
+  return `<article class="ig-card" data-ig="${i}" tabindex="0" aria-label="${esc(s.n)} — batafsil">
+    <span class="ig-logo">${ic(s.i, 30, 1.7)}</span>
+    <div class="ig-body">
+      <div class="ig-top"><b class="ig-name">${esc(s.n)}</b><span class="badge ${st[0]}">${st[1]}</span></div>
+      ${meta}
+      <div class="ig-desc">${esc(s.d)}</div>
+    </div>
+    <span class="ig-go">${ic('arrowr', 17)}</span>
+  </article>`;
+}
+const igEmpty = () => `<div class="ig-empty">${ic('search', 22)}<b>Hech narsa topilmadi</b><span>Boshqa nom bilan qidirib ko'ring.</span></div>`;
+/* Sahifa obyekti: { q, f, items, grid, match(s), text(s), meta(s), open(s) } */
+function igMount(pg) {
+  const draw = () => {
+    const q = pg.q.toLowerCase();
+    const list = pg.items.map((s, i) => [s, i]).filter(([s]) => pg.match(s) && (!q || pg.text(s).toLowerCase().includes(q)));
+    $('#' + pg.grid).innerHTML = list.length ? list.map(([s, i]) => igCard(s, i, pg.meta(s))).join('') : igEmpty();
+  };
+  draw();
+  $('#igQ').oninput = debounce(e => { pg.q = e.target.value.trim(); draw(); }, 120);
+  $('#igSeg').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; pg.f = b.dataset.f; $$('#igSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  const grid = $('#' + pg.grid);
+  const open = e => { if (e.target.closest('a')) return; const c = e.target.closest('[data-ig]'); if (c) pg.open(pg.items[+c.dataset.ig]); };
+  grid.onclick = open;
+  grid.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ig]')) { e.preventDefault(); open(e); } };
+}
+/* 24 soatlik so'rovlar/yozuvlar — barqaror demo qator */
+const igHours = (n, total) => Array.from({ length: 24 }, (_, h) => Math.round(total / 24 * (.35 + Math.sin((h - 6) / 24 * Math.PI * 2 - Math.PI / 2) * -.3 + .65 * hr(n, h))));
+
+/* ===================== Tashqi integratsiya ===================== */
 PAGES['integration/external'] = {
   sections: [['ig-cat', 'Platformalar katalogi']],
-  f: 'all', q: '',
+  f: 'all', q: '', items: EXT_SYS, grid: 'ig-cat',
+  match(s) { return this.f === 'all' || s.t === this.f; },
+  text: s => s.n + ' ' + s.u + ' ' + s.d,
+  meta: s => `<a class="ig-url" href="${s.u}" target="_blank" rel="noopener noreferrer">${ic('ext', 14)}<span>${s.u}</span></a>`,
   render() {
-    const seg = [['all', 'Barcha tizimlar', 'grid'], ['gov', 'Davlat tizimlari', 'landmark'], ['priv', 'Xususiy platformalar', 'userg']];
     return `${pageHead('puzzle', 'Tashqi integratsiya', 'Moliya va iqtisodiyot sohasidagi elektron platformalar katalogi')}
-    <div class="ig-bar">
-      <label class="ig-search">${ic('search', 18)}<input id="igQ" type="search" placeholder="Tizim nomi yoki manzilini qidirish..." value="${esc(this.q)}" autocomplete="off" /></label>
-      <div class="ig-seg" id="igSeg">${seg.map(s => `<button data-f="${s[0]}" class="${this.f === s[0] ? 'on' : ''}">${ic(s[2], 17)}<span>${s[1]}</span></button>`).join('')}</div>
-    </div>
+    ${igBar(this, 'Tizim nomi yoki manzilini qidirish...', [['all', 'Barcha tizimlar', 'grid'], ['gov', 'Davlat tizimlari', 'landmark'], ['priv', 'Xususiy platformalar', 'userg']])}
     <div class="ig-grid" id="ig-cat"></div>`;
   },
-  mount() {
-    this.draw();
-    $('#igQ').oninput = debounce(e => { this.q = e.target.value.trim(); this.draw(); }, 120);
-    $('#igSeg').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; this.f = b.dataset.f; $$('#igSeg button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
-    const grid = $('#ig-cat');
-    const open = e => { if (e.target.closest('a')) return; const c = e.target.closest('[data-ig]'); if (c) this.open(EXT_SYS[+c.dataset.ig]); };
-    grid.onclick = open;
-    grid.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ig]')) { e.preventDefault(); open(e); } };
-  },
-  draw() {
-    const q = this.q.toLowerCase();
-    const list = EXT_SYS.map((s, i) => [s, i]).filter(([s]) => (this.f === 'all' || s.t === this.f) && (!q || (s.n + ' ' + s.u + ' ' + s.d).toLowerCase().includes(q)));
-    $('#ig-cat').innerHTML = list.length ? list.map(([s, i]) => `
-      <article class="ig-card" data-ig="${i}" tabindex="0" aria-label="${esc(s.n)} — batafsil">
-        <span class="ig-logo">${ic(s.i, 30, 1.7)}</span>
-        <div class="ig-body">
-          <div class="ig-top"><b class="ig-name">${esc(s.n)}</b><span class="badge b-low">Faol</span></div>
-          <a class="ig-url" href="${s.u}" target="_blank" rel="noopener noreferrer">${ic('ext', 14)}<span>${s.u}</span></a>
-          <div class="ig-desc">${esc(s.d)}</div>
-        </div>
-        <span class="ig-go">${ic('arrowr', 17)}</span>
-      </article>`).join('')
-      : `<div class="ig-empty">${ic('search', 22)}<b>Hech narsa topilmadi</b><span>Boshqa nom yoki manzil bilan qidirib ko'ring.</span></div>`;
-  },
+  mount() { igMount(this); },
   open(s) {
-    const hrs = Array.from({ length: 24 }, (_, h) => Math.round(s.q / 24 * (.35 + Math.sin((h - 6) / 24 * Math.PI * 2 - Math.PI / 2) * -.3 + .65 * hr(s.n, h))));
     openDrawer(`${drHead(s.n, 'Tashqi integratsiya', `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-low">Faol</span><span class="tag">${EXT_T[s.t]}</span></div>`)}
       <div class="dr-b">
         <div class="ig-dr-head"><span class="ig-logo">${ic(s.i, 30, 1.7)}</span><div><b>${esc(s.d)}</b><a class="ig-url" href="${s.u}" target="_blank" rel="noopener noreferrer">${ic('ext', 14)}<span>${s.u}</span></a></div></div>
@@ -89,7 +105,7 @@ PAGES['integration/external'] = {
           <div class="kv"><span>Muvaffaqiyatli javoblar</span><b>${fmt(99 - hr(s.n, 9) * 1.4, 1)}%</b></div>
         </div>
         <div><div class="sec-t" style="margin-bottom:8px">Almashinadigan ma'lumotlar</div><div style="display:flex;gap:6px;flex-wrap:wrap">${s.data.map(d => `<span class="tag">${d}</span>`).join('')}</div></div>
-        <div><div class="sec-t" style="margin-bottom:4px">So'rovlar · so'nggi 24 soat</div>${spark(hrs, 'var(--primary)')}</div>
+        <div><div class="sec-t" style="margin-bottom:4px">So'rovlar · so'nggi 24 soat</div>${spark(igHours(s.n, s.q), 'var(--primary)')}</div>
         <div class="note info">${ic('info', 16)}<div>Ma'lumotlar faqat o'qish rejimida olinadi va E-Moliya SI tahlillarida (reviziya, xavflar, affillanganlik) ishlatiladi.</div></div>
       </div>
       <div class="dr-f"><a class="btn btn-p" href="${s.u}" target="_blank" rel="noopener noreferrer">${ic('ext', 15)} Saytni ochish</a><button class="btn" data-toast="${esc(s.n)}: ulanish tekshirildi — ${s.ms} ms (demo)">${ic('refresh', 15)} Ulanishni tekshirish</button></div>`);
@@ -97,37 +113,55 @@ PAGES['integration/external'] = {
 };
 
 /* ===================== Ichki integratsiya ===================== */
-/* [nom, tavsif, usul, kechikish, bugungi yozuvlar, holat, ikonka] */
+/* k: ulanish turi (filtr uchun) — cdc, api, etl */
 const INT_SYS = [
-  ["Bank-G'azna", "To'lov topshiriqnomalari va hisobvaraq qoldiqlari", 'CDC oqimi', 'real vaqt · 2.1 s', 1284330, 'ok', 'bank'],
-  ['Buxgalteriya', 'Memorial orderlar va bosh kitob', 'CDC oqimi', 'real vaqt · 3.4 s', 642180, 'ok', 'book'],
-  ['Ish haqi', 'Hisoblash vedomostlari, ustama va mukofotlar', 'ETL (paket)', 'har 30 daqiqa', 218940, 'ok', 'wallet'],
-  ['Kadrlar', 'Shtat jadvali, buyruqlar, lavozimlar', 'API', 'har 15 daqiqa', 31260, 'ok', 'users'],
-  ['Xaridlar', 'Xarid rejalari, shartnomalar, yetkazib beruvchilar', 'API', 'har 15 daqiqa', 48710, 'ok', 'cart'],
-  ['E-Hisobotlar', 'Choraklik va yillik moliyaviy hisobotlar', 'ETL (paket)', 'kuniga 2 marta', 12490, 'ok', 'file'],
-  ['Hujjat aylanishi', 'Birlamchi hujjatlar va ilovalar', 'API', 'har 10 daqiqa', 96320, 'ok', 'clipfile'],
-  ['Pensiya', "Pensiya va nafaqa to'lovlari", 'ETL (paket)', 'kuniga 1 marta', 8740, 'warn', 'coins'],
-  ['Audit jurnali', "Foydalanuvchi amallari va o'zgarishlar tarixi", 'CDC oqimi', 'real vaqt · 1.2 s', 402870, 'ok', 'history'],
+  { n: "Bank-G'azna", d: "To'lov topshiriqnomalari va hisobvaraq qoldiqlari", k: 'cdc', m: 'CDC oqimi', f: 'Real vaqt', lag: '2.1 s', q: 1284330, i: 'bank', data: ["To'lov topshiriqnomalari", 'Hisobvaraq qoldiqlari', "G'azna ijrosi"] },
+  { n: 'Buxgalteriya', d: 'Memorial orderlar va bosh kitob', k: 'cdc', m: 'CDC oqimi', f: 'Real vaqt', lag: '3.4 s', q: 642180, i: 'book', data: ['Memorial orderlar', 'Bosh kitob', 'Hisobvaraqlar rejasi'] },
+  { n: 'Ish haqi', d: 'Hisoblash vedomostlari, ustama va mukofotlar', k: 'etl', m: 'ETL (paket)', f: 'Har 30 daqiqada', lag: '30 daq', q: 218940, i: 'wallet', data: ['Hisoblash vedomostlari', 'Ustamalar', 'Mukofotlar', 'Ushlanmalar'] },
+  { n: 'Kadrlar', d: 'Shtat jadvali, buyruqlar, lavozimlar', k: 'api', m: 'API', f: 'Har 15 daqiqada', lag: '15 daq', q: 31260, i: 'users', data: ['Shtat jadvali', 'Kadrlar buyruqlari', 'Lavozimlar'] },
+  { n: 'Xaridlar', d: 'Xarid rejalari, shartnomalar, yetkazib beruvchilar', k: 'api', m: 'API', f: 'Har 15 daqiqada', lag: '15 daq', q: 48710, i: 'cart', data: ['Xarid rejalari', 'Shartnomalar', 'Yetkazib beruvchilar'] },
+  { n: 'E-Hisobotlar', d: 'Choraklik va yillik moliyaviy hisobotlar', k: 'etl', m: 'ETL (paket)', f: 'Kuniga 2 marta', lag: '12 soat', q: 12490, i: 'file', data: ['Choraklik hisobotlar', 'Yillik hisobotlar'] },
+  { n: 'Hujjat aylanishi', d: 'Birlamchi hujjatlar va ilovalar', k: 'api', m: 'API', f: 'Har 10 daqiqada', lag: '10 daq', q: 96320, i: 'clipfile', data: ['Birlamchi hujjatlar', 'Ilovalar', 'Imzolar'] },
+  { n: 'Pensiya', d: "Pensiya va nafaqa to'lovlari", k: 'etl', m: 'ETL (paket)', f: 'Kuniga 1 marta', lag: '24 soat', q: 8740, i: 'coins', st: 'warn', data: ["Pensiya to'lovlari", "Nafaqa to'lovlari"], warn: "So'nggi paket 26.11.2026 23:40 da kelgan — keyingi yuklash 28.11.2026 00:00 da kutilmoqda." },
+  { n: 'Audit jurnali', d: "Foydalanuvchi amallari va o'zgarishlar tarixi", k: 'cdc', m: 'CDC oqimi', f: 'Real vaqt', lag: '1.2 s', q: 402870, i: 'history', data: ['Foydalanuvchi amallari', "O'zgarishlar tarixi", 'Kirishlar'] },
 ];
-const INT_ST = { ok: ['b-low', 'Faol'], warn: ['b-mid', 'Kechikish'], off: ['b-crit', "Uzilgan"] };
 
 PAGES.integration = {
   sections: [['ii-kpi', 'Umumiy holat'], ['ii-src', 'Ulangan manbalar']],
+  f: 'all', q: '', items: INT_SYS, grid: 'ii-src',
+  match(s) { return this.f === 'all' || s.k === this.f; },
+  text: s => s.n + ' ' + s.d + ' ' + s.m,
+  meta: s => `<span class="ig-meta">${ic(s.k === 'cdc' ? 'zap' : s.k === 'api' ? 'share' : 'layers', 14)}<span>${s.m.replace(' (paket)', '')} · ${s.f.toLowerCase()}</span></span>`,
   render() {
-    const total = sum(INT_SYS.map(r => r[4])), warn = INT_SYS.filter(r => r[5] !== 'ok').length;
+    const total = sum(INT_SYS.map(r => r.q)), warn = INT_SYS.filter(r => r.st && r.st !== 'ok').length;
     const stat = (icon, l, v, c, note) => `<div class="card kpi"><div class="kpi-top"><span class="kpi-ic" style="color:var(--${c});background:var(--${c}-soft)">${ic(icon, 19)}</span><span class="kpi-l">${l}</span></div><div class="kpi-v">${v}</div><div class="sub-t">${note}</div></div>`;
     return `${pageHead('server', 'Ichki integratsiya', "E-Moliya modullari va ichki ma'lumot manbalarining SI serveriga ulanish holati", `<button class="btn" data-toast="Barcha ichki manbalar qayta sinxronlandi (demo)">${ic('refresh', 16)} Sinxronlash</button><button class="btn btn-p" data-go="integration/external">${ic('globe', 16)} Tashqi tizimlar</button>`)}
     <div class="grid g-kpi" id="ii-kpi">
       ${stat('db', 'Ulangan manbalar', INT_SYS.length + ' ta', 'primary', `${INT_SYS.length - warn} ta faol · ${warn} ta kechikishda`)}
-      ${stat('activity', "Bugungi yozuvlar", fmt0(total), 'success', '27.11.2026 · 17:02 holatiga')}
-      ${stat('zap', "CDC kechikishi", '2.1 s', 'cyan', "o'rtacha, real vaqt oqimlari")}
+      ${stat('activity', 'Bugungi yozuvlar', fmt0(total), 'success', '27.11.2026 · 17:02 holatiga')}
+      ${stat('zap', 'CDC kechikishi', '2.1 s', 'cyan', "o'rtacha, real vaqt oqimlari")}
       ${stat('globe', 'Tashqi tizimlar', EXT_SYS.length + ' ta', 'purple', `${EXT_SYS.filter(s => s.t === 'gov').length} davlat · ${EXT_SYS.filter(s => s.t === 'priv').length} xususiy`)}
     </div>
-    <div class="grid">
-      ${card('ii-src', 'Ulangan manbalar <small>SI serveri faqat o\'qish rejimida ulanadi</small>', `<div class="tbl-w"><table class="tbl"><thead><tr><th>Manba</th><th>Usul</th><th>Yangilanish</th><th class="num">Bugungi yozuvlar</th><th>Holat</th></tr></thead><tbody>
-        ${INT_SYS.map(r => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="kpi-ic" style="width:32px;height:32px;border-radius:9px;color:var(--primary);background:var(--primary-soft)">${ic(r[6], 16)}</span><div><div class="t-main">${r[0]}</div><div class="t-sub">${r[1]}</div></div></div></td><td><span class="tag">${r[2]}</span></td><td class="sub-t">${r[3]}</td><td class="num">${fmt0(r[4])}</td><td><span class="badge ${INT_ST[r[5]][0]}">${INT_ST[r[5]][1]}</span></td></tr>`).join('')}
-        </tbody></table></div>
-        <div class="note warn" style="margin-top:12px">${ic('alert', 16)}<div><b>Pensiya</b> manbasi so'nggi paketni 26.11.2026 23:40 da yubordi — keyingi yuklash 28.11.2026 00:00 da kutilmoqda.</div></div>`)}
-    </div>`;
+    <div style="margin-top:16px">${igBar(this, 'Manba nomi yoki tavsifini qidirish...', [['all', 'Barcha manbalar', 'grid'], ['cdc', 'CDC oqimi', 'zap'], ['api', 'API', 'share'], ['etl', 'ETL (paket)', 'layers']])}</div>
+    <div class="ig-grid" id="ii-src"></div>`;
+  },
+  mount() { igMount(this); },
+  open(s) {
+    const st = IG_ST[s.st || 'ok'];
+    openDrawer(`${drHead(s.n, 'Ichki integratsiya', `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge ${st[0]}">${st[1]}</span><span class="tag">${s.m}</span></div>`)}
+      <div class="dr-b">
+        <div class="ig-dr-head"><span class="ig-logo">${ic(s.i, 30, 1.7)}</span><div><b>${esc(s.d)}</b><span class="sub-t">E-Moliya ichki moduli · faqat o'qish</span></div></div>
+        ${s.warn ? `<div class="note warn">${ic('alert', 16)}<div>${s.warn}</div></div>` : ''}
+        <div>
+          <div class="kv"><span>Ulanish usuli</span><b>${s.m}</b></div>
+          <div class="kv"><span>Yangilanish</span><b>${s.f}</b></div>
+          <div class="kv"><span>Kechikish</span><b>${s.lag}</b></div>
+          <div class="kv"><span>So'nggi yuklash</span><b>${s.warn ? '26.11.2026 23:40' : '27.11.2026 17:0' + Math.round(hr(s.n, 3) * 2)}</b></div>
+          <div class="kv"><span>Bugungi yozuvlar</span><b>${fmt0(s.q)}</b></div>
+        </div>
+        <div><div class="sec-t" style="margin-bottom:8px">Olinadigan ma'lumotlar</div><div style="display:flex;gap:6px;flex-wrap:wrap">${s.data.map(d => `<span class="tag">${d}</span>`).join('')}</div></div>
+        <div><div class="sec-t" style="margin-bottom:4px">Yozuvlar · so'nggi 24 soat</div>${spark(igHours(s.n, s.q), s.warn ? 'var(--warning)' : 'var(--primary)')}</div>
+      </div>
+      <div class="dr-f"><button class="btn btn-p" data-toast="${esc(s.n)}: qayta sinxronlash boshlandi (demo)">${ic('refresh', 15)} Qayta sinxronlash</button><button class="btn" data-close>${ic('x', 15)} Yopish</button></div>`);
   },
 };
