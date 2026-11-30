@@ -18,10 +18,11 @@ const ROLE_DEF = {
   admin: { t: 'Administrator', icon: 'sliders', d: "To'liq huquq: barcha hududlar, bo'limlar, foydalanuvchilar va sozlamalar", org: { av: 'ADM', t: 'Tizim administratori', s: "To'liq huquq · 14 hudud · 6 092 tashkilot" }, home: 'dashboard', scope: null },
 };
 const MODS = NAV.map(n => n.id);
-/* f = to'liq, v = faqat ko'rish, n = yo'q · tartib: MODS (dashboard … settings) */
+/* f = to'liq, v = faqat ko'rish, n = yo'q · tartib: PERM_ORDER (menyu tartibidan mustaqil) */
+const PERM_ORDER = ['dashboard', 'chat', 'analytics', 'audit', 'monitoring', 'legal', 'risks', 'tasks', 'staff', 'reports', 'settings', 'integration'];
 const PERM = {};
-Object.entries({ lead: 'fffffffffffn'.slice(1), region: 'fffvfvffvfn', auditor: 'vfffvfffvfn', acc: 'vfnnvvnfnvn', admin: 'fffffffffff' })
-  .forEach(([r, s]) => { PERM[r] = {}; MODS.forEach((m, i) => { PERM[r][m] = s[i]; }); });
+Object.entries({ lead: 'ffffffffffnv', region: 'fffvfvffvfnv', auditor: 'vfffvfffvfnv', acc: 'vfnnvvnfnvnn', admin: 'ffffffffffff' })
+  .forEach(([r, s]) => { PERM[r] = {}; PERM_ORDER.forEach((m, i) => { PERM[r][m] = s[i]; }); });
 const SUBDENY = { region: ['audit/review'], auditor: [], acc: [], lead: ['settings/access'], admin: [] };
 NAV.find(n => n.id === 'settings').pages.push(['settings/access', 'Foydalanuvchilar va rollar', 'users']);
 

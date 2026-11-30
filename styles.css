@@ -612,3 +612,36 @@ a { color: inherit; text-decoration: none; }
 .cv.part { background: var(--warning-soft); color: var(--warning); }
 .cv.no { background: var(--danger-soft); color: var(--danger); }
 .btn.b-sel { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+/* ===== Integratsiya ===== */
+.ig-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.ig-search { flex: 1 1 320px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); color: var(--muted); }
+.ig-search:focus-within { border-color: var(--primary); }
+.ig-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14px; color: var(--text); }
+.ig-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.ig-seg button { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.ig-seg button:hover { color: var(--text); border-color: var(--border-strong); }
+.ig-seg button.on { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -8px var(--primary); }
+.ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 16px; }
+.ig-card { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.ig-card:hover, .ig-card:focus-visible { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); transform: translateY(-2px); box-shadow: 0 14px 28px -18px var(--primary); outline: 0; }
+.ig-logo { width: 76px; height: 76px; border-radius: 16px; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); flex: none; }
+.ig-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 34px; }
+.ig-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-right: -34px; }
+.ig-name { font-size: 16px; font-weight: 750; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig-url { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--primary); font-weight: 550; min-width: 0; max-width: 100%; }
+.ig-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig-url:hover span { text-decoration: underline; }
+.ig-desc { font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+.ig-go { position: absolute; right: 14px; bottom: 14px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); transition: background .15s, color .15s; }
+.ig-card:hover .ig-go { background: var(--primary); color: #fff; }
+.ig-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; color: var(--muted); font-size: 13px; text-align: center; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.ig-empty b { color: var(--text); font-size: 14px; }
+.ig-dr-head { display: flex; gap: 14px; align-items: center; }
+.ig-dr-head .ig-logo { width: 60px; height: 60px; border-radius: 14px; }
+.ig-dr-head b { display: block; font-size: 14px; margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .ig-seg { width: 100%; } .ig-seg button { flex: 1 1 auto; justify-content: center; padding: 0 12px; }
+  .ig-card { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; }
+  .ig-logo { width: 60px; height: 60px; }
+}
