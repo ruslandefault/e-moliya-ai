@@ -169,6 +169,12 @@ function lineChart(el, cfg) {
       if (s.labels) g += `<text x="${p[0]}" y="${p[1] - 10}" class="pl" text-anchor="middle">${(cfg.lfmt || yf)(s.data[i])}</text>`;
     });
   });
+  /* Oxirgi qiymat yorlig'i: rangli "pill", bir-biriga tegmasligi uchun surib qo'yiladi */
+  if (cfg.endBadge) {
+    const bs = cfg.series.map(s => { const i = s.data.length - 1; return { s, v: s.data[i], y: y(s.data[i]) }; }).filter(b => b.v != null).sort((a, b) => a.y - b.y);
+    bs.forEach((b, k) => { if (k && b.y - bs[k - 1].y < 20) b.y = bs[k - 1].y + 20; });
+    bs.forEach(b => { const t = (cfg.lfmt || yf)(b.v), w = t.length * 6.6 + 12, bx = Math.min(W - w - 2, x(n - 1) - w / 2); g += `<g class="end-badge"><rect x="${bx}" y="${b.y - 22}" width="${w}" height="18" rx="6" style="fill:${b.s.color}"/><text x="${bx + w / 2}" y="${b.y - 9}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:750">${t}</text></g>`; });
+  }
   el.innerHTML = `<svg width="${W}" height="${H}">${defs ? `<defs>${defs}</defs>` : ''}${g}<line class="hover-line" y1="${pt}" y2="${H - pb}" style="display:none"/></svg><div class="tt"></div>`;
   const step = (W - pl - pr) / Math.max(n - 1, 1);
   tipBind(el, n, mx => Math.round((mx - pl) / step), x,

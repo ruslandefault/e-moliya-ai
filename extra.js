@@ -352,28 +352,81 @@ PAGES['audit/affil'] = {
 /* ===================== 6.8 Qarzlar yoshi ===================== */
 const AGE = { deb: [141.2, 68.4, 39.1, 63.7], kre: [254.8, 109.6, 52.3, 71.2] };
 const AGE_L = [['0–30 kun', 'var(--success)'], ['31–60 kun', 'var(--warning)'], ['61–90 kun', 'var(--orange)'], ['90+ kun', 'var(--danger)']];
+/* KPI: ikonka, rang va o'tgan oyga nisbatan o'zgarish (%) */
+const AGE_UI = [['checkc', 'success'], ['clock', 'warning'], ['hourglass', 'orange'], ['alert', 'danger']];
+const AGE_D = { deb: [2.1, -1.4, 0.6, 3.2], kre: [1.2, 0.4, -0.8, 1.9] };
+/* Barqaror trend: oxirgi qiymati `end` ga teng */
+const ageTrend = (seed, end, n = 12) => Array.from({ length: n }, (_, i) => i === n - 1 ? +end.toFixed(1) : +(end * (.74 + .26 * Math.pow(i / (n - 1), 1.2)) + (hr(seed, i) - .5) * 1.4).toFixed(1));
 PAGES['audit/aging'] = {
   sections: [['ag-kpi', 'Muddatlar'], ['ag-reg', 'Hududlar kesimida'], ['ag-tr', '90+ kun dinamikasi'], ['ag-top', "Muddati o'tgan qarzlar"]],
-  t: 'deb',
+  t: 'deb', b: 3, reg: null, per: 12,
   render() {
     return `${pageHead('hourglass', 'Qarzlar yoshi tahlili', "Debitorlik va kreditorlik qarzlari kelib chiqish manbasi va davomiyligi bo'yicha (TZ 6.8)", `<div class="seg" id="agSeg"><button data-t="deb" class="${this.t === 'deb' ? 'on' : ''}">Debitorlik</button><button data-t="kre" class="${this.t === 'kre' ? 'on' : ''}">Kreditorlik</button></div><button class="btn btn-p" data-toast="Qarzlar yoshi hisoboti tayyorlandi (demo)">${ic('download', 16)} Hisobot</button>`)}
-    <div class="grid g-4" id="ag-kpi"></div>
-    <div class="grid g-21">${card('ag-reg', "Hududlar kesimida <small>mlrd so'm, muddatlar ulushi</small>", `<div id="agReg"></div>`, legend(AGE_L.map(a => ({ n: a[0], c: a[1] }))))}${card('ag-tr', "90+ kunlik qarzlar ulushi <small>12 oy, %</small>", `<div class="ch" id="ch-age"></div>`)}</div>
+    <div class="dq-kpis" id="ag-kpi"></div>
+    <div class="grid ag-grid">
+      <section class="card" id="ag-reg">
+        <div class="card-h"><h3><span class="card-ic">${ic('pin', 18, 2.2)}</span>Hududlar kesimida <small>bosing — dinamikada ko'rinadi</small></h3><div class="ag-legend" id="agLeg"></div></div>
+        <div id="agReg"></div>
+      </section>
+      <section class="card" id="ag-tr">
+        <div class="card-h"><h3><span class="card-ic">${ic('trend', 18, 2.2)}</span>90+ kunlik qarzlar ulushi</h3><div class="seg" id="agPer">${[[3, '3 oy'], [6, '6 oy'], [12, '12 oy']].map(([k, t]) => `<button data-p="${k}" class="${this.per === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <div class="ag-tr-leg" id="agTrLeg"></div>
+        <div class="ch" id="ch-age"></div>
+        <div class="ag-info" id="agInfo"></div>
+      </section>
+    </div>
     ${card('ag-top', "Muddati o'tgan yirik qarzlar", `<div class="tbl-w" id="agTop"></div>`).replace('class="card "', 'class="card" style="margin-top:14px"')}`;
   },
   mount() {
     this.draw();
     $('#agSeg').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; this.t = b.dataset.t; $$('#agSeg button').forEach(x => x.classList.toggle('on', x === b)); this.draw(); };
+    $('#agPer').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; this.per = +b.dataset.p; $$('#agPer button').forEach(x => x.classList.toggle('on', x === b)); this.drawTrend(); };
+    const pickB = e => { const b = e.target.closest('[data-b]'); if (!b) return; this.b = +b.dataset.b; this.drawKpi(); this.drawReg(); };
+    $('#ag-kpi').onclick = pickB; $('#agLeg').onclick = pickB;
+    $('#agReg').onclick = e => { const r = e.target.closest('[data-reg]'); if (!r) return; this.reg = this.reg === r.dataset.reg ? null : r.dataset.reg; this.drawReg(); this.drawTrend(); };
   },
   draw() {
-    const v = AGE[this.t], tot = sum(v), kre = this.t === 'kre';
-    $('#ag-kpi').innerHTML = AGE_L.map((a, i) => `<div class="card" style="padding:14px 16px;border-top:3px solid ${a[1]}"><div class="sub-t" style="font-weight:600">${a[0]}</div><div class="kpi-v" style="margin-top:4px">${fmt(v[i])}<small>mlrd</small></div><div class="pb" style="margin-top:6px"><i style="width:${v[i] / tot * 100}%;background:${a[1]}"></i></div><div class="sub-t" style="margin-top:4px">${fmt(v[i] / tot * 100)}% · jami ${fmt(tot)} mlrd</div></div>`).join('');
-    const rs = REGIONS.map(r => { const t = r.debt * (kre ? 1.56 : 1); const late = .12 + (r.risk - 35) / 160 + hr(r.n, kre ? 2 : 1) * .08; const sh = [1 - late * 2.1, late * .62, late * .48, late]; const s = sum(sh); return { r, t, sh: sh.map(x => x / s) }; }).sort((a, b) => b.sh[3] - a.sh[3]);
-    $('#agReg').innerHTML = rs.map(x => `<div class="hb" style="grid-template-columns:150px 1fr 120px"><span class="hb-l">${x.r.n}</span><div class="stack">${x.sh.map((s, i) => `<i style="width:${s * 100}%;background:${AGE_L[i][1]}" title="${AGE_L[i][0]}: ${fmt(x.t * s)} mlrd"></i>`).join('')}</div><span class="hb-v">${fmt(x.t)} <small class="sub-t">· 90+ ${fmt(x.sh[3] * 100, 0)}%</small></span></div>`).join('');
-    CHARTS.length = 0;
-    chart('ch-age', lineChart, { height: 260, labels: MONTHS, min: 0, max: 50, yfmt: v => v + '%', series: [{ name: "Qoraqalpog'iston R.", data: walk(12, 24, 2, .7), color: 'var(--danger)' }, { name: "Farg'ona v.", data: walk(12, 22, 2, .6), color: 'var(--orange)' }, { name: 'Respublika', data: walk(12, 17, 1, .25), color: 'var(--primary)', area: true }] });
+    const kre = this.t === 'kre';
+    this.rs = REGIONS.map(r => { const t = r.debt * (kre ? 1.56 : 1); const late = .12 + (r.risk - 35) / 160 + hr(r.n, kre ? 2 : 1) * .08; const sh = [1 - late * 2.1, late * .62, late * .48, late]; const s = sum(sh); return { r, t, sh: sh.map(x => x / s) }; });
+    this.drawKpi(); this.drawReg(); this.drawTrend();
     const top = [['«Qurilish servis» MChJ', 'Tibbiyot muassasasi', "Qoraqalpog'iston R.", 'DK-2026/77', 523.1, '01.07.2026', 149, 'high'], ['«Energo ta\'minot» AJ', "Xo'jalik boshqarmasi", "Farg'ona v.", 'SH-2025/912', 318.4, '14.03.2026', 258, 'crit'], ['«Oziq-ovqat savdo» MChJ', "O'quv markazi", 'Qashqadaryo v.', 'SH-2026/118', 211.7, '20.06.2026', 160, 'mid'], ['«Texnika plyus» MChJ', '1-son quyi tashkilot', 'Surxondaryo v.', 'SH-2026/233', 164.0, '05.08.2026', 114, 'mid'], ['«Avto servis» XK', 'Hududiy boshqarma', 'Jizzax v.', 'SH-2025/604', 97.3, '30.11.2025', 362, 'crit']];
     $('#agTop').innerHTML = `<table class="tbl"><thead><tr><th>Kontragent</th><th>Tashkilot</th><th>Asos</th><th class="num">Summa, mln</th><th>Shakllangan</th><th class="num">Kun</th><th>Undirilmaslik xavfi</th></tr></thead><tbody>${top.map(t => `<tr><td class="t-main">${t[0]}</td><td><div>${t[1]}</div><div class="t-sub">${t[2]}</div></td><td class="mono">${t[3]}</td><td class="num">${fmt(t[4])}</td><td>${t[5]}</td><td class="num"><b class="down">${t[6]}</b></td><td>${riskBadge(t[7])}</td></tr>`).join('')}</tbody></table>`;
+  },
+  /* 1. Muddat kartochkalari — bosilsa hududlar shu muddat bo'yicha saralanadi */
+  drawKpi() {
+    const v = AGE[this.t], tot = sum(v), d = AGE_D[this.t];
+    $('#ag-kpi').innerHTML = AGE_L.map((a, i) => { const [icn, c] = AGE_UI[i], good = i === 0 ? d[i] >= 0 : d[i] <= 0;
+      return `<button class="card dq-kpi ag-kpi ${i === this.b ? 'sel' : ''}" data-b="${i}" style="--c:var(--${c})" title="Hududlarni ${a[0]} ulushi bo'yicha saralash">
+        <span class="dq-kpi-ic" style="background:linear-gradient(135deg, color-mix(in srgb, var(--${c}) 80%, #fff), var(--${c}))">${ic(icn, 20, 2.2)}</span>
+        <span class="dq-kpi-b"><span class="dq-kpi-l">${a[0]}</span><b>${fmt(v[i])}<small>mlrd</small></b>
+          <span class="dq-d ${good ? 'good' : 'bad'}">${ic(d[i] >= 0 ? 'tup' : 'tdown', 12, 2.6)} ${d[i] > 0 ? '+' : ''}${fmt(d[i])}%</span><span class="ag-share">${fmt(v[i] / tot * 100)}% ulush</span></span>
+        ${dqSpark(ageTrend(this.t + i, v[i]), c, 'ags' + i)}</button>`; }).join('');
+  },
+  /* 2. Hududlar: taqsimot chizig'i + har bir muddat foizi */
+  drawReg() {
+    const b = this.b, rs = this.rs.slice().sort((x, y) => y.sh[b] - x.sh[b]);
+    $('#agLeg').innerHTML = AGE_L.map((a, i) => `<button data-b="${i}" class="${i === b ? 'on' : ''}" style="--c:${a[1]}"><i></i>${a[0]}</button>`).join('');
+    $('#agReg').innerHTML = `<div class="ag-row ag-head"><span>Hudud</span><span>Muddatlar taqsimoti</span>${AGE_L.map((a, i) => `<span class="ag-p ${i === b ? 'on' : ''}" style="--c:${a[1]}">${a[0].replace(' kun', '')}</span>`).join('')}<span class="ag-t">Jami</span></div>` +
+      rs.map(x => `<div class="ag-row ${this.reg === x.r.id ? 'sel' : ''}" data-reg="${x.r.id}" title="${x.r.n}: dinamikani ko'rish">
+        <span class="ag-n">${x.r.n}</span>
+        <div class="ag-stack">${x.sh.map((s, i) => `<i class="${i === b ? 'on' : ''}" style="width:${s * 100}%;background:${AGE_L[i][1]}" title="${AGE_L[i][0]}: ${fmt(x.t * s)} mlrd (${fmt(s * 100)}%)"></i>`).join('')}</div>
+        ${x.sh.map((s, i) => `<span class="ag-p ${i === b ? 'on' : ''}" style="--c:${AGE_L[i][1]}">${fmt(s * 100)}%</span>`).join('')}
+        <span class="ag-t">${fmt(x.t)}<small> mlrd</small></span></div>`).join('');
+  },
+  /* 3. 90+ dinamikasi: Respublika + tanlangan hudud (yoki eng yuqori 2 ta hudud) */
+  drawTrend() {
+    const v = AGE[this.t], resp = v[3] / sum(v) * 100, n = this.per;
+    const sel = this.reg ? [this.rs.find(x => x.r.id === this.reg)] : this.rs.slice().sort((x, y) => y.sh[3] - x.sh[3]).slice(0, 2);
+    const cols = ['var(--danger)', 'var(--orange)'];
+    const series = sel.map((x, k) => ({ name: x.r.n, data: ageTrend(this.t + x.r.id, x.sh[3] * 100).slice(-n), color: cols[k], area: true })).concat([{ name: 'Respublika', data: ageTrend(this.t + 'resp', resp).slice(-n), color: 'var(--primary)', area: true }]);
+    $('#agTrLeg').innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('') + (this.reg ? `<button class="ag-clear" data-clear>${ic('x', 12, 2.4)} Hududni olib tashlash</button>` : '');
+    const cl = $('#agTrLeg [data-clear]'); if (cl) cl.onclick = () => { this.reg = null; this.drawReg(); this.drawTrend(); };
+    CHARTS.length = 0;
+    chart('ch-age', lineChart, { height: 250, labels: MONTHS.slice(-n), min: 0, max: 50, ticks: 5, yfmt: v => fmt0(v) + '%', lfmt: v => fmt(v), tfmt: v => fmt(v) + '%', endBadge: true, series });
+    const first = series.at(-1).data[0], d = resp - first;
+    $('#agInfo').innerHTML = `<span class="ag-info-ic">${ic('info', 20, 2.2)}</span><div><span class="sub-t">Respublika · 90+ kunlik ${this.t === 'deb' ? 'debitorlik' : 'kreditorlik'} ulushi</span><b>${fmt(resp)}<small>%</small></b></div>
+      <span class="dq-d ${d > 0 ? 'bad' : 'good'}">${ic(d >= 0 ? 'tup' : 'tdown', 12, 2.6)} ${d > 0 ? '+' : ''}${fmt(d)} p.p. · ${n} oyda</span>
+      <svg class="ag-info-bars" viewBox="0 0 90 40" aria-hidden="true">${[10, 14, 12, 18, 22, 20, 27, 32].map((h, i) => `<rect x="${i * 11.5}" y="${40 - h}" width="8" height="${h}" rx="2"/>`).join('')}</svg>`;
   },
 };
 
