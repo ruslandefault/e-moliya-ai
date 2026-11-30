@@ -187,17 +187,21 @@ function barChart(el, cfg) {
   const gid = 'bg' + Math.random().toString(36).slice(2, 7);
   const ticks = cfg.ticks || 4;
   for (let k = 0; k <= ticks; k++) { const v = max * k / ticks, yy = y(v); g += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" class="gl"/><text x="${pl - 8}" y="${yy + 4}" class="ax" text-anchor="end">${yf(v)}</text>`; }
-  const every = Math.max(1, Math.ceil(n / Math.max(2, (W - pl) / 54)));
+  const every = cfg.allLabels ? 1 : Math.max(1, Math.ceil(n / Math.max(2, (W - pl) / 54)));
   cfg.labels.forEach((l, i) => {
     const cx = pl + slot * i + slot / 2;
-    if (i % every === 0) g += `<text x="${cx}" y="${H - 9}" class="ax" text-anchor="middle">${l}</text>`;
+    /* '\n' bilan ajratilgan yorliq ikki qatorda chiziladi */
+    const ls = String(l).split('\n'), ly = H - 9 - (ls.length - 1) * 12;
+    if (i % every === 0) g += `<text x="${cx}" y="${ly}" class="ax" text-anchor="middle">${ls.map((t, k) => `<tspan x="${cx}" ${k ? 'dy="12"' : ''}>${t}</tspan>`).join('')}</text>`;
     cfg.series.forEach((s, si) => {
       const v = s.data[i], bx = cx - gw / 2 + si * (bw + gap), by = y(v), bh = Math.max(1, y(0) - by);
-      const col = (s.colors && s.colors[i]) || s.color, gr = cfg.grads && cfg.grads[i];
+      const col = (s.colors && s.colors[i]) || s.color, gr = (cfg.grads && cfg.grads[i]) || s.grad;
       if (gr) defs += `<linearGradient id="${gid}${si}_${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gr[0]}"/><stop offset="1" stop-color="${gr[1]}" stop-opacity=".92"/></linearGradient>`;
       const rx = Math.min(cfg.rx || 4, bw / 3, bh / 2);
       g += gr && cfg.rx ? `<path d="M${bx} ${by + bh}V${by + rx}Q${bx} ${by} ${bx + rx} ${by}H${bx + bw - rx}Q${bx + bw} ${by} ${bx + bw} ${by + rx}V${by + bh}Z" fill="url(#${gid}${si}_${i})"/>` : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${rx}" style="fill:${gr ? `url(#${gid}${si}_${i})` : col}"/>`;
       if (cfg.labels_on) g += `<text x="${bx + bw / 2}" y="${by - 6}" class="pl" text-anchor="middle">${(cfg.lfmt || yf)(v)}</text>`;
+      /* Qiymat ustun ichida, vertikal oq yozuv */
+      if (cfg.labels_in && bh > 40) g += `<text x="${bx + bw / 2}" y="${by + 8}" transform="rotate(-90 ${bx + bw / 2} ${by + 8})" text-anchor="end" dominant-baseline="central" class="pl-in">${(cfg.lfmt || yf)(v)}</text>`;
     });
   });
   el.innerHTML = `<svg width="${W}" height="${H}">${defs ? `<defs>${defs}</defs>` : ''}${g}</svg><div class="tt"></div>`;

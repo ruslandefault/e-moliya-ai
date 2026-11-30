@@ -178,6 +178,25 @@ const DQ = [
   ['Operatsiya sanasi va hujjat sanasi nomuvofiq', 1523, 2.1, 'Hujjat', 'low', 88],
   ["O'zgarish tarixi (dastlabki holat) yo'qolgan", 4, 0.9, 'Audit jurnali', 'crit', 0],
 ];
+/* KPI kartochkalar: v = null bo'lsa jami muammolar soni olinadi */
+const DQ_KPI = [
+  { l: "Ma'lumotlar sifati indeksi", v: '93.4', u: '%', c: 'primary', i: 'dbcheck', d: 1.2, du: ' p.p.', good: true, n: 'oyiga', sp: [88.1, 88.9, 89.4, 90.2, 90.0, 90.9, 91.6, 91.4, 92.2, 92.6, 93.0, 93.4] },
+  { l: 'Aniqlangan muammolar', v: null, u: 'ta', c: 'orange', i: 'alert', d: 0.3, du: '%', good: false, n: 'jami yozuvlarning 0.03%', sp: [4210, 4380, 4290, 4450, 4400, 4520, 4480, 4560, 4530, 4590, 4570, 4612] },
+  { l: 'Tuzatildi', v: '64.5', u: '%', c: 'success', i: 'checkc', d: 2.9, du: '%', good: true, n: '2 975 ta yozuv', sp: [41, 44, 47, 46, 50, 53, 55, 54, 58, 60, 62, 64.5] },
+  { l: 'Tahlildan vaqtincha chetlangan', v: '0.8', u: '%', c: 'purple', i: 'clock', d: -0.1, du: ' p.p.', good: true, n: 'SI xulosalarida belgilanadi', sp: [1.4, 1.3, 1.3, 1.2, 1.1, 1.15, 1.0, 1.0, 0.95, 0.9, 0.9, 0.8] },
+];
+/* Kichik maydonli grafik: gradient to'ldirish va oxirgi nuqta */
+function dqSpark(data, c, id, w = 120, h = 52) {
+  const mn = Math.min(...data), mx = Math.max(...data), sx = w / (data.length - 1), yy = v => 6 + (h - 12) * (1 - (v - mn) / (mx - mn || 1));
+  const pts = data.map((v, i) => [i * sx, yy(v)]);
+  const d = pts.map((p, i) => i ? `C${(pts[i - 1][0] + sx / 2).toFixed(1)} ${pts[i - 1][1].toFixed(1)} ${(p[0] - sx / 2).toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}` : `M0 ${p[1].toFixed(1)}`).join(' ');
+  const [lx, ly] = pts[pts.length - 1];
+  return `<svg class="dq-spark" viewBox="-2 0 ${w + 8} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--${c});stop-opacity:.32"/><stop offset="1" style="stop-color:var(--${c});stop-opacity:0"/></linearGradient></defs>
+    <path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${lx}" cy="${ly}" r="3.6" style="fill:var(--${c});stroke:var(--surface)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+/* Modullar: [diagramma yorlig'i, to'liq nomi, to'liqlik %, ishonchlilik %] */
+const DQ_MOD = [['Ish\nhaqi', 'Ish haqi', 98.2, 97.6], ["Bank-\nG'azna", "Bank-G'azna", 97.9, 97.1], ['Kadrlar', 'Kadrlar', 96.7, 95.4], ['Pensiya', 'Pensiya', 95.1, 93.8], ['Xaridlar', 'Xaridlar', 94.1, 92.7], ['Buxgal-\nteriya', 'Buxgalteriya', 92.4, 90.6], ['E-Hisob-\notlar', 'E-Hisobotlar', 89.6, 87.3], ['TMZ', 'TMZ va asosiy vositalar', 87.3, 85.1]];
 PAGES['analytics/quality'] = {
   sections: [['q-kpi', "Ko'rsatkichlar"], ['q-tbl', 'Muammo turlari'], ['q-mod', "Modullar bo'yicha"], ['q-ex', 'Misollar']],
   render() {
@@ -188,12 +207,17 @@ PAGES['analytics/quality'] = {
       ['Hisobvaraq-faktura № 0081274', ['Hujjat (14.08.2026 10:12)', 'Summa: 26 500 000, sana: 12.08.2026'], ['Hujjat (14.08.2026 10:19)', 'Summa: 26 500 000, sana: 12.08.2026'], "Takroriy kiritish — ikkinchi to'lov xavfi"],
     ];
     return `${pageHead('dbcheck', "Ma'lumotlar sifati va ishonchliligi", "Noto'g'ri, takroriy, yetishmayotgan va bir-biriga zid yozuvlar · noto'g'ri ma'lumot asosidagi xulosa ham noto'g'ri bo'ladi", `<button class="btn" data-toast="Sifat tekshiruvi qayta ishga tushirildi (demo)">${ic('refresh', 15)} Qayta tekshirish</button><button class="btn btn-p" data-toast="Sifat hisoboti tayyorlandi (demo)">${ic('download', 16)} Hisobot</button>`)}
-    <div class="grid g-4" id="q-kpi">${[["Ma'lumotlar sifati indeksi", '93.4', '%', 'success', '+1.2 p.p.'], ['Aniqlangan muammolar', fmt0(tot), 'ta', 'warning', 'jami yozuvlarning 0.03%'], ['Tuzatildi', '64.5', '%', 'primary', '2 975 ta yozuv'], ['Tahlildan vaqtincha chiqarilgan', '0.8', '%', 'danger', 'SI xulosalarida belgilanadi']].map(s => `<div class="card" style="padding:14px 16px;border-left:3px solid var(--${s[3]})"><div class="sub-t" style="font-weight:600">${s[0]}</div><div class="kpi-v" style="margin-top:4px">${s[1]}<small>${s[2]}</small></div><div class="sub-t">${s[4]}</div></div>`).join('')}</div>
-    <div class="grid g-21">
-      ${card('q-tbl', 'Muammo turlari <small>TZ 2.2</small>', `<div class="tbl-w"><table class="tbl"><thead><tr><th>Muammo</th><th class="num">Soni</th><th class="num">Ta'sir, mlrd</th><th>Modullar</th><th>Xavf</th><th style="width:140px">Tuzatildi</th></tr></thead><tbody>
-        ${DQ.map((d, i) => `<tr class="click" data-dq="${i}"><td class="t-main">${d[0]}</td><td class="num">${fmt0(d[1])}</td><td class="num">${fmt(d[2])}</td><td><span class="tag">${d[3]}</span></td><td>${riskBadge(d[4])}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="pb" style="flex:1"><i style="width:${d[5]}%;background:var(--${d[5] > 70 ? 'success' : d[5] > 40 ? 'warning' : 'danger'})"></i></div><span class="sub-t">${d[5]}%</span></div></td></tr>`).join('')}
-        </tbody></table></div>`)}
-      ${card('q-mod', "Modullar bo'yicha to'liqlik va ishonchlilik", hbars([['Ish haqi', 98.2], ["Bank-G'azna", 97.9], ['Kadrlar', 96.7], ['Pensiya', 95.1], ['Xaridlar', 94.1], ['Buxgalteriya', 92.4], ['E-Hisobotlar', 89.6], ['TMZ va asosiy vositalar', 87.3]].map(x => ({ l: x[0], v: x[1], c: x[1] > 95 ? 'var(--success)' : x[1] > 90 ? 'var(--primary)' : 'var(--warning)' })), { max: 100, fmt: v => fmt(v) + '%', lw: 150 }) +
+    <div class="dq-kpis" id="q-kpi">${DQ_KPI.map((s, i) => `<div class="card dq-kpi" title="${s.l}: ${s.n}">
+      <span class="dq-kpi-ic" style="background:linear-gradient(135deg, color-mix(in srgb, var(--${s.c}) 82%, #fff), var(--${s.c}))">${ic(s.i, 20, 2.2)}</span>
+      <div class="dq-kpi-b"><span class="dq-kpi-l">${s.l}</span><b>${s.v === null ? fmt0(tot) : s.v}<small>${s.u}</small></b>
+        <span class="dq-d ${s.good ? 'good' : 'bad'}">${ic(s.d >= 0 ? 'tup' : 'tdown', 12, 2.6)} ${s.d > 0 ? '+' : ''}${s.d}${s.du}</span></div>
+      ${dqSpark(s.sp, s.c, 'dqs' + i)}</div>`).join('')}</div>
+    <div class="grid dq-grid">
+      ${card('q-tbl', `<span class="card-ic">${ic('alert', 18, 2.2)}</span>Muammo turlari`, `<div class="tbl-w"><table class="tbl dq-tbl"><thead><tr><th>Muammo</th><th class="num">Soni</th><th class="num">Ta'sir, mlrd</th><th>Xavf</th><th style="width:130px">Tuzatildi</th></tr></thead><tbody>
+        ${DQ.map((d, i) => { const pc = d[5] >= 80 ? ['#34d399', '#0e9a55'] : d[5] >= 50 ? ['#60a5fa', '#2563eb'] : d[5] >= 30 ? ['#fbbf24', '#f59e0b'] : ['#f87171', '#dc2626'];
+          return `<tr class="click" data-dq="${i}"><td class="dq-name" style="--rc:var(--${RISK[d[4]].c})"><div class="t-main">${d[0]}</div><span class="dq-mod">${ic('layers', 11, 2.2)}${d[3]}</span></td><td class="num"><b>${fmt0(d[1])}</b></td><td class="num">${fmt(d[2])}</td><td>${riskBadge(d[4])}</td><td><div class="dq-pb-w"><div class="dq-pb"><i style="width:${Math.max(d[5], 2)}%;background:linear-gradient(90deg, ${pc[0]}, ${pc[1]})"></i></div><b>${d[5]}%</b></div></td></tr>`; }).join('')}
+        </tbody></table></div>`, `<label class="fsel" style="height:34px"><select data-filter><option>TZ 2.2</option><option>Barcha bandlar</option></select></label>`)}
+      ${card('q-mod', `<span class="card-ic green">${ic('shield', 18, 2.2)}</span>Modullar bo'yicha to'liqlik va ishonchlilik`, `<div class="dq-legend"><span><i style="background:#2f6bff"></i>To'liqlik</span><span><i style="background:#16b364"></i>Ishonchlilik</span></div><div class="ch" id="ch-dq"></div>` +
         `<div class="note info" style="margin-top:12px">${ic('info', 16)}<div>Sifati tasdiqlanmagan yozuvlar asosidagi SI xulosalari <b>"ma'lumot ishonchliligi past"</b> belgisi bilan ko'rsatiladi.</div></div>`)}
     </div>
     ${card('q-ex', "Bir-biriga zid yozuvlar: misollar", ex.map(e => `<div class="ins"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:13px">${e[0]}</b><span class="badge b-mid nodot">${e[3]}</span></div>
@@ -201,6 +225,9 @@ PAGES['analytics/quality'] = {
       <div class="acts"><button class="btn btn-sm btn-p" data-toast="Tuzatish so'rovi tashkilot mas'uliga yuborildi (demo)">${ic('send', 13)} Tuzatishga yuborish</button><button class="btn btn-sm" data-toast="Yozuvlar tarixi ochildi (demo)">${ic('history', 13)} Tarix</button></div></div>`).join(''), '').replace('class="card "', 'class="card" style="margin-top:14px"')}`;
   },
   mount() {
+    chart('ch-dq', barChart, { height: 320, pb: 40, max: 100, ticks: 5, yfmt: v => fmt0(v) + '%', allLabels: true, labels_in: true, bw: 20, rx: 6, lfmt: v => fmt(v), tfmt: v => fmt(v) + '%',
+      labels: DQ_MOD.map(m => m[0]), full: DQ_MOD.map(m => m[1]),
+      series: [{ name: "To'liqlik", data: DQ_MOD.map(m => m[2]), color: '#2f6bff', grad: ['#5b8cff', '#1d4fd8'] }, { name: 'Ishonchlilik', data: DQ_MOD.map(m => m[3]), color: '#16b364', grad: ['#3ddc97', '#0e9a55'] }] });
     $$('[data-dq]').forEach(tr => tr.onclick = () => {
       const d = DQ[+tr.dataset.dq];
       openDrawer(`${drHead(d[0], "Ma'lumotlar sifati · " + d[3], `<div style="margin-top:8px">${riskBadge(d[4])} <span class="tag">${fmt0(d[1])} ta yozuv</span></div>`)}<div class="dr-b">
