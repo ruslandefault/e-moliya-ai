@@ -89,9 +89,9 @@ PAGES.dashboard = {
         <div style="margin:14px 0 6px">${[['Budjet', 81.6, 'var(--primary)', '6 512.4 / 7 980.0'], ['Budjetdan tashqari', 82.4, 'var(--purple)', '1 392.7 / 1 690.0']].map(b => `<div class="hb" style="grid-template-columns:130px 1fr 52px"><span class="hb-l">${b[0]}<br><small class="sub-t">${b[3]}</small></span><div class="hb-t"><i style="width:${b[1]}%;background:${b[2]}"></i></div><span class="hb-v">${b[1]}%</span></div>`).join('')}</div>
         <div class="sub-t" style="margin:8px 0 2px">Mablag' qoldig'i harakati</div><div class="ch" id="ch-wf"></div>`)}
     </div>
-    <div class="grid g-21">
-      ${card('s-heat', "Xavf darajasi: yo'nalishlar × oylar", heatmap(heat, MONTHS.map(m => m.split(' ')[0]), { lw: 110 }), `<button class="btn btn-sm" data-go="risks">Batafsil ${ic('chevr', 13)}</button>`)}
-      ${card('s-cat', 'Kamchiliklar toifalari', donut(CATS, { label: 'kamchilik' }), `<span class="sub-t">2026 yil</span>`)}
+    <div class="grid g-hc">
+      ${card('s-heat', `<span class="card-ic">${ic('bar', 18, 2.2)}</span>Xavf darajasi: yo'nalishlar × oylar`, heatmap(heat, MONTHS.map(m => m.split(' ')[0]), { lw: 110 }), `<button class="btn btn-sm" data-go="risks">Batafsil ${ic('arrowr', 13)}</button>`)}
+      ${card('s-cat', `<span class="card-ic purple">${ic('pie', 18, 2.2)}</span>Kamchiliklar toifalari`, donut(CATS, { size: 200, sw: 38, label: 'Kamchilik' }), `<label class="fsel"><select data-filter><option>2026-yil</option><option>2025-yil</option></select></label>`)}
     </div>
     <div class="grid g-21">
       ${card('s-top', 'Eng yuqori xavfli tashkilotlar', `<div class="tbl-w"><table class="tbl"><thead><tr><th>Tashkilot</th><th>Xavf bali</th><th class="num">Kamchiliklar</th><th class="num">Tafovut, mlrd</th><th>Holat</th></tr></thead><tbody>
