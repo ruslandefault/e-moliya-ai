@@ -97,3 +97,67 @@ body[data-perm="v"] .ph-act .btn-p, body[data-perm="v"] [data-newaudit], body[da
 body[data-nochat] .fab, body[data-nochat] .tb-btn.soft { display: none !important; }
 body[data-role="region"] .tile:not([data-reg="sam"]) { opacity: .22; pointer-events: none; filter: grayscale(.7); }
 @media (max-width: 960px) { .auth { grid-template-columns: 1fr; } .auth-brand { display: none; } .role-grid { grid-template-columns: 1fr; } }
+
+/* ===== Kirish oldidan gerb animatsiyasi (splash) ===== */
+.splash {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; cursor: pointer; color: #fff;
+  background: radial-gradient(60% 55% at 50% 45%, #1d3c9e 0%, #0c1c55 48%, #050b24 100%);
+  transition: opacity .5s ease, transform .5s ease, filter .5s ease;
+  animation: spSafe .4s ease 6s forwards; /* JS ishlamay qolsa ham splash 6 s dan keyin yo'qoladi */
+}
+@keyframes spSafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.splash::before {
+  content: ""; position: absolute; inset: 0; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Cpath d='M0 48h20M76 48h20M48 0v20M48 76v20'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(70% 65% at 50% 45%, #000 15%, transparent 80%); mask-image: radial-gradient(70% 65% at 50% 45%, #000 15%, transparent 80%);
+  animation: spFade 1.2s ease both;
+}
+.splash.out { opacity: 0; transform: scale(1.04); filter: blur(4px); pointer-events: none; }
+.splash-in { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; }
+.splash-emb { position: relative; width: 248px; height: 248px; margin-bottom: 36px; animation: spEmb 1s cubic-bezier(.2, .8, .2, 1) .1s both; }
+.splash-emb::before {
+  content: ""; position: absolute; inset: -84px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(255, 214, 120, .55) 0%, rgba(255, 196, 80, .18) 38%, transparent 68%);
+  animation: spFade .8s ease .5s both, spGlow 2.4s ease-in-out 1.3s infinite;
+}
+.splash-orbit { position: absolute; inset: -20px; border-radius: 50%; border: 1px dashed rgba(244, 210, 122, .45); animation: spFade .6s ease .7s both, spSpin 14s linear infinite; }
+.splash-orbit::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffe29a; box-shadow: 0 0 10px 2px rgba(255, 214, 120, .8); }
+.splash-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 226, 154, .25); }
+.splash-disc img { display: block; width: 100%; height: 100%; }
+.splash-shine { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%); transform: translateX(-120%); animation: spShine .9s ease-in-out 1s both; }
+.splash-t { font-size: clamp(20px, 3.2vw, 30px); font-weight: 800; letter-spacing: .2em; text-shadow: 0 2px 18px rgba(80, 120, 255, .45); animation: spUp .6s ease .65s both; }
+.splash-t span { color: #f1c867; }
+.splash-line { width: 180px; height: 1px; margin: 16px 0 12px; background: linear-gradient(90deg, transparent, #f1c867, transparent); animation: spLine .6s ease .9s both; }
+.splash-s { font-size: 12px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; opacity: .72; animation: spUp .6s ease 1.05s both; }
+@keyframes spFade { from { opacity: 0; } }
+@keyframes spEmb { from { opacity: 0; transform: scale(.55) rotate(-25deg); filter: blur(14px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes spGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(.94); } }
+@keyframes spSpin { to { transform: rotate(360deg); } }
+@keyframes spShine { to { transform: translateX(120%); } }
+@keyframes spUp { from { opacity: 0; transform: translateY(10px); letter-spacing: .32em; } }
+@keyframes spLine { from { opacity: 0; transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .splash *, .splash::before, .splash-emb::before { animation: none !important; } .splash { transition: opacity .3s ease; } .splash.out { transform: none; filter: none; } }
+@media (max-width: 480px) { .splash-emb { width: 184px; height: 184px; } .splash-s { font-size: 10.5px; letter-spacing: .18em; } }
+@media (max-height: 560px) { .splash-emb { width: 160px; height: 160px; margin-bottom: 24px; } }
+
+/* ===== Login sahifasi: chap paneldagi nurli gerb ===== */
+.auth-logo.has-emb { gap: 26px; margin: 14px 0 0 8px; }
+.auth-emb { position: relative; width: 156px; height: 156px; flex: none; isolation: isolate; }
+.auth-emb.enter { animation: spEmb 1s cubic-bezier(.2, .8, .2, 1) both; }
+.auth-emb::before {
+  content: ""; position: absolute; inset: -56px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(255, 214, 120, .5) 0%, rgba(255, 196, 80, .16) 40%, transparent 68%);
+  animation: spGlow 3s ease-in-out infinite;
+}
+.auth-emb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 220, 140, .55); z-index: -1; animation: embRipple 3s ease-out infinite; }
+.auth-emb-orbit { position: absolute; inset: -13px; border-radius: 50%; border: 1px dashed rgba(244, 210, 122, .5); animation: spSpin 18s linear infinite; }
+.auth-emb-orbit::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffe29a; box-shadow: 0 0 10px 2px rgba(255, 214, 120, .85); }
+.auth-emb-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(255, 226, 154, .35), 0 0 36px rgba(255, 200, 90, .45), 0 18px 40px rgba(0, 0, 0, .35); }
+.auth-emb-disc img { display: block; width: 100%; height: 100%; }
+.auth-emb-disc i { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%); transform: translateX(-120%); animation: embShine 5s ease-in-out 1.2s infinite; }
+.auth-logo .auth-ministry { display: block; margin-top: 6px; color: #f6d47c; opacity: 1; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 0 14px rgba(255, 200, 90, .45); }
+.auth-logo.has-emb b { font-size: calc(28px * var(--fs, 1)); }
+.auth-logo.has-emb small { display: block; }
+@keyframes embRipple { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.38); opacity: 0; } }
+@keyframes embShine { 0% { transform: translateX(-120%); } 28%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .auth-emb, .auth-emb *, .auth-emb::before, .auth-emb::after, .auth-emb-orbit::after { animation: none !important; } }

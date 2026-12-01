@@ -87,7 +87,7 @@ function renderLogin() {
       <div class="note warn" style="font-size:calc(12px * var(--fs, 1));margin-top:14px">${ic('alert', 15)}<div><b>Demo sahifa.</b> Haqiqiy login, parol yoki ERI parolingizni kiritmang. Kiritilgan ma'lumot hech qayerga yuborilmaydi va saqlanmaydi.</div></div>`;
   $('#app').innerHTML = `<div class="auth">
     <aside class="auth-brand"><div class="auth-glow"></div>
-      <div class="auth-logo"><span>${ic('sparkles', 26, 2)}</span><div><b>E-moliyaviy monitoring</b><small>Intellektual moliyaviy yordamchi va revizor</small></div></div>
+      <div class="auth-logo has-emb"><div class="auth-emb ${AUTH.embShown ? '' : 'enter'}"><i class="auth-emb-orbit"></i><span class="auth-emb-disc"><img src="emblem.jpg?v=2" alt="Ichki ishlar vazirligi gerbi"><i></i></span></div><div><b>E-moliyaviy monitoring</b><small>Intellektual moliyaviy yordamchi va revizor</small><span class="auth-ministry">O'zbekiston Respublikasi Ichki ishlar vazirligi</span></div></div>
       <div><h1>Moliyaviy faoliyatni uzluksiz tahlil, nazorat va reviziya</h1><p>E-Moliya ma'lumotlari asosida savollarga javob, avtomatik reviziya, real vaqt monitoringi va qonunchilik nazorati — yagona platformada.</p></div>
       <div class="auth-feat">${[['sparkles', "Tabiiy tilda savol-javob", "o'zbek, rus, ingliz tillari va shevalar"], ['clip', 'Mustaqil reviziya', 'dalillar va manbalar bilan'], ['activity', 'Real vaqt monitoringi', 'xavfli operatsiyalar haqida darhol xabar'], ['scale', 'Qonunchilik nazorati', "operatsiya sanasidagi tahrir bo'yicha"]].map(f => `<div><span>${ic(f[0], 18)}</span><div><b>${f[1]}</b><small>${f[2]}</small></div></div>`).join('')}</div>
       <div class="auth-chips"><span>${ic('server', 13)} Ichki server</span><span>${ic('lock', 13)} Faqat o'qish huquqi</span><span>${ic('shield', 13)} O'zgarmas audit jurnali</span></div>
@@ -97,6 +97,7 @@ function renderLogin() {
       <div class="auth-card">${body}</div>
       <div class="auth-foot"><span class="demo-badge">${ic('info', 12)} Demo versiya — ma'lumotlar hech qayerga yuborilmaydi</span><span>© 2026 E-moliyaviy monitoring · Yordam: ichki 1-23</span></div>
     </main></div><div class="toasts" id="toasts"></div><div class="modal-wrap" id="modal"></div>`;
+  AUTH.embShown = true; // gerbning kirish animatsiyasi faqat birinchi chizilganda
   $('#authTheme').onclick = authToggleTheme;
   $('#authLang').onchange = e => { state.lang = e.target.value; toast({ uz: "Til: O'zbekcha", ru: 'Язык: Русский', en: 'Language: English' }[state.lang], 'globe'); };
   bindCred();
@@ -284,8 +285,27 @@ PAGES['settings/access'] = {
 };
 
 /* ===================== Ishga tushirish ===================== */
+/* Gerb animatsiyasi (~1 s) tugagach yana 1 s kutib, keyin tizim (login) ochiladi. Bosish yoki tugma — o'tkazib yuborish. */
+function runSplash(done) {
+  const sp = $('#splash');
+  if (!sp) return done();
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fired = false;
+  const finish = () => {
+    if (fired) return; fired = true;
+    clearTimeout(timer); document.removeEventListener('keydown', finish);
+    done();
+    sp.classList.add('out');
+    setTimeout(() => sp.remove(), 520);
+  };
+  const timer = setTimeout(finish, reduce ? 900 : 2100);
+  sp.addEventListener('click', finish);
+  document.addEventListener('keydown', finish);
+}
 (function start() {
-  const saved = store.get('em-role');
-  if (saved && ROLE_DEF[saved]) { applyRole(saved); shell(); mountUserMenu(); bindGlobal(); AUTH.bound = true; route(); }
-  else renderLogin();
+  runSplash(() => {
+    const saved = store.get('em-role');
+    if (saved && ROLE_DEF[saved]) { applyRole(saved); shell(); mountUserMenu(); bindGlobal(); AUTH.bound = true; route(); }
+    else renderLogin();
+  });
 })();
