@@ -4,7 +4,7 @@
    2.2 Ma'lumotlar sifati · 4.2 Tuman drill-down · 4.3 Tashkilotlar taqqoslash
    5.2 Operatsiyani qonunga tekshirish · 6.3–6.12 Yo'nalishlar bo'yicha reviziya
    6.4 Affillanganlik grafi · 6.8 Qarzlar yoshi · 6.13 Revizor tasdiqlash navbati
-   8 Audit jurnali · 9 Menyu qamrovi matritsasi · 12 Boshqaruv tavsiyalari
+   8 Audit jurnali · 9 E-Moliya menyulari qamrovi matritsasi · 12 Boshqaruv tavsiyalari
    ===================================================================== */
 ICONS.thumbup = '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>';
 ICONS.thumbdown = '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>';
@@ -25,7 +25,7 @@ const SUBPAGES = {
   analytics: [['analytics', 'Umumiy tahlil', 'bar'], ['analytics/compare', 'Tashkilotlar taqqoslash', 'compare'], ['analytics/quality', "Ma'lumotlar sifati", 'dbcheck'], ['analytics/advice', 'Boshqaruv tavsiyalari', 'bulb']],
   audit: [['audit', 'Faol reviziyalar', 'clip'], ['audit/areas', "Yo'nalishlar bo'yicha", 'layers'], ['audit/affil', 'Affillanganlik', 'share'], ['audit/aging', 'Qarzlar yoshi', 'hourglass'], ['audit/review', 'Revizor tasdiqlashi', 'gavel']],
   staff: [['staff', 'Faoliyat tahlili', 'users'], ['staff/log', 'Audit jurnali', 'history']],
-  settings: [['settings/system', 'Tizim holati', 'sliders'], ['settings/coverage', 'Menyu qamrovi (TZ 9)', 'grid']],
+  settings: [['settings/system', 'Tizim holati', 'sliders'], ['settings/coverage', 'E-Moliya menyulari qamrovi (TZ 9)', 'grid']],
 };
 NAV.forEach(n => { if (SUBPAGES[n.id]) n.pages = SUBPAGES[n.id]; });
 
@@ -511,7 +511,7 @@ PAGES['staff/log'] = {
   },
 };
 
-/* ===================== 9. Menyu qamrovi matritsasi ===================== */
+/* ===================== 9. E-Moliya menyulari qamrovi matritsasi ===================== */
 const MENU = {
   "Ma'lumotlar": ['Tashkilotlar', 'Xodimlar', 'Rekvizitlar'],
   'Hujjat': ["To'lov hujjatlari", 'Tarif stavkalari hisoboti', 'Kassa hisoboti', 'Asosiy vositalar hisoboti', 'TMZ hisoboti', 'Bajarilgan ishlar dalolatnomalari', 'Davr boshi qoldiqlari', 'Ish haqi hisoboti', 'Kadrlar hisoboti', 'Pensiya', "Boshqa to'lovlar", "Jamg'arma va boshqa hisob-kitoblar"],
@@ -529,7 +529,7 @@ PAGES['settings/coverage'] = {
   render() {
     const all = Object.values(MENU).flat(), cells = all.flatMap(m => REQS.map((_, j) => covSt(m, j)));
     const pct = s => fmt(cells.filter(c => c === s).length / cells.length * 100);
-    return `${pageHead('grid', 'Menyu qamrovi matritsasi', "TZ 9: E-Moliya'dagi har bir menyu uchun 7 ta talab — birorta menyu SI nazoratidan chetda qolmasligi kerak", `<div class="seg" id="cvSeg"><button data-g="0" class="${this.gaps ? '' : 'on'}">Barchasi</button><button data-g="1" class="${this.gaps ? 'on' : ''}">Faqat bo'shliqlar</button></div><button class="btn btn-p" data-toast="Qamrov matritsasi Excel ko'rinishida tayyorlandi (demo)">${ic('download', 16)} Eksport</button>`)}
+    return `${pageHead('grid', 'E-Moliya menyulari qamrovi matritsasi', "TZ 9: E-Moliya'dagi har bir menyu uchun 7 ta talab — birorta menyu SI nazoratidan chetda qolmasligi kerak", `<div class="seg" id="cvSeg"><button data-g="0" class="${this.gaps ? '' : 'on'}">Barchasi</button><button data-g="1" class="${this.gaps ? 'on' : ''}">Faqat bo'shliqlar</button></div><button class="btn btn-p" data-toast="Qamrov matritsasi Excel ko'rinishida tayyorlandi (demo)">${ic('download', 16)} Eksport</button>`)}
     <div class="grid g-4" id="cv-kpi">${[['Menyular', all.length + ' ta', 'primary', Object.keys(MENU).length + ' ta bo\'lim'], ['Tayyor', pct('ok') + '%', 'success', 'talab to\'liq bajarilgan'], ['Qisman', pct('part') + '%', 'warning', 'ishlab chiqilmoqda'], ['Rejalashtirilgan', pct('no') + '%', 'danger', "hali qamrab olinmagan"]].map(s => `<div class="card" style="padding:14px 16px;border-left:3px solid var(--${s[2]})"><div class="sub-t" style="font-weight:600">${s[0]}</div><div class="kpi-v" style="margin-top:4px">${s[1]}</div><div class="sub-t">${s[3]}</div></div>`).join('')}</div>
     ${card('cv-m', 'Matritsa <small>menyu × talab</small>', `<div class="tbl-w" id="cvTbl"></div><div class="legend" style="margin-top:12px"><span><span class="cv ok">${ic('check', 13, 2.6)}</span>Tayyor</span><span><span class="cv part">${ic('clock', 13, 2.4)}</span>Qisman</span><span><span class="cv no">${ic('x', 13, 2.6)}</span>Rejalashtirilgan</span></div>`).replace('class="card "', 'class="card" style="margin-top:14px"')}`;
   },

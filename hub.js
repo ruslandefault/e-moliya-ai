@@ -32,18 +32,22 @@ const HUB = [
     { go: 'settings/access', t: 'Foydalanuvchilar va rollar', icon: 'users' },
     { go: 'settings/system', t: 'Tizim holati', icon: 'sliders' },
     { go: 'settings/appearance', t: "Ko'rinish", icon: 'palette' },
-    { go: 'settings/coverage', t: 'Menyu qamrovi', icon: 'grid' },
+    { go: 'settings/coverage', t: 'E-Moliya menyulari qamrovi', icon: 'grid' },
   ] },
   { t: "Qo'llanma", items: [
     { go: 'settings/guide', t: "Qo'llanma video", icon: 'video' },
   ] },
 ];
 const hubItems = () => HUB.flatMap(g => g.items).filter(i => canAccess(i.go));
+/* Rolning asosiy bo'limi Boshqaruv ichida bo'lsa (masalan, revizor → Reviziya), Boshqaruv shu bo'limdan ochiladi */
+const hubHome = () => { const r = typeof ROLE_DEF !== 'undefined' && ROLE_DEF[state.role]; return r ? hubItems().find(i => i.go === r.home) : null; };
 
 /* core.js renderSub() chaqiradi: { html, n } */
 function hubSideNav() {
   const kidsOf = go => { const n = NAV.find(x => x.id === go); return n && n.pages && n.pages.length > 1 ? n.pages.filter(p => canAccess(p[0])) : []; };
-  const html = HUB.map(g => {
+  const home = hubHome(); // rolning asosiy bo'limi ro'yxat boshida alohida turadi
+  const groups = home ? [{ t: "Asosiy bo'limingiz", items: [home] }, ...HUB.map(g => ({ t: g.t, items: g.items.filter(i => i !== home) }))] : HUB;
+  const html = groups.map(g => {
     const items = g.items.filter(i => canAccess(i.go));
     if (!items.length) return '';
     return `<div class="sub-label">${g.t.toUpperCase()}</div><div class="sub-nav pages hub-nav">${items.map(i => {
@@ -54,25 +58,13 @@ function hubSideNav() {
         + (kids.length ? `<div class="hub-kids">${kids.map(k => `<a href="${toHash(k[0])}" class="${state.page === k[0] ? 'on' : ''}">${k[1]}</a>`).join('')}</div>` : '');
     }).join('')}</div>`;
   }).join('');
-  return { html: html + `<div class="hub-none sub-t" hidden>Topilmadi</div>`, n: hubItems().length };
+  return { html, n: hubItems().length }; // qidiruv core.js da (#subQ) — data-hubq bo'yicha
 }
-/* Yon paneldagi qidiruv — Boshqaruv bo'limlarini nomi bo'yicha saralaydi */
-document.addEventListener('input', e => {
-  if (e.target.id !== 'hubSideQ') return;
-  const q = e.target.value.trim().toLowerCase(), side = $('#hubSide'); if (!side) return;
-  let any = false;
-  $$('.hub-nav', side).forEach(nav => {
-    let vis = 0;
-    $$('a[data-hubq]', nav).forEach(a => { const ok = !q || a.dataset.hubq.includes(q); a.hidden = !ok; const k = a.nextElementSibling; if (k && k.classList.contains('hub-kids')) k.hidden = !ok; if (ok) vis++; });
-    nav.hidden = !vis; nav.previousElementSibling.hidden = !vis; if (vis) any = true;
-  });
-  $('.hub-none', side).hidden = any;
-});
 
-/* Boshqaruv — alohida sahifa emas: birinchi ochiq bo'limga o'tadi */
+/* Boshqaruv — alohida sahifa emas: rolning asosiy bo'limiga, bo'lmasa birinchi ochiq bo'limga o'tadi */
 PAGES.settings = {
   sections: [],
-  redirect: () => (hubItems()[0] || {}).go || 'settings/guide',
+  redirect: () => (hubHome() || hubItems()[0] || {}).go || 'settings/guide',
   render: () => '',
 };
 
