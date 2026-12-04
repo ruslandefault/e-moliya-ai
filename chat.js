@@ -85,6 +85,7 @@ function answer(q) {
     A.blocks.push({ t: 'text', h: "Bir xil tovarga bo'lgan ehtiyojni xarid usuli talablarini chetlab o'tish uchun bir nechta kichik xaridlarga bo'lish <b>taqiqlanadi</b>. Operatsiya amalga oshirilgan sanada (14.06.2026) quyidagi tahrir amalda bo'lgan:" });
     A.blocks.push({ t: 'cite', doc: "Davlat xaridlari to'g'risidagi Qonun", art: "Xaridni bo'lib yuborishning taqiqlanishi — 2-band", ed: '01.03.2026 tahriri', basis: "Operatsiya sanasi 14.06.2026 → 01.03.2026 tahriri qo'llanadi", q: "Buyurtmachi bir turdagi tovarlarni xarid qilishni xarid usulini tanlash talablarini chetlab o'tish maqsadida qismlarga bo'lishga haqli emas." });
     A.blocks.push({ t: 'note', tone: 'warn', icon: 'help', h: "\"Bir turdagi tovar\" tushunchasini talqin qilishda ikki xil yondashuv mavjud. <b>Yakuniy huquqiy xulosa uchun yurist ko'rib chiqishi tavsiya etiladi.</b>" });
+    A.blocks.push({ t: 'note', tone: 'info', icon: 'scale', h: `Qonunchilik bo'yicha batafsil savollar — normalar, tahrirlar va nazorat qoidalari uchun alohida chat bor. <a class="btn btn-sm" data-go="legal/chat" style="margin-left:4px">${ic('scale', 13)} Qonun doirasidagi AI chat</a>` });
     A.blocks.push({ t: 'acts' });
   } else if (it === 'forecast') {
     const act = [212.4, 218.9, 221.3, 226.8, 229.1, 233.6, 238.2, 236.9, 241.5, 244.8, 249.3];
@@ -340,13 +341,17 @@ function ask(text, box, opts = {}) {
 /* Har sahifada mavjud suzuvchi SI yordamchi (TZ 14.2) */
 function openAssistant() {
   const nav = NAV.find(n => n.id === state.mod);
-  openDrawer(`${drHead('SI yordamchi', 'Sahifa konteksti: ' + nav.t.uz, '')}
-    <div class="dr-b" id="miniMsgs">
-      <div class="msg ai"><span class="ai-av">${ic('sparkles', 16, 2)}</span><div class="ai-body"><p>Salom! Men <b>${nav.t.uz}</b> sahifasidagi ma'lumotlar bo'yicha savollaringizga javob beraman. Masalan:</p>
-      ${renderBlocks([{ t: 'chips', items: ["Eng ko'p xarajat qilgan 5 ta viloyat", 'Kelgusi oylar uchun ish haqi prognozi', "Xaridni bo'lib yuborish qaysi normaga zid?"] }]).html}</div></div>
+  /* Qonunchilik sahifalarida yordamchi qonun doirasida javob beradi (legal-chat.js) */
+  const legal = state.mod === 'legal' && CHAT_ENGINES.legal;
+  const intro = legal ? `Salom! Men <b>qonunchilik doirasida</b> javob beraman: qaysi norma qo'llanadi va operatsiya sanasida qaysi tahrir amalda bo'lgan. Masalan:` : `Salom! Men <b>${nav.t.uz}</b> sahifasidagi ma'lumotlar bo'yicha savollaringizga javob beraman. Masalan:`;
+  const chips = legal ? ["Xaridni bo'lib yuborish qaysi normaga zid?", "Ishdan bo'shagan xodimga ish haqi hisoblash mumkinmi?", "Operatsiyaga qaysi tahrir qo'llanadi?"] : ["Eng ko'p xarajat qilgan 5 ta viloyat", 'Kelgusi oylar uchun ish haqi prognozi', 'Debitorlik va kreditorlik qarzlari qancha?'];
+  openDrawer(`${drHead(legal ? 'SI yordamchi · qonun doirasida' : 'SI yordamchi', 'Sahifa konteksti: ' + nav.t.uz, '')}
+    <div class="dr-b" id="miniMsgs" ${legal ? 'data-engine="legal"' : ''}>
+      <div class="msg ai"><span class="ai-av">${ic(legal ? 'scale' : 'sparkles', 16, 2)}</span><div class="ai-body"><p>${intro}</p>
+      ${renderBlocks([{ t: 'chips', items: chips }]).html}</div></div>
     </div>
     <div class="composer"><div class="comp-box"><textarea id="miniIn" rows="1" placeholder="Savolingizni yozing…"></textarea>
-      <div class="comp-row"><span class="lang-pill"><b>O'zb</b> · Рус · Eng</span><div class="grow"></div><button class="btn btn-sm btn-ghost" data-go="chat">${ic('ext', 13)} To'liq chat</button><button class="send" id="miniSend">${ic('send', 16)}</button></div></div></div>`);
+      <div class="comp-row"><span class="lang-pill"><b>O'zb</b> · Рус · Eng</span><div class="grow"></div><button class="btn btn-sm btn-ghost" data-go="${legal ? 'legal/chat' : 'chat'}">${ic('ext', 13)} To'liq chat</button><button class="send" id="miniSend">${ic('send', 16)}</button></div></div></div>`);
   const box = $('#miniMsgs'), inp = $('#miniIn');
   const go = () => { ask(inp.value, box, { mini: true }); inp.value = ''; };
   $('#miniSend').onclick = go;

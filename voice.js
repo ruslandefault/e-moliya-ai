@@ -16,6 +16,9 @@ ICONS.wave = '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d=
 const VOICE_LANGS = [['uz', "O'zb", 'uz-UZ'], ['ru', 'Рус', 'ru-RU'], ['en', 'Eng', 'en-US']];
 /* Transkripsiya bo'lmasa — demo savollar navbat bilan */
 const VOICE_DEMO = ["Samarqand viloyatida 2026-yil yanvar–oktabrda qancha xarid qilingan?", "Respublika bo'yicha ish haqi xarajatlarini ko'rsat", 'Kelgusi oylar uchun ish haqi prognozi', "Xaridni bo'lib yuborish qaysi normaga zid?"];
+const VOICE_DEMO_LEGAL = ["Ishdan bo'shagan xodimga ish haqi hisoblash mumkinmi?", "Xaridni bo'lib yuborish qaysi normaga zid?", 'Smeta limitidan ortiq xarajat qilish qaysi normaga zid?'];
+/* Demo transkripsiya: qonun doirasidagi chatda — qonunchilik savoli */
+const voiceDemo = () => { const b = $('#msgs'), L = b && b.dataset.engine === 'legal' ? VOICE_DEMO_LEGAL : VOICE_DEMO; return L[voiceDemoI++ % L.length]; };
 const VOICE_MAX = 60; /* soniya */
 const AUDIOS = {}; /* id → { url, dur, peaks } */
 let VREC = null;   /* joriy yozuv holati */
@@ -174,7 +177,7 @@ function voiceStop(send) {
     if (!send) return toast("Ovozli xabar bekor qilindi", 'trash');
     if (dur < 1 && !R.demo) return toast("Xabar juda qisqa", 'info');
     const heard = (R.text + ' ' + R.interim).trim();
-    const text = heard || VOICE_DEMO[voiceDemoI++ % VOICE_DEMO.length];
+    const text = heard || voiceDemo();
     const blob = R.chunks.length ? new Blob(R.chunks, { type: R.chunks[0].type || 'audio/webm' }) : null;
     voiceSend(text, { id: uid(), url: blob ? URL.createObjectURL(blob) : null, dur, peaks: wavePeaks(R.levels), demo: !heard });
   };
@@ -202,7 +205,7 @@ async function voiceFile(f) {
   } catch (err) {
     dur = await new Promise(res => { const a = new Audio(url); a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); });
   }
-  voiceSend(VOICE_DEMO[voiceDemoI++ % VOICE_DEMO.length], { id: uid(), url, dur, peaks: peaks || wavePeaks([]), demo: true, name: f.name });
+  voiceSend(voiceDemo(), { id: uid(), url, dur, peaks: peaks || wavePeaks([]), demo: true, name: f.name });
 }
 
 /* Tugmalar (chat sahifasi har safar qayta chiziladi) */

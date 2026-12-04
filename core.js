@@ -342,7 +342,7 @@ const drHead = (title, sub = '', extra = '') => `<div class="dr-h"><div><div cla
 
 /* ===================== Navigatsiya ===================== */
 /* Chap menyu tartibi: Bosh sahifa › Monitoring › AI Chat › Qonunchilik › Topshiriqlar › Boshqaruv (oxirida Yordam).
-   hub: 'settings' — bo'lim menyuda ko'rinmaydi, Boshqaruv sahifasidagi kartochkadan ochiladi (manzili o'zgarmaydi). */
+   hub: 'settings' — bo'lim menyuda ko'rinmaydi, Boshqaruvning yon panelidan ochiladi (manzili o'zgarmaydi). */
 const NAV = [
   { id: 'dashboard', icon: 'dash', uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview', t: { uz: 'Rahbariyat paneli', ru: 'Панель руководства', en: 'Executive overview' } },
   { id: 'monitoring', icon: 'activity', uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring', t: { uz: 'Real vaqt monitoringi', ru: 'Мониторинг в реальном времени', en: 'Real-time monitoring' } },
@@ -369,7 +369,7 @@ function shell() {
       <a href="#dashboard" class="logo" title="E-moliyaviy monitoring">${ic('sparkles', 22, 2)}</a>
       ${NAV.filter(n => !n.hub && canAccess(n.id)).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
       <div class="grow"></div>
-      <a data-toast="Yordam markazi (demo)"><span class="ri">${ic('help', 19)}</span><span class="rl">Yordam</span></a>
+      <a href="${toHash('settings/guide')}" data-help title="Foydalanuvchi uchun video qo'llanma"><span class="ri">${ic('help', 19)}</span><span class="rl">Yordam</span></a>
     </nav>
     <aside class="sub" id="sub"></aside>
     <div class="main"><header class="topbar" id="topbar"></header><main class="content" id="content"></main></div>
@@ -394,10 +394,10 @@ function renderSub() {
         <button class="bc-sw" data-toast="Tashkilot tanlash oynasi (demo)" title="Tashkilotni o'zgartirish" aria-label="Tashkilotni o'zgartirish">${ic('refresh', 15, 2.2)}</button></div>
       <div class="bc-meta">${state.org.s.split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
     </div>
-    <div class="sub-head"><div><h2>${head[state.lang]}</h2><small>${side ? side.n + ' sahifa · ' : pages.length ? pages.length + ' sahifa · ' : ''}${secs.length} bo'lim</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
+    <div class="sub-head"><div><h2>${head[state.lang]}</h2><small>${side ? side.n + " bo'lim · " : pages.length ? pages.length + ' sahifa · ' : ''}${secs.length} qism</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
     <div class="search-in">${ic('search', 15)}<input ${side ? 'id="hubSideQ" ' : ''}placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
     ${side ? `<div class="hub-side" id="hubSide">${side.html}` : pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[1]}</a>`).join('')}</div>` : ''}
-    ${secs.length || !side ? `<div class="sub-label">BO'LIMLAR</div>
+    ${secs.length || !side ? `<div class="sub-label">SAHIFA QISMLARI</div>
     <div class="sub-nav">${secs.map((s, i) => `<button data-sec="${s[0]}" class="${i === 0 ? 'on' : ''}"><i></i>${s[1]}</button>`).join('')}</div>` : ''}
     ${side ? '</div>' : '<div class="grow"></div>'}
     <div class="status-card"><div class="h">${ic('clock', 15)} Ma'lumotlar holati</div>
@@ -416,10 +416,10 @@ function renderTop() {
   const hub = nav.hub && NAV.find(n => n.id === nav.hub);
   $('#topbar').innerHTML = `
     <button class="tb-btn" id="toggleSub" title="Panel">${ic('panel', 18)}</button>
-    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliyaviy monitoring</span>${ic('chevr', 14)}${hub ? `<a href="${toHash(hub.id)}" class="mod">${hub[state.lang]}</a>${ic('chevr', 14)}` : ''}${sub ?`<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
+    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliyaviy monitoring</span>${ic('chevr', 14)}${hub ? `<span class="mod">${hub[state.lang]}</span>${ic('chevr', 14)}` : ''}${sub ? `${PAGES[nav.id] && PAGES[nav.id].redirect ? `<span class="mod">${nav.t[state.lang]}</span>` : `<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>`}${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
     <div class="grow"></div>
     <span class="demo-badge">${ic('info', 13)} Demo ma'lumotlar</span>
-    <button class="tb-btn soft" data-go="chat">${ic('sparkles', 16)} <span>AI'dan so'rash</span></button>
+    <button class="tb-btn soft" data-go="${state.mod === 'legal' ? 'legal/chat' : 'chat'}" title="${state.mod === 'legal' ? 'Qonun doirasidagi AI chat' : 'AI Chat'}">${ic('sparkles', 16)} <span>AI'dan so'rash</span></button>
     <button class="tb-btn" title="Qidiruv" data-go="chat">${ic('search', 18)}</button>
     <button class="tb-btn" id="bell" title="Bildirishnomalar">${ic('bell', 18)}<span class="dot-n">12</span></button>
     <button class="tb-btn" id="themeBtn" title="${dark ? 'Kunduzgi rejim' : 'Tungi rejim'}">${ic(dark ? 'sun' : 'moon', 18)}</button>
@@ -457,8 +457,10 @@ function route() {
   state.timers.forEach(clearInterval); state.timers = [];
   CHARTS.length = 0;
   closeDrawer(); closeModal(); $('#notif').classList.remove('on');
-  const railId = (NAV.find(n => n.id === state.mod) || {}).hub || state.mod;
+  /* Video qo'llanma ochiq bo'lsa — chap menyuda Yordam belgilanadi */
+  const help = state.page === 'settings/guide', railId = help ? '' : (NAV.find(n => n.id === state.mod) || {}).hub || state.mod;
   $$('.rail a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === railId));
+  $$('.rail a[data-help]').forEach(a => a.classList.toggle('active', help));
   renderSub(); renderTop();
   const c = $('#content');
   c.innerHTML = PAGES[state.page].render();
