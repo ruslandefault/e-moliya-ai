@@ -144,7 +144,7 @@ PAGES.chat = {
   sections: [['msgs', 'Joriy suhbat'], ['ctxCard', 'Suhbat konteksti']],
   render() {
     const groups = ['Bugun', 'Kecha', "O'tgan hafta"];
-    const sugg = ['Oyliklar qancha bo\'ldi o\'zi shu oy?', 'Samarqand viloyatida 2026-yil yanvar–oktabrda qancha xarid qilingan?', 'Endi eng ko\'p xarid qilgan tashkilotlarning narxlarini ham tekshir', 'Kelgusi oylar uchun ish haqi prognozi', "Xaridni bo'lib yuborish qaysi normaga zid?", 'Фонд оплаты труда по республике', "Toshkent viloyatida to'liq reviziya o'tkaz"];
+    const sugg = ['Oyliklar qancha bo\'ldi o\'zi shu oy?', 'Samarqand viloyatida 2026-yil yanvar–oktabrda qancha xarid qilingan?', 'Endi eng ko\'p xarid qilgan tashkilotlarning narxlarini ham tekshir', 'Kelgusi oylar uchun ish haqi prognozi', 'Debitorlik va kreditorlik qarzlari qancha?', 'Фонд оплаты труда по республике', "Toshkent viloyatida to'liq reviziya o'tkaz"];
     return `<div class="chat-wrap">
       <aside class="card chat-hist">
         <button class="btn btn-p w100" id="newChat">${ic('plus', 16)} Yangi suhbat</button>
