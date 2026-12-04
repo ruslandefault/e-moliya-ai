@@ -1,9 +1,10 @@
 'use strict';
 /* =====================================================================
-   Boshqaruv markazi:
-   · Boshqaruv sahifasi — menyudan olingan bo'limlar (Analitika, Reviziya, Xavflar,
-     Ijrochilar, Hisobotlar, Integratsiya) va tizim sahifalari kartochkalar ko'rinishida.
-     Kartochka bosilganda bo'limning o'z sahifasi ochiladi (manzil o'zgarmaydi).
+   Boshqaruv:
+   · Alohida sahifasi yo'q — chap yon panelda Boshqaruvning barcha bo'limlari turadi:
+     menyudan olingan bo'limlar (Analitika, Reviziya, Xavflar, Ijrochilar, Hisobotlar,
+     Integratsiya) va tizim sahifalari. Bosilganda bo'limning o'z sahifasi ochiladi
+     (manzil o'zgarmaydi). Ochiq bo'limning ichki sahifalari uning ostida ko'rinadi.
    · Foydalanuvchi uchun qo'llanma — video darslar: markazda pleyer, yonida darslar ketma-ketligi.
      Administrator dars videosini yuklaydi; video shu brauzerda (IndexedDB) saqlanadi.
    ===================================================================== */
@@ -13,70 +14,66 @@ ICONS.skipf = '<path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/>';
 ICONS.skipb = '<path d="m19 20-10-8 10-8z"/><path d="M5 19V5"/>';
 ICONS.grad = '<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>';
 
-/* Boshqaruv ichki sahifalari tartibi: ... Ko'rinish › Video qo'llanma › Menyu qamrovi */
-(() => {
-  const sp = NAV.find(n => n.id === 'settings').pages, cov = sp.findIndex(p => p[0] === 'settings/coverage');
-  const c = cov >= 0 ? sp.splice(cov, 1)[0] : null;
-  sp.push(['settings/guide', "Video qo'llanma", 'video']);
-  if (c) sp.push(c);
-})();
+/* Boshqaruv ichki sahifalari (yo'l va 403 sahifasi uchun) */
+NAV.find(n => n.id === 'settings').pages.push(['settings/guide', "Video qo'llanma", 'video']);
 
-/* ===================== Boshqaruv sahifasi ===================== */
-/* go — ochiladigan sahifa; c — rang; d — qisqa tavsif */
+/* ===================== Boshqaruv: yon panel ===================== */
+/* go — ochiladigan sahifa yoki bo'lim */
 const HUB = [
-  { id: 'hb-an', t: 'Tahlil va nazorat', s: "Avval menyuda turgan tahliliy bo'limlar", items: [
-    { go: 'analytics', t: 'Analitika', icon: 'bar', c: 'primary', d: "Moliyaviy ko'rsatkichlar, tashkilotlar taqqoslash, ma'lumotlar sifati va boshqaruv tavsiyalari" },
-    { go: 'audit', t: 'Reviziya', icon: 'clip', c: 'danger', d: "Faol reviziyalar, yo'nalishlar, affillanganlik, qarzlar yoshi va revizor tasdiqlashi" },
-    { go: 'risks', t: 'Xavflar', icon: 'alert', c: 'orange', d: "Xavflar reyestri, issiqlik xaritasi, toifalar dinamikasi va baholash mezonlari" },
-    { go: 'staff', t: 'Ijrochilar', icon: 'users', c: 'purple', d: 'Ijrochilar faoliyati, xavf signallari, qayta ishlash vaqti va audit jurnali' },
-    { go: 'reports', t: 'Hisobotlar', icon: 'file', c: 'cyan', d: 'SI tayyorlagan tahliliy va revizion hisobotlar, rejalashtirilgan avtomatik hisobotlar' },
+  { t: 'Tahlil va nazorat', items: [
+    { go: 'analytics', t: 'Analitika', icon: 'bar' },
+    { go: 'audit', t: 'Reviziya', icon: 'clip' },
+    { go: 'risks', t: 'Xavflar', icon: 'alert' },
+    { go: 'staff', t: 'Ijrochilar', icon: 'users' },
+    { go: 'reports', t: 'Hisobotlar', icon: 'file' },
   ] },
-  { id: 'hb-sys', t: 'Tizim', s: "Integratsiya, foydalanuvchilar va tizim sozlamalari", items: [
-    { go: 'integration', t: 'Integratsiya', icon: 'puzzle', c: 'primary', d: 'Ichki manbalar holati va tashqi platformalar: my.soliq.uz, Didox, UzASBO, xarid.uzex.uz va boshqalar' },
-    { go: 'settings/access', t: 'Foydalanuvchilar va rollar', icon: 'users', c: 'purple', d: "Hisoblar, ruxsatlar matritsasi, ma'lumot doirasi, xavfsizlik siyosati va kirish tarixi" },
-    { go: 'settings/system', t: 'Tizim holati', icon: 'sliders', c: 'success', d: 'Integratsiya va xavfsizlik holati, rollar va vakolatlar, nazorat qoidalari katalogi' },
-    { go: 'settings/appearance', t: "Ko'rinish", icon: 'palette', c: 'pink', d: "Shrift turi va o'lchami, tizim ranglari, kartochka sarlavhasi foni" },
-    { go: 'settings/coverage', t: 'Menyu qamrovi', icon: 'grid', c: 'warning', d: "TZ 9: har bir E-Moliya menyusi bo'yicha SI talablari matritsasi" },
+  { t: 'Tizim', items: [
+    { go: 'integration', t: 'Integratsiya', icon: 'puzzle' },
+    { go: 'settings/access', t: 'Foydalanuvchilar va rollar', icon: 'users' },
+    { go: 'settings/system', t: 'Tizim holati', icon: 'sliders' },
+    { go: 'settings/appearance', t: "Ko'rinish", icon: 'palette' },
+    { go: 'settings/coverage', t: 'Menyu qamrovi', icon: 'grid' },
   ] },
-  { id: 'hb-help', t: "Qo'llanma", s: "Tizimdan foydalanishni o'rganish", items: [
-    { go: 'settings/guide', t: "Foydalanuvchi uchun qo'llanma video", icon: 'video', c: 'cyan', d: "Tizimdan foydalanish bo'yicha video darslar: markazda pleyer, yonida darslar ketma-ketligi", guide: true },
+  { t: "Qo'llanma", items: [
+    { go: 'settings/guide', t: "Qo'llanma video", icon: 'video' },
   ] },
 ];
-/* Kartochkadagi ichki sahifalar (bo'lim menyusidan) */
-const hubSubs = go => { const n = NAV.find(x => x.id === go); return n && n.pages && n.pages.length > 1 ? n.pages.filter(p => canAccess(p[0])).map(p => p[1]) : []; };
+const hubItems = () => HUB.flatMap(g => g.items).filter(i => canAccess(i.go));
 
+/* core.js renderSub() chaqiradi: { html, n } */
+function hubSideNav() {
+  const kidsOf = go => { const n = NAV.find(x => x.id === go); return n && n.pages && n.pages.length > 1 ? n.pages.filter(p => canAccess(p[0])) : []; };
+  const html = HUB.map(g => {
+    const items = g.items.filter(i => canAccess(i.go));
+    if (!items.length) return '';
+    return `<div class="sub-label">${g.t.toUpperCase()}</div><div class="sub-nav pages hub-nav">${items.map(i => {
+      const mod = !i.go.includes('/'), cur = mod ? state.mod === i.go : state.page === i.go;
+      const kids = mod && cur ? kidsOf(i.go) : [];
+      const self = kids.length ? state.page === i.go : cur;
+      return `<a href="${toHash(i.go)}" class="${self ? 'on' : cur ? 'open' : ''}" data-hubq="${esc((i.t + ' ' + kidsOf(i.go).map(k => k[1]).join(' ')).toLowerCase())}">${ic(i.icon, 15)}<span>${i.t}</span></a>`
+        + (kids.length ? `<div class="hub-kids">${kids.filter(k => k[0] !== i.go).map(k => `<a href="${toHash(k[0])}" class="${state.page === k[0] ? 'on' : ''}">${k[1]}</a>`).join('')}</div>` : '');
+    }).join('')}</div>`;
+  }).join('');
+  return { html: html + `<div class="hub-none sub-t" hidden>Topilmadi</div>`, n: hubItems().length };
+}
+/* Yon paneldagi qidiruv — Boshqaruv bo'limlarini nomi bo'yicha saralaydi */
+document.addEventListener('input', e => {
+  if (e.target.id !== 'hubSideQ') return;
+  const q = e.target.value.trim().toLowerCase(), side = $('#hubSide'); if (!side) return;
+  let any = false;
+  $$('.hub-nav', side).forEach(nav => {
+    let vis = 0;
+    $$('a[data-hubq]', nav).forEach(a => { const ok = !q || a.dataset.hubq.includes(q); a.hidden = !ok; const k = a.nextElementSibling; if (k && k.classList.contains('hub-kids')) k.hidden = !ok; if (ok) vis++; });
+    nav.hidden = !vis; nav.previousElementSibling.hidden = !vis; if (vis) any = true;
+  });
+  $('.hub-none', side).hidden = any;
+});
+
+/* Boshqaruv — alohida sahifa emas: birinchi ochiq bo'limga o'tadi */
 PAGES.settings = {
-  q: '',
-  /* Bo'limlar — faqat foydalanuvchiga ochiq kartochkasi bor guruhlar */
-  get sections() { return HUB.filter(g => g.items.some(i => canAccess(i.go))).map(g => [g.id, g.t]); },
-  render() {
-    const total = HUB.reduce((s, g) => s + g.items.filter(i => canAccess(i.go)).length, 0);
-    return `${pageHead('sliders', 'Boshqaruv', "Tahliliy bo'limlar, tizim sozlamalari va foydalanuvchi qo'llanmasi — bir joyda", `<label class="hub-search">${ic('search', 16)}<input id="hubQ" type="search" placeholder="Bo'lim nomi bo'yicha qidirish" value="${esc(this.q)}" autocomplete="off"></label>`)}
-    <div class="hub-sum sub-t">${ic('grid', 14)} Sizga ochiq: <b>${total} ta bo'lim</b></div>
-    <div id="hubBody"></div>`;
-  },
-  mount() {
-    this.draw();
-    $('#hubQ').oninput = debounce(e => { this.q = e.target.value.trim(); this.draw(); }, 120);
-  },
-  draw() {
-    const q = this.q.toLowerCase(), seen = GUIDE.seen();
-    const html = HUB.map(g => {
-      const items = g.items.filter(i => canAccess(i.go) && (!q || (i.t + ' ' + i.d + ' ' + hubSubs(i.go).join(' ')).toLowerCase().includes(q)));
-      if (!items.length) return '';
-      return `<section class="hub-grp" id="${g.id}"><div class="hub-gh"><h2>${g.t}</h2><span class="sub-t">${g.s}</span></div>
-        <div class="hub-grid">${items.map(i => {
-          const subs = hubSubs(i.go), n = GUIDE_LESSONS.length;
-          const meta = i.guide ? `<span class="tag">${ic('play', 11)} ${n} ta dars</span><span class="tag">${ic('checkc', 11)} ${GUIDE_LESSONS.filter(l => seen.includes(l.id)).length} ta ko'rildi</span>`
-            : subs.slice(0, 4).map(s => `<span class="tag">${s}</span>`).join('') + (subs.length > 4 ? `<span class="tag">+${subs.length - 4}</span>` : '');
-          return `<a class="hub-card" href="${toHash(i.go)}" style="--hc:var(--${i.c});--hs:var(--${i.c}-soft)">
-            <span class="hub-ic">${ic(i.icon, 22, 2)}</span>
-            <span class="hub-t"><b>${i.t}</b><span class="hub-d">${i.d}</span>${meta ? `<span class="hub-m">${meta}</span>` : ''}</span>
-            <span class="hub-go">${ic('arrowr', 17)}</span></a>`;
-        }).join('')}</div></section>`;
-    }).join('');
-    $('#hubBody').innerHTML = html || `<div class="ig-empty">${ic('search', 22)}<b>Hech narsa topilmadi</b><span>Boshqa nom bilan qidirib ko'ring.</span></div>`;
-  },
+  sections: [],
+  redirect: () => (hubItems()[0] || {}).go || 'settings/guide',
+  render: () => '',
 };
 
 /* ===================== Foydalanuvchi uchun qo'llanma (video darslar) ===================== */

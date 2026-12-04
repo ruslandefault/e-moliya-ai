@@ -384,6 +384,9 @@ function renderSub() {
   const nav = NAV.find(n => n.id === state.mod), p = PAGES[state.page];
   const secs = p.sections || [];
   const pages = (nav.pages || []).filter(pg => canAccess(pg[0]));
+  /* Boshqaruv va undan ochilgan bo'limlar: yon panelda Boshqaruvning barcha bo'limlari (hub.js) */
+  const side = (nav.hub || nav.id === 'settings') && window.hubSideNav ? hubSideNav() : null;
+  const head = side ? NAV.find(n => n.id === 'settings') : nav;
   $('#sub').innerHTML = `
     <div class="brand-card">
       <div class="bc-top"><span class="bc-mark">${ic('shield', 14, 2.4)}</span><span class="t">E-moliyaviy monitoring</span><span class="bc-live" title="Tizim faol"></span></div>
@@ -391,12 +394,12 @@ function renderSub() {
         <button class="bc-sw" data-toast="Tashkilot tanlash oynasi (demo)" title="Tashkilotni o'zgartirish" aria-label="Tashkilotni o'zgartirish">${ic('refresh', 15, 2.2)}</button></div>
       <div class="bc-meta">${state.org.s.split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
     </div>
-    <div class="sub-head"><div><h2>${nav[state.lang]}</h2><small>${pages.length ? pages.length + ' sahifa · ' : ''}${secs.length} bo'lim</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
-    <div class="search-in">${ic('search', 15)}<input placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
-    ${pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[1]}</a>`).join('')}</div>` : ''}
-    <div class="sub-label">BO'LIMLAR</div>
-    <div class="sub-nav">${secs.map((s, i) => `<button data-sec="${s[0]}" class="${i === 0 ? 'on' : ''}"><i></i>${s[1]}</button>`).join('')}</div>
-    <div class="grow"></div>
+    <div class="sub-head"><div><h2>${head[state.lang]}</h2><small>${side ? side.n + ' sahifa · ' : pages.length ? pages.length + ' sahifa · ' : ''}${secs.length} bo'lim</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
+    <div class="search-in">${ic('search', 15)}<input ${side ? 'id="hubSideQ" ' : ''}placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
+    ${side ? `<div class="hub-side" id="hubSide">${side.html}` : pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[1]}</a>`).join('')}</div>` : ''}
+    ${secs.length || !side ? `<div class="sub-label">BO'LIMLAR</div>
+    <div class="sub-nav">${secs.map((s, i) => `<button data-sec="${s[0]}" class="${i === 0 ? 'on' : ''}"><i></i>${s[1]}</button>`).join('')}</div>` : ''}
+    ${side ? '</div>' : '<div class="grow"></div>'}
     <div class="status-card"><div class="h">${ic('clock', 15)} Ma'lumotlar holati</div>
       <div class="r"><span>Bank</span><b>27.11.2026 17:00</b></div>
       <div class="r"><span>G'azna</span><b>27.11.2026 16:55</b></div>
@@ -443,7 +446,10 @@ function setTheme(t) {
 }
 
 function route() {
-  const id = (fromHash(location.hash) || 'dashboard').split('?')[0];
+  let id = (fromHash(location.hash) || 'dashboard').split('?')[0];
+  /* Alohida sahifasi yo'q bo'lim (Boshqaruv) — birinchi ochiq ichki sahifaga o'tadi */
+  const go = PAGES[id] && PAGES[id].redirect && PAGES[id].redirect();
+  if (go) { history.replaceState(null, '', toHash(go)); id = go; }
   state.page = PAGES[id] ? id : 'dashboard';
   state.mod = state.page.split('/')[0];
   state.denied = null;
