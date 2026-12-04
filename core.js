@@ -395,10 +395,11 @@ function renderSub() {
       <div class="bc-meta">${state.org.s.split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
     </div>
     <div class="sub-head"><div><h2>${head[state.lang]}</h2><small>${side ? side.n + " bo'lim · " : pages.length ? pages.length + ' sahifa · ' : ''}${secs.length} qism</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
-    <div class="search-in">${ic('search', 15)}<input ${side ? 'id="hubSideQ" ' : ''}placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
+    <div class="search-in">${ic('search', 15)}<input id="subQ" autocomplete="off" placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
     ${side ? `<div class="hub-side" id="hubSide">${side.html}` : pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[1]}</a>`).join('')}</div>` : ''}
     ${secs.length || !side ? `<div class="sub-label">SAHIFA QISMLARI</div>
     <div class="sub-nav">${secs.map((s, i) => `<button data-sec="${s[0]}" class="${i === 0 ? 'on' : ''}"><i></i>${s[1]}</button>`).join('')}</div>` : ''}
+    <div class="sub-none sub-t" hidden>Topilmadi</div>
     ${side ? '</div>' : '<div class="grow"></div>'}
     <div class="status-card"><div class="h">${ic('clock', 15)} Ma'lumotlar holati</div>
       <div class="r"><span>Bank</span><b>27.11.2026 17:00</b></div>
@@ -502,6 +503,23 @@ function bindGlobal() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeDrawer(); closeModal(); }
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); const s = $('.sub .search-in input'); if (s) s.focus(); }
+  });
+  /* Yon paneldagi qidiruv: sahifalar, Boshqaruv bo'limlari va sahifa qismlarini nomi bo'yicha saralaydi */
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'subQ') return;
+    const q = e.target.value.trim().toLowerCase(), sub = $('#sub'); if (!sub) return;
+    let any = false;
+    $$('.sub-nav', sub).forEach(nav => {
+      let vis = 0;
+      [...nav.children].filter(el => el.matches('a, button')).forEach(a => {
+        const ok = !q || (a.dataset.hubq || a.textContent).toLowerCase().includes(q);
+        a.hidden = !ok; if (ok) vis++;
+        const k = a.nextElementSibling; if (k && k.classList.contains('hub-kids')) k.hidden = !ok;
+      });
+      nav.hidden = !vis; if (vis) any = true;
+      const lb = nav.previousElementSibling; if (lb && lb.classList.contains('sub-label')) lb.hidden = !vis;
+    });
+    const none = $('.sub-none', sub); if (none) none.hidden = any;
   });
   window.addEventListener('hashchange', route);
 }

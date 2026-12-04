@@ -1,13 +1,13 @@
 /* ===== Boshqaruv: yon paneldagi bo'limlar ro'yxati ===== */
 .hub-side { flex: 1 1 auto; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin: 0 -4px; padding: 0 4px 2px; }
-.hub-side [hidden] { display: none !important; }
+.sub [hidden] { display: none !important; } /* yon panel qidiruvi yashirgan qatorlar */
 .hub-nav { overflow: visible; }
 .hub-nav a { padding: 7px 10px; }
 .hub-nav a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hub-nav a.open { background: var(--primary-soft); color: var(--primary); font-weight: 650; }
 .hub-kids { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 4px 17px; padding-left: 9px; border-left: 1.5px solid var(--border-strong); }
 .hub-kids a { padding: 6px 10px; font-size: calc(12.5px * var(--fs, 1)); }
-.hub-none { padding: 4px 6px; }
+.sub-none { padding: 4px 6px; }
 
 /* ===== Foydalanuvchi uchun qo'llanma: video darslar ===== */
 .vg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 14px; margin-top: 14px; align-items: start; }
