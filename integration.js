@@ -14,9 +14,9 @@ ICONS.checksq = '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12
 ICONS.landmark = '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/>';
 ICONS.userg = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
 
-/* Menyuga qo'shish: AI Chat'dan keyin (Qonunchilik › AI Chat › Integratsiya) */
-NAV.splice(NAV.findIndex(n => n.id === 'chat') + 1, 0, {
-  id: 'integration', icon: 'puzzle', uz: 'Integratsiya', ru: 'Интеграция', en: 'Integration',
+/* Menyuda alohida ko'rinmaydi: Boshqaruv sahifasidagi kartochkadan ochiladi */
+NAV.push({
+  id: 'integration', hub: 'settings', icon: 'puzzle', uz: 'Integratsiya', ru: 'Интеграция', en: 'Integration',
   t: { uz: 'Integratsiya', ru: 'Интеграция', en: 'Integration' },
   pages: [['integration', 'Ichki integratsiya', 'server'], ['integration/external', 'Tashqi integratsiya', 'globe']],
 });

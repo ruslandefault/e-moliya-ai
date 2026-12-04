@@ -34,13 +34,15 @@ so'ng `http://localhost:5178` manzilini oching.
 | `core.js` | Yordamchi funksiyalar, ikonkalar, SVG diagrammalar, menyu va routing |
 | `chat.js` | AI Chat javob mexanizmi (demo ssenariylar) |
 | `voice.js` | AI Chat: ovozli xabar yozish va audio fayl yuborish, tinglash, transkripsiya |
-| `pages.js` | Asosiy sahifalar: Bosh sahifa, AI Chat, Analitika, Reviziya, Monitoring, Qonunchilik, Xavflar, Topshiriqlar, Ijrochilar, Hisobotlar, Boshqaruv |
+| `pages.js` | Asosiy sahifalar: Bosh sahifa, AI Chat, Analitika, Reviziya, Monitoring, Qonunchilik, Xavflar, Topshiriqlar, Ijrochilar, Hisobotlar, Boshqaruv › Tizim holati |
 | `integration.js` | Integratsiya bo'limi: ichki manbalar holati va tashqi platformalar katalogi (my.soliq.uz, Didox, UzASBO, cbu.uz, xarid.uzex.uz va b.) |
 | `legal-ai.js` | Qonunchilik › AI norma nazorati: real vaqt oqimi, normalar kesimi, nomuvofiqliklar reyestri, SI tahlili, qayta tekshirish, nazorat qoidalari |
+| `legal-chat.js` | Qonunchilik › AI chat — qonun doirasida: AI Chat dizaynida, javob faqat normativ baza va nazorat qoidalari doirasida, tekshiruv sanasidagi tahrir bilan |
 | `extra.js` | Qo'shimcha ekranlar: ma'lumotlar sifati, tashkilotlar taqqoslash, tavsiyalar, affillanganlik, qarzlar yoshi, revizor tasdiqlashi, audit jurnali, menyu qamrovi |
 | `select.js` | Barcha `<select>` lar uchun yagona chiroyli ochiladigan ro'yxat (klaviatura bilan ham ishlaydi) |
 | `filters.js` | Davr, manba, hudud va tashkilot filtrlari (sahifa va har bir kartochka uchun alohida) |
 | `appearance.js` | Boshqaruv › Ko'rinish: shrift turi va o'lchami, tizim ranglari, kartochka sarlavhasi foni (shu brauzerda saqlanadi) |
+| `hub.js`, `hub.css` | Boshqaruv sahifasi (Analitika, Reviziya, Xavflar, Ijrochilar, Hisobotlar, Integratsiya, foydalanuvchilar, tizim holati, ko'rinish kartochkalari) va foydalanuvchi uchun video qo'llanma (pleyer + darslar ro'yxati, administrator video yuklaydi) |
 | `auth.js` | Login, rollar, ruxsatlar matritsasi, foydalanuvchilar |
 
 ## Eslatma

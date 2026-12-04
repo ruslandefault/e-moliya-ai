@@ -305,14 +305,19 @@ function renderCtx() {
   el.innerHTML = Object.entries(CHAT.ctx).map(([k, v]) => `<div class="ctx-row"><span>${k}</span><b>${v}</b></div>`).join('');
 }
 
+/* Boshqa chat dvigatellari (masalan, Qonunchilik › qonun doirasidagi AI chat):
+   xabarlar qutisida data-engine="nom" bo'lsa — javob shu dvigateldan olinadi.
+   { answer(q) → A, S: { msgs }, ctx() } */
+const CHAT_ENGINES = {};
 /* Xabar yuborish: "fikrlash" qadamlari animatsiyasi bilan */
 function ask(text, box, opts = {}) {
   text = text.trim(); if (!text || !box) return;
+  const eng = CHAT_ENGINES[box.dataset.engine];
   /* Ovozli xabar (voice.js): audio pufakcha + transkripsiya */
   box.insertAdjacentHTML('beforeend', opts.audio ? audioMsgHTML({ text, audio: opts.audio }) : userMsgHTML(text));
-  const A = answer(text);
+  const A = eng ? eng.answer(text) : answer(text);
   if (opts.audio) A.steps = [`Ovozli xabar matnga aylantirildi (${Math.max(1, Math.round(opts.audio.dur || 0))} s · nutqni aniqlash, ichki server)`, ...A.steps];
-  if (!opts.mini) CHAT.msgs.push({ role: 'user', text, audio: opts.audio }, { role: 'ai', ans: A });
+  if (!opts.mini) (eng ? eng.S : CHAT).msgs.push({ role: 'user', text, audio: opts.audio }, { role: 'ai', ans: A });
   const tid = uid();
   box.insertAdjacentHTML('beforeend', `<div class="msg ai" id="${tid}"><span class="ai-av">${ic('sparkles', 16, 2)}</span><div class="ai-body"><div class="thinking"></div></div></div>`);
   box.scrollTop = box.scrollHeight;
@@ -326,7 +331,7 @@ function ask(text, box, opts = {}) {
     } else {
       clearInterval(tick);
       const m = aiMsgHTML(A); const holder = document.getElementById(tid);
-      holder.outerHTML = m.html; mountCharts(m.mounts); renderCtx();
+      holder.outerHTML = m.html; mountCharts(m.mounts); if (eng) eng.ctx(); else renderCtx();
       box.scrollTop = box.scrollHeight;
     }
   }, 330);
