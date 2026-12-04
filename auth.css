@@ -4,34 +4,10 @@ body { overflow: hidden; }
 
 /* ===== Kirish (login) va rollar ===== */
 .auth { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: 100%; overflow: auto; background: var(--bg); }
-.auth-brand {
-  position: relative; overflow: hidden; color: #fff; padding: 44px 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
-  background: radial-gradient(120% 90% at 0% 0%, #5873ff 0%, #2a3fd6 45%, #111a63 100%);
-}
-:root[data-theme="dark"] .auth-brand { background: radial-gradient(120% 90% at 0% 0%, #1f4fe6 0%, #0d2a8f 45%, #050b24 100%); }
-.auth-brand::before {
-  content: ""; position: absolute; inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
-  background-size: 44px 44px; -webkit-mask-image: radial-gradient(80% 70% at 30% 30%, #000 20%, transparent 75%); mask-image: radial-gradient(80% 70% at 30% 30%, #000 20%, transparent 75%);
-}
-.auth-glow { position: absolute; width: 520px; height: 520px; right: -160px; bottom: -180px; border-radius: 50%; background: radial-gradient(circle, rgba(160, 132, 255, .55), transparent 65%); filter: blur(10px); }
-.auth-brand > *:not(.auth-glow) { position: relative; }
-.auth-logo { display: flex; gap: 14px; align-items: center; }
-.auth-logo > span { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); }
-.auth-logo b { display: block; font-size: calc(24px * var(--fs, 1)); font-weight: 800; letter-spacing: -.01em; }
-.auth-logo small { opacity: .78; font-size: calc(12.5px * var(--fs, 1)); }
-.auth-brand h1 { font-size: calc(34px * var(--fs, 1)); line-height: 1.15; font-weight: 760; letter-spacing: -.02em; max-width: 560px; }
-.auth-brand p { opacity: .82; font-size: calc(14.5px * var(--fs, 1)); margin-top: 12px; max-width: 520px; }
-.auth-feat { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 600px; }
-.auth-feat > div { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .14); }
-.auth-feat > div > span { width: 36px; height: 36px; border-radius: 11px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; flex: none; }
-.auth-feat b { display: block; font-size: calc(13.5px * var(--fs, 1)); }
-.auth-feat small { opacity: .75; font-size: calc(12px * var(--fs, 1)); }
-.auth-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.auth-chips span { display: inline-flex; gap: 6px; align-items: center; font-size: calc(12px * var(--fs, 1)); font-weight: 600; padding: 6px 11px; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); }
-.auth-main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 72px 24px 24px; position: relative; gap: 18px; }
-.auth-top { position: absolute; top: 18px; right: 22px; display: flex; gap: 6px; align-items: center; }
-.auth-card { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 30px 32px; box-shadow: var(--shadow-lg); animation: rise .3s ease; }
+/* Chap panel stillari pastda: "Login sahifasi: gerb va naqshli fon" */
+.auth-main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px 28px; position: relative; gap: 16px; }
+.auth-top { position: absolute; top: 18px; right: 22px; display: flex; gap: 6px; align-items: center; z-index: 1; }
+.auth-card { position: relative; width: min(440px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 30px 32px 22px; box-shadow: var(--shadow-lg); animation: rise .3s ease; }
 .auth-card.wide { width: min(640px, 100%); }
 .auth-card h2 { font-size: calc(24px * var(--fs, 1)); font-weight: 760; letter-spacing: -.01em; }
 .auth-dots { display: flex; gap: 6px; margin-bottom: 18px; }
@@ -140,24 +116,92 @@ body[data-role="region"] .tile:not([data-reg="sam"]) { opacity: .22; pointer-eve
 @media (max-width: 480px) { .splash-emb { width: 184px; height: 184px; } .splash-s { font-size: 10.5px; letter-spacing: .18em; } }
 @media (max-height: 560px) { .splash-emb { width: 160px; height: 160px; margin-bottom: 24px; } }
 
-/* ===== Login sahifasi: chap paneldagi nurli gerb ===== */
-.auth-logo.has-emb { gap: 26px; margin: 14px 0 0 8px; }
-.auth-emb { position: relative; width: 156px; height: 156px; flex: none; isolation: isolate; }
-.auth-emb.enter { animation: spEmb 1s cubic-bezier(.2, .8, .2, 1) both; }
-.auth-emb::before {
-  content: ""; position: absolute; inset: -56px; border-radius: 50%; z-index: -1;
-  background: radial-gradient(circle, rgba(255, 214, 120, .5) 0%, rgba(255, 196, 80, .16) 40%, transparent 68%);
-  animation: spGlow 3s ease-in-out infinite;
+/* ===== Login sahifasi: gerb va naqshli fon ===== */
+.auth {
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%233a4fd0' stroke-opacity='.1' stroke-width='1'%3E%3Crect x='30' y='30' width='28' height='28'/%3E%3Crect x='30' y='30' width='28' height='28' transform='rotate(45 44 44)'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M0 0l24 24M88 0L64 24M0 88l24-24M88 88L64 64M44 0v10M44 78v10M0 44h10M78 44h10'/%3E%3C/g%3E%3C/svg%3E");
+  --brand-bg: radial-gradient(70% 55% at 8% 6%, rgba(122, 140, 255, .55), transparent 70%), linear-gradient(160deg, #dfe4ff 0%, #ccd5fd 52%, #dce2fe 100%);
+  --main-bg: radial-gradient(60% 50% at 100% 100%, rgba(150, 170, 255, .28), transparent 70%), linear-gradient(180deg, #f6f8ff, #eef2fd);
+  --ink: #141a33; --ink-2: #4a5272; --gold: #c9a24a;
+  background: var(--main-bg);
 }
-.auth-emb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 220, 140, .55); z-index: -1; animation: embRipple 3s ease-out infinite; }
-.auth-emb-orbit { position: absolute; inset: -13px; border-radius: 50%; border: 1px dashed rgba(244, 210, 122, .5); animation: spSpin 18s linear infinite; }
-.auth-emb-orbit::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffe29a; box-shadow: 0 0 10px 2px rgba(255, 214, 120, .85); }
-.auth-emb-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(255, 226, 154, .35), 0 0 36px rgba(255, 200, 90, .45), 0 18px 40px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"] .auth {
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1'%3E%3Crect x='30' y='30' width='28' height='28'/%3E%3Crect x='30' y='30' width='28' height='28' transform='rotate(45 44 44)'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M0 0l24 24M88 0L64 24M0 88l24-24M88 88L64 64M44 0v10M44 78v10M0 44h10M78 44h10'/%3E%3C/g%3E%3C/svg%3E");
+  --brand-bg: radial-gradient(70% 55% at 8% 6%, rgba(60, 90, 255, .4), transparent 70%), linear-gradient(160deg, #0f1c4d 0%, #0a1438 55%, #070e28 100%);
+  --main-bg: radial-gradient(60% 50% at 100% 100%, rgba(47, 107, 255, .14), transparent 70%), var(--bg);
+  --ink: #eef1ff; --ink-2: #a9b3d6; --gold: #e2bd62;
+}
+.auth-brand, .auth-main { background-image: var(--pat); background-size: 88px 88px; }
+.auth-brand {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 116px; padding: 64px 40px; text-align: center; color: var(--ink);
+  background: var(--pat) 0 0 / 88px 88px, var(--brand-bg);
+}
+.auth-main { background-color: transparent; }
+/* O'ng tomon aylantirilganda chap panel ekranda qotib turadi */
+.auth-brand { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; }
+
+/* Gerb: ikki bezakli halqa, nuqtali halqa va yaltiroq disk */
+.auth-emb { position: relative; width: 264px; height: 264px; flex: none; isolation: isolate; }
+.auth-emb.enter { animation: spEmb 1s cubic-bezier(.2, .8, .2, 1) both; }
+.auth-emb::before { content: ""; position: absolute; inset: -60px; border-radius: 50%; z-index: -1; background: radial-gradient(circle, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .25) 45%, transparent 70%); }
+:root[data-theme="dark"] .auth-emb::before { background: radial-gradient(circle, rgba(255, 210, 120, .35) 0%, rgba(255, 196, 80, .1) 45%, transparent 70%); animation: spGlow 3s ease-in-out infinite; }
+.auth-emb-ring { position: absolute; inset: -74px; border-radius: 50%; border: 1.5px solid var(--gold); opacity: .85; }
+.auth-emb-ticks {
+  position: absolute; inset: -62px; border-radius: 50%; opacity: .75;
+  background: repeating-conic-gradient(var(--gold) 0 .6deg, transparent .6deg 6deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  animation: spSpin 90s linear infinite;
+}
+.auth-emb-dots { position: absolute; inset: -30px; border-radius: 50%; border: 1.5px dotted color-mix(in srgb, var(--primary) 45%, transparent); }
+.auth-emb-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px rgba(255, 226, 154, .45), 0 22px 44px -10px rgba(20, 30, 90, .45), 0 0 40px rgba(255, 200, 90, .25); }
 .auth-emb-disc img { display: block; width: 100%; height: 100%; }
-.auth-emb-disc i { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%); transform: translateX(-120%); animation: embShine 5s ease-in-out 1.2s infinite; }
-.auth-logo .auth-ministry { display: block; margin-top: 6px; color: #f6d47c; opacity: 1; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 0 14px rgba(255, 200, 90, .45); }
-.auth-logo.has-emb b { font-size: calc(28px * var(--fs, 1)); }
-.auth-logo.has-emb small { display: block; }
-@keyframes embRipple { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.38); opacity: 0; } }
+.auth-emb-disc i { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%); transform: translateX(-120%); animation: embShine 6s ease-in-out 1.2s infinite; }
+
+/* Nom va shior */
+.auth-title { display: flex; flex-direction: column; align-items: center; }
+.auth-ministry { font-size: calc(12px * var(--fs, 1)); font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-2); }
+.auth-brand h1 { margin-top: 14px; font-size: calc(54px * var(--fs, 1)); line-height: 1; font-weight: 800; letter-spacing: .06em; color: var(--ink); }
+.auth-sub { margin-top: 12px; font-size: calc(20px * var(--fs, 1)); font-weight: 700; letter-spacing: .3em; color: var(--ink-2); padding-left: .3em; }
+.auth-sub span { color: var(--primary); }
+.auth-div { position: relative; display: block; width: 200px; height: 1px; margin: 20px 0 16px; background: linear-gradient(90deg, transparent, var(--gold) 30%, transparent 46%, transparent 54%, var(--gold) 70%, transparent); }
+.auth-div::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: var(--gold); transform: translate(-50%, -50%) rotate(45deg); }
+.auth-brand p { font-size: calc(14.5px * var(--fs, 1)); letter-spacing: .04em; color: var(--ink-2); }
+
+/* Kirish kartochkasi */
+.auth-card::before { content: ""; position: absolute; top: -1px; left: 36px; right: 36px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--primary) 35%, var(--gold, #c9a24a) 75%, transparent); }
+.ac-brand { display: flex; gap: 12px; align-items: center; margin-bottom: 22px; }
+.ac-brand img { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 226, 154, .5), 0 4px 10px rgba(20, 30, 90, .25); }
+.ac-brand b { display: block; font-size: calc(13px * var(--fs, 1)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.ac-brand small { display: block; font-size: calc(11px * var(--fs, 1)); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+.ac-brand small span { color: var(--primary); }
+.auth-card h2 { font-size: calc(26px * var(--fs, 1)); font-weight: 800; letter-spacing: -.015em; }
+.ac-sub { font-size: calc(13px * var(--fs, 1)); color: var(--muted); margin: 6px 0 18px; line-height: 1.5; }
+.ac-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); }
+.ac-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; border-radius: 10px; font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: var(--text-2); transition: background .15s, color .15s, box-shadow .15s; }
+.ac-tabs button:hover { color: var(--text); }
+.ac-tabs button.on { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 2px 8px -2px rgba(40, 60, 160, .18); }
+.auth-card .btn-lg { background: linear-gradient(90deg, #2f4ef0, #4a6bff); box-shadow: 0 10px 22px -10px rgba(47, 78, 240, .7); }
+.ac-langs { display: flex; justify-content: center; gap: 6px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.ac-langs button { padding: 6px 12px; border-radius: 9px; font-size: calc(12.5px * var(--fs, 1)); font-weight: 550; color: var(--muted); transition: background .15s, color .15s; }
+.ac-langs button:hover { color: var(--text); }
+.ac-langs button.on { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.ac-help { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+.ac-help .ic { color: var(--primary); }
+.ac-help b { color: var(--text); }
+.ac-copy { text-align: center; margin-top: 8px; font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
+
+/* Kartochka ostidagi demo bloki */
+.auth-demo { width: min(440px, 100%); display: flex; flex-direction: column; gap: 8px; font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+.auth-demo > span { font-weight: 600; }
+.auth-demo .fchip { background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.auth-demo p { display: flex; gap: 6px; align-items: flex-start; line-height: 1.45; }
+.auth-demo p .ic { color: var(--warning); flex: none; margin-top: 1px; }
+
+@media (max-height: 820px) {
+  .auth-brand { gap: 84px; padding: 56px 40px; }
+  .auth-emb { width: 200px; height: 200px; }
+  .auth-emb-ring { inset: -56px; } .auth-emb-ticks { inset: -46px; } .auth-emb-dots { inset: -22px; }
+  .auth-brand h1 { font-size: calc(46px * var(--fs, 1)); }
+}
+@media (max-width: 1200px) { .auth-brand h1 { font-size: calc(42px * var(--fs, 1)); } .auth-sub { font-size: calc(17px * var(--fs, 1)); } .auth-ministry { letter-spacing: .16em; } }
 @keyframes embShine { 0% { transform: translateX(-120%); } 28%, 100% { transform: translateX(120%); } }
-@media (prefers-reduced-motion: reduce) { .auth-emb, .auth-emb *, .auth-emb::before, .auth-emb::after, .auth-emb-orbit::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .auth-emb, .auth-emb *, .auth-emb::before { animation: none !important; } }
