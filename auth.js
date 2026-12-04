@@ -69,8 +69,9 @@ function renderLogin() {
   state.timers.forEach(clearInterval); state.timers = [];
   document.body.removeAttribute('data-role'); document.body.removeAttribute('data-perm'); document.body.removeAttribute('data-nochat');
   const dark = document.documentElement.dataset.theme === 'dark';
-  const body = `<h2>Tizimga kirish</h2><p class="sub-t" style="font-size:calc(13px * var(--fs, 1));margin:4px 0 18px">Davlat moliya nazorati axborot tizimi</p>
-      <div class="seg w100" style="display:flex;margin-bottom:16px" id="authTabs"><button data-t="pwd" class="${AUTH.tab === 'pwd' ? 'on' : ''}" style="flex:1">${ic('lock', 14)} Login va parol</button><button data-t="eri" class="${AUTH.tab === 'eri' ? 'on' : ''}" style="flex:1">${ic('key', 14)} ERI kaliti</button></div>
+  const body = `<div class="ac-brand"><img src="emblem.jpg?v=2" alt=""><div><b>E-moliyaviy monitoring</b><small>E-Moliya · <span>IIV</span></small></div></div>
+      <h2>Tizimga kirish</h2><p class="ac-sub">Avtorizatsiya turini tanlang va kirish uchun ma'lumotlaringizni kiriting</p>
+      <div class="ac-tabs" id="authTabs" role="tablist"><button type="button" role="tab" data-t="eri" aria-selected="${AUTH.tab === 'eri'}" class="${AUTH.tab === 'eri' ? 'on' : ''}">${ic('key', 15)} ERI kaliti orqali</button><button type="button" role="tab" data-t="pwd" aria-selected="${AUTH.tab === 'pwd'}" class="${AUTH.tab === 'pwd' ? 'on' : ''}">${ic('lock', 15)} Login orqali</button></div>
       <form id="credForm" novalidate style="display:flex;flex-direction:column;gap:14px">
       ${AUTH.tab === 'eri' ? `
         <label class="fld-l">ERI kaliti<div class="inp">${ic('key', 17)}<select id="eriKey">${ERI_KEYS.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('')}</select></div></label>
@@ -83,23 +84,34 @@ function renderLogin() {
         <div class="note danger" id="credErr" style="display:none;font-size:calc(12.5px * var(--fs, 1))"></div>
         <button class="btn btn-p btn-lg" type="submit">${ic('arrowr', 16)} ${AUTH.tab === 'eri' ? 'ERI bilan kirish' : 'Kirish'}</button>
       </form>
-      ${AUTH.tab === 'pwd' ? `<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px"><span class="sub-t" style="font-size:calc(12px * var(--fs, 1));font-weight:600">Demo hisoblar (login = parol), bosing:</span><div class="filter-chips">${Object.entries(DEMO_ACC).map(([k, a]) => `<button type="button" class="fchip" data-acc="${k}"><b>${k}</b> · ${ROLE_DEF[a.role].t}</button>`).join('')}</div></div>` : ''}
-      <div class="note warn" style="font-size:calc(12px * var(--fs, 1));margin-top:14px">${ic('alert', 15)}<div><b>Demo sahifa.</b> Haqiqiy login, parol yoki ERI parolingizni kiritmang. Kiritilgan ma'lumot hech qayerga yuborilmaydi va saqlanmaydi.</div></div>`;
+      <div class="ac-langs" id="authLang">${[['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].map(([v, t]) => `<button type="button" data-lang="${v}" class="${state.lang === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="ac-help">Qo'llab-quvvatlash xizmati: ${ic('phone', 14)}<b>ichki 1-23</b></div>
+      <div class="ac-copy">© 2026 · E-moliyaviy monitoring · IIV</div>`;
+  const demo = `<div class="auth-demo">${AUTH.tab === 'pwd' ? `<span>Demo hisoblar (login = parol), bosing:</span><div class="filter-chips">${Object.entries(DEMO_ACC).map(([k, a]) => `<button type="button" class="fchip" data-acc="${k}"><b>${k}</b> · ${ROLE_DEF[a.role].t}</button>`).join('')}</div>` : ''}
+      <p>${ic('alert', 14)}<span><b>Demo sahifa.</b> Haqiqiy login, parol yoki ERI parolingizni kiritmang — ma'lumot hech qayerga yuborilmaydi va saqlanmaydi.</span></p></div>`;
   $('#app').innerHTML = `<div class="auth">
-    <aside class="auth-brand"><div class="auth-glow"></div>
-      <div class="auth-logo has-emb"><div class="auth-emb ${AUTH.embShown ? '' : 'enter'}"><i class="auth-emb-orbit"></i><span class="auth-emb-disc"><img src="emblem.jpg?v=2" alt="Ichki ishlar vazirligi gerbi"><i></i></span></div><div><b>E-moliyaviy monitoring</b><small>Intellektual moliyaviy yordamchi va revizor</small><span class="auth-ministry">O'zbekiston Respublikasi Ichki ishlar vazirligi</span></div></div>
-      <div><h1>Moliyaviy faoliyatni uzluksiz tahlil, nazorat va reviziya</h1><p>E-Moliya ma'lumotlari asosida savollarga javob, avtomatik reviziya, real vaqt monitoringi va qonunchilik nazorati — yagona platformada.</p></div>
-      <div class="auth-feat">${[['sparkles', "Tabiiy tilda savol-javob", "o'zbek, rus, ingliz tillari va shevalar"], ['clip', 'Mustaqil reviziya', 'dalillar va manbalar bilan'], ['activity', 'Real vaqt monitoringi', 'xavfli operatsiyalar haqida darhol xabar'], ['scale', 'Qonunchilik nazorati', "operatsiya sanasidagi tahrir bo'yicha"]].map(f => `<div><span>${ic(f[0], 18)}</span><div><b>${f[1]}</b><small>${f[2]}</small></div></div>`).join('')}</div>
-      <div class="auth-chips"><span>${ic('server', 13)} Ichki server</span><span>${ic('lock', 13)} Faqat o'qish huquqi</span><span>${ic('shield', 13)} O'zgarmas audit jurnali</span></div>
+    <aside class="auth-brand">
+      <div class="auth-emb ${AUTH.embShown ? '' : 'enter'}"><i class="auth-emb-ring"></i><i class="auth-emb-ticks"></i><i class="auth-emb-dots"></i><span class="auth-emb-disc"><img src="emblem.jpg?v=2" alt="Ichki ishlar vazirligi gerbi"><i></i></span></div>
+      <div class="auth-title">
+        <span class="auth-ministry">O'zbekiston Respublikasi Ichki ishlar vazirligi</span>
+        <h1>E-MOLIYAVIY</h1>
+        <b class="auth-sub">MONITORING <span>IIV</span></b>
+        <i class="auth-div"></i>
+        <p>Intellektual moliyaviy yordamchi va revizor tizimi</p>
+      </div>
     </aside>
     <main class="auth-main">
-      <div class="auth-top"><select class="lang-sel" id="authLang">${[['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']].map(([v, t]) => `<option value="${v}" ${state.lang === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="tb-btn" id="authTheme" title="${dark ? 'Kunduzgi rejim' : 'Tungi rejim'}">${ic(dark ? 'sun' : 'moon', 18)}</button></div>
+      <div class="auth-top"><button class="tb-btn" id="authTheme" title="${dark ? 'Kunduzgi rejim' : 'Tungi rejim'}">${ic(dark ? 'sun' : 'moon', 18)}</button></div>
       <div class="auth-card">${body}</div>
-      <div class="auth-foot"><span class="demo-badge">${ic('info', 12)} Demo versiya — ma'lumotlar hech qayerga yuborilmaydi</span><span>© 2026 E-moliyaviy monitoring · Yordam: ichki 1-23</span></div>
+      ${demo}
     </main></div><div class="toasts" id="toasts"></div><div class="modal-wrap" id="modal"></div>`;
   AUTH.embShown = true; // gerbning kirish animatsiyasi faqat birinchi chizilganda
   $('#authTheme').onclick = authToggleTheme;
-  $('#authLang').onchange = e => { state.lang = e.target.value; toast({ uz: "Til: O'zbekcha", ru: 'Язык: Русский', en: 'Language: English' }[state.lang], 'globe'); };
+  $('#authLang').onclick = e => {
+    const b = e.target.closest('[data-lang]'); if (!b || b.classList.contains('on')) return;
+    state.lang = b.dataset.lang; $$('#authLang [data-lang]').forEach(x => x.classList.toggle('on', x === b));
+    toast({ uz: "Til: O'zbekcha", ru: 'Язык: Русский', en: 'Language: English' }[state.lang], 'globe');
+  };
   bindCred();
 }
 function bindCred() {
