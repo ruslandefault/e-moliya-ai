@@ -49,9 +49,9 @@ function hubSideNav() {
     return `<div class="sub-label">${g.t.toUpperCase()}</div><div class="sub-nav pages hub-nav">${items.map(i => {
       const mod = !i.go.includes('/'), cur = mod ? state.mod === i.go : state.page === i.go;
       const kids = mod && cur ? kidsOf(i.go) : [];
-      const self = kids.length ? state.page === i.go : cur;
+      const self = !kids.length && cur; // ichki sahifalari bo'lsa, joriy sahifa ro'yxatda belgilanadi
       return `<a href="${toHash(i.go)}" class="${self ? 'on' : cur ? 'open' : ''}" data-hubq="${esc((i.t + ' ' + kidsOf(i.go).map(k => k[1]).join(' ')).toLowerCase())}">${ic(i.icon, 15)}<span>${i.t}</span></a>`
-        + (kids.length ? `<div class="hub-kids">${kids.filter(k => k[0] !== i.go).map(k => `<a href="${toHash(k[0])}" class="${state.page === k[0] ? 'on' : ''}">${k[1]}</a>`).join('')}</div>` : '');
+        + (kids.length ? `<div class="hub-kids">${kids.map(k => `<a href="${toHash(k[0])}" class="${state.page === k[0] ? 'on' : ''}">${k[1]}</a>`).join('')}</div>` : '');
     }).join('')}</div>`;
   }).join('');
   return { html: html + `<div class="hub-none sub-t" hidden>Topilmadi</div>`, n: hubItems().length };
