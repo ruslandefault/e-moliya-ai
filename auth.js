@@ -24,12 +24,14 @@ const PERM = {};
 Object.entries({ lead: 'ffffffffffnv', region: 'fffvfvffvfnv', auditor: 'vfffvfffvfnv', acc: 'vfnnvvnfnvnn', admin: 'ffffffffffff' })
   .forEach(([r, s]) => { PERM[r] = {}; PERM_ORDER.forEach((m, i) => { PERM[r][m] = s[i]; }); });
 const SUBDENY = { region: ['audit/review'], auditor: [], acc: [], lead: ['settings/access'], admin: [] };
-NAV.find(n => n.id === 'settings').pages.push(['settings/access', 'Foydalanuvchilar va rollar', 'users']);
+NAV.find(n => n.id === 'settings').pages.splice(1, 0, ['settings/access', 'Foydalanuvchilar va rollar', 'users']);
 
 canAccess = page => {
   if (!state.role) return true;
   const mod = page.split('/')[0];
   if (page === 'denied') return true;
+  /* Boshqaruv sahifasi va video qo'llanma — hamma uchun; ichidagi bo'limlar o'z ruxsati bilan */
+  if (page === 'settings' || page === 'settings/guide') return true;
   return PERM[state.role][mod] && PERM[state.role][mod] !== 'n' && !(SUBDENY[state.role] || []).includes(page);
 };
 

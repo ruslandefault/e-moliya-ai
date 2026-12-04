@@ -25,7 +25,7 @@ const SUBPAGES = {
   analytics: [['analytics', 'Umumiy tahlil', 'bar'], ['analytics/compare', 'Tashkilotlar taqqoslash', 'compare'], ['analytics/quality', "Ma'lumotlar sifati", 'dbcheck'], ['analytics/advice', 'Boshqaruv tavsiyalari', 'bulb']],
   audit: [['audit', 'Faol reviziyalar', 'clip'], ['audit/areas', "Yo'nalishlar bo'yicha", 'layers'], ['audit/affil', 'Affillanganlik', 'share'], ['audit/aging', 'Qarzlar yoshi', 'hourglass'], ['audit/review', 'Revizor tasdiqlashi', 'gavel']],
   staff: [['staff', 'Faoliyat tahlili', 'users'], ['staff/log', 'Audit jurnali', 'history']],
-  settings: [['settings', 'Tizim holati', 'sliders'], ['settings/coverage', 'Menyu qamrovi (TZ 9)', 'grid']],
+  settings: [['settings', "Boshqaruv bo'limlari", 'grid'], ['settings/system', 'Tizim holati', 'sliders'], ['settings/coverage', 'Menyu qamrovi (TZ 9)', 'grid']],
 };
 NAV.forEach(n => { if (SUBPAGES[n.id]) n.pages = SUBPAGES[n.id]; });
 

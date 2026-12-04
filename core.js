@@ -341,18 +341,20 @@ function closeModal() { $('#modal').classList.remove('on'); }
 const drHead = (title, sub = '', extra = '') => `<div class="dr-h"><div><div class="sub-t" style="margin-bottom:4px">${sub}</div><h3>${title}</h3>${extra}</div><button class="tb-btn" data-close>${ic('x', 18)}</button></div>`;
 
 /* ===================== Navigatsiya ===================== */
+/* Chap menyu tartibi: Bosh sahifa › Monitoring › AI Chat › Qonunchilik › Topshiriqlar › Boshqaruv (oxirida Yordam).
+   hub: 'settings' — bo'lim menyuda ko'rinmaydi, Boshqaruv sahifasidagi kartochkadan ochiladi (manzili o'zgarmaydi). */
 const NAV = [
   { id: 'dashboard', icon: 'dash', uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview', t: { uz: 'Rahbariyat paneli', ru: 'Панель руководства', en: 'Executive overview' } },
-  { id: 'analytics', icon: 'bar', uz: 'Analitika', ru: 'Аналитика', en: 'Analytics', t: { uz: 'Moliyaviy analitika', ru: 'Финансовая аналитика', en: 'Financial analytics' } },
-  { id: 'audit', icon: 'clip', uz: 'Reviziya', ru: 'Ревизия', en: 'Audit', t: { uz: 'Avtomatlashtirilgan reviziya', ru: 'Автоматизированная ревизия', en: 'Automated audit' } },
   { id: 'monitoring', icon: 'activity', uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring', t: { uz: 'Real vaqt monitoringi', ru: 'Мониторинг в реальном времени', en: 'Real-time monitoring' } },
-  { id: 'legal', icon: 'scale', uz: 'Qonunchilik', ru: 'Законы', en: 'Legal', t: { uz: 'Qonunchilik nazorati', ru: 'Правовой контроль', en: 'Legal compliance' } },
   { id: 'chat', icon: 'sparkles', uz: 'AI Chat', ru: 'AI Чат', en: 'AI Chat', t: { uz: 'AI moliyaviy yordamchi', ru: 'AI финансовый ассистент', en: 'AI financial assistant' } },
-  { id: 'risks', icon: 'alert', uz: 'Xavflar', ru: 'Риски', en: 'Risks', t: { uz: 'Xavflar reyestri', ru: 'Реестр рисков', en: 'Risk register' } },
+  { id: 'legal', icon: 'scale', uz: 'Qonunchilik', ru: 'Законы', en: 'Legal', t: { uz: 'Qonunchilik nazorati', ru: 'Правовой контроль', en: 'Legal compliance' } },
   { id: 'tasks', icon: 'listcheck', uz: 'Topshiriqlar', ru: 'Поручения', en: 'Tasks', t: { uz: 'Kamchiliklar ijrosi nazorati', ru: 'Контроль исполнения', en: 'Remediation tracking' } },
-  { id: 'staff', icon: 'users', uz: 'Ijrochilar', ru: 'Исполнители', en: 'Staff', t: { uz: 'Ijrochilar faoliyati', ru: 'Деятельность исполнителей', en: 'Staff activity' } },
-  { id: 'reports', icon: 'file', uz: 'Hisobotlar', ru: 'Отчёты', en: 'Reports', t: { uz: 'AI hisobotlari', ru: 'AI отчёты', en: 'AI reports' } },
-  { id: 'settings', icon: 'sliders', uz: 'Boshqaruv', ru: 'Управление', en: 'Admin', t: { uz: 'Tizim boshqaruvi', ru: 'Управление системой', en: 'System admin' } },
+  { id: 'settings', icon: 'sliders', uz: 'Boshqaruv', ru: 'Управление', en: 'Admin', t: { uz: 'Boshqaruv', ru: 'Управление', en: 'Admin' } },
+  { id: 'analytics', hub: 'settings', icon: 'bar', uz: 'Analitika', ru: 'Аналитика', en: 'Analytics', t: { uz: 'Moliyaviy analitika', ru: 'Финансовая аналитика', en: 'Financial analytics' } },
+  { id: 'audit', hub: 'settings', icon: 'clip', uz: 'Reviziya', ru: 'Ревизия', en: 'Audit', t: { uz: 'Avtomatlashtirilgan reviziya', ru: 'Автоматизированная ревизия', en: 'Automated audit' } },
+  { id: 'risks', hub: 'settings', icon: 'alert', uz: 'Xavflar', ru: 'Риски', en: 'Risks', t: { uz: 'Xavflar reyestri', ru: 'Реестр рисков', en: 'Risk register' } },
+  { id: 'staff', hub: 'settings', icon: 'users', uz: 'Ijrochilar', ru: 'Исполнители', en: 'Staff', t: { uz: 'Ijrochilar faoliyati', ru: 'Деятельность исполнителей', en: 'Staff activity' } },
+  { id: 'reports', hub: 'settings', icon: 'file', uz: 'Hisobotlar', ru: 'Отчёты', en: 'Reports', t: { uz: 'AI hisobotlari', ru: 'AI отчёты', en: 'AI reports' } },
 ];
 const state = { page: 'dashboard', lang: 'uz', timers: [], org: { av: 'RES', t: 'Respublika darajasi', s: '14 hudud · 6 092 tashkilot' }, user: { av: 'AK', n: 'A. Karimov', role: 'Rahbariyat' } };
 let canAccess = () => true;
@@ -365,7 +367,7 @@ function shell() {
   $('#app').innerHTML = `<div class="app" id="shell">
     <nav class="rail">
       <a href="#dashboard" class="logo" title="E-moliyaviy monitoring">${ic('sparkles', 22, 2)}</a>
-      ${NAV.filter(n => canAccess(n.id)).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
+      ${NAV.filter(n => !n.hub && canAccess(n.id)).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
       <div class="grow"></div>
       <a data-toast="Yordam markazi (demo)"><span class="ri">${ic('help', 19)}</span><span class="rl">Yordam</span></a>
     </nav>
@@ -407,9 +409,11 @@ function renderTop() {
   const nav = NAV.find(n => n.id === state.mod);
   const sub = state.page !== state.mod && nav.pages ? (nav.pages.find(p => p[0] === state.page) || [])[1] : '';
   const dark = document.documentElement.dataset.theme === 'dark';
+  /* Boshqaruv ichidagi bo'lim: yo'l "Boshqaruv › Bo'lim" ko'rinishida */
+  const hub = nav.hub && NAV.find(n => n.id === nav.hub);
   $('#topbar').innerHTML = `
     <button class="tb-btn" id="toggleSub" title="Panel">${ic('panel', 18)}</button>
-    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliyaviy monitoring</span>${ic('chevr', 14)}${sub ? `<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
+    <div class="crumb"><span class="ci">${ic(nav.icon, 16)}</span><span class="mod">E-moliyaviy monitoring</span>${ic('chevr', 14)}${hub ? `<a href="${toHash(hub.id)}" class="mod">${hub[state.lang]}</a>${ic('chevr', 14)}` : ''}${sub ?`<a href="${toHash(nav.id)}" class="mod">${nav.t[state.lang]}</a>${ic('chevr', 14)}<b>${sub}</b>` : `<b>${nav.t[state.lang]}</b>`}</div>
     <div class="grow"></div>
     <span class="demo-badge">${ic('info', 13)} Demo ma'lumotlar</span>
     <button class="tb-btn soft" data-go="chat">${ic('sparkles', 16)} <span>AI'dan so'rash</span></button>
@@ -447,12 +451,13 @@ function route() {
   state.timers.forEach(clearInterval); state.timers = [];
   CHARTS.length = 0;
   closeDrawer(); closeModal(); $('#notif').classList.remove('on');
-  $$('.rail a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === state.mod));
+  const railId = (NAV.find(n => n.id === state.mod) || {}).hub || state.mod;
+  $$('.rail a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === railId));
   renderSub(); renderTop();
   const c = $('#content');
   c.innerHTML = PAGES[state.page].render();
   c.scrollTo({ top: 0, behavior: 'instant' });
-  $('#fab').classList.toggle('hide', state.mod === 'chat');
+  $('#fab').classList.toggle('hide', state.mod === 'chat' || state.page === 'legal/chat');
   setTimeout(() => { if (PAGES[state.page].mount) PAGES[state.page].mount(); if (window.applyFilters) applyFilters(); $$('.card-b').forEach(cbEdge); }, 0);
 }
 
