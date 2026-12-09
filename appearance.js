@@ -46,7 +46,28 @@ const UI_CH = [
 const UI_RADIUS = [[8, 'Keskin'], [12, "O'rtacha"], [16, 'Standart'], [22, 'Yumaloq']];
 const UI_SIZES = [[.9, 'Kichik'], [1, 'Standart'], [1.1, 'Katta'], [1.2, 'Juda katta']];
 const UI_STATUS = [['success', 'Ijobiy (yashil)', '#15a46b'], ['warning', 'Ogohlantirish', '#dc9309'], ['danger', 'Xavf (qizil)', '#e5484d']];
-const UI_DEF = { font: 'inter', fs: 1, color: 'blue', custom: '', bg: 'std', ch: 'soft', radius: 16, status: {} };
+/* Orqa fon naqshi: [id, nomi, izoh] — naqshlarning o'zi styles.css da ([data-bgp="..."]) */
+const UI_BGP = [
+  ['none', 'Naqshsiz', 'Toza, tekis fon'],
+  ['grid', "To'rli", 'Kvadrat katakli to\'r'],
+  ['tri', "Uchburchakli to'r", 'Teng tomonli uchburchaklar'],
+  ['hex', 'Asalari uyasi', 'Olti burchakli to\'r'],
+  ['rhomb', "Romb to'r", 'Qiya kesishgan chiziqlar'],
+  ['paper', "Millimetr qog'oz", 'Mayda va yirik kataklar'],
+  ['dots', 'Nuqtali', 'Tekis nuqtalar qatori'],
+  ['diag', 'Qiya chiziqlar', '45° parallel chiziqlar'],
+  ['waves', "To'lqinli", 'Mayin to\'lqin chiziqlari'],
+  ['plus', 'Plyus belgilar', 'Kichik xochlar to\'ri'],
+  ['circuit', 'Mikrosxema', 'Texnologik uslub'],
+  ['girih', 'Milliy naqsh', 'Girih: sakkiz qirrali yulduz'],
+  ['rings', 'Halqalar', 'Tepadan tarqaluvchi doiralar'],
+  ['aurora', "Nur dog'lari", 'Mayin rangli yog\'du'],
+];
+/* Naqsh kuchi: [nomi, kunduzgi %, tungi %] */
+const UI_BGP_A = [['Yengil', 7, 10], ["O'rta", 12, 16], ['Kuchli', 18, 24]];
+const UI_BGP_S = [[.75, 'Mayda'], [1, "O'rta"], [1.4, 'Yirik']];
+const UI_BGP_C = [['primary', 'Asosiy rang'], ['neutral', 'Neytral']];
+const UI_DEF = { font: 'inter', fs: 1, color: 'blue', custom: '', bg: 'std', ch: 'soft', radius: 16, status: {}, bgp: 'none', bgpA: 1, bgpS: 1, bgpC: 'primary' };
 
 const UI = (() => { try { return { ...UI_DEF, ...JSON.parse(localStorage.getItem('em-ui') || '{}') }; } catch (e) { return { ...UI_DEF }; } })();
 const uiSave = () => { try { localStorage.setItem('em-ui', JSON.stringify(UI)); } catch (e) { /* saqlash shart emas */ } };
@@ -81,6 +102,11 @@ function uiApply() {
     L[k] = c; L[k + '-soft'] = `color-mix(in srgb, ${c} 13%, #fff)`;
     D[k] = c; D[k + '-soft'] = `color-mix(in srgb, ${c} 15%, transparent)`;
   });
+  /* Orqa fon naqshi */
+  const pa = UI_BGP_A[UI.bgpA] || UI_BGP_A[1], pbase = UI.bgpC === 'neutral' ? 'var(--text)' : 'var(--primary)';
+  Object.assign(L, { 'bgp-a': pa[1] + '%', 'bgp-s': UI.bgpS, 'bgp-base': pbase });
+  Object.assign(D, { 'bgp-a': pa[2] + '%', 'bgp-s': UI.bgpS, 'bgp-base': pbase });
+  if (UI.bgp && UI.bgp !== 'none' && UI_BGP.some(x => x[0] === UI.bgp)) root.dataset.bgp = UI.bgp; else root.removeAttribute('data-bgp');
   let st = document.getElementById('em-ui');
   if (!st) { st = document.createElement('style'); st.id = 'em-ui'; document.head.appendChild(st); }
   st.textContent = `:root{${cssVars(L)}}\n:root[data-theme="dark"]{${cssVars(D)}}`;
@@ -95,10 +121,10 @@ function uiSet(patch, msg) {
 uiApply();
 
 /* ===================== Sahifa ===================== */
-NAV.find(n => n.id === 'settings').pages.push(['settings/appearance', "Ko'rinish: shrift va ranglar", 'palette']);
+NAV.find(n => n.id === 'settings').pages.push(['settings/appearance', "Ko'rinish: shrift, rang va fon", 'palette']);
 
 PAGES['settings/appearance'] = {
-  sections: [['ap-font', 'Shrift turi'], ['ap-size', "Shrift o'lchami"], ['ap-color', 'Tizim ranglari'], ['ap-card', 'Kartochkalar'], ['ap-prev', 'Namuna']],
+  sections: [['ap-font', 'Shrift turi'], ['ap-size', "Shrift o'lchami"], ['ap-color', 'Tizim ranglari'], ['ap-card', 'Kartochkalar'], ['ap-prev', 'Namuna'], ['ap-bgp', 'Orqa fon naqshi']],
   render() {
     const fonts = `<div class="ap-fonts">${UI_FONTS.map(f => `<button class="ap-font" data-font="${f[0]}" style="font-family:${f[2]}, system-ui, sans-serif"><span class="ap-aa">Aa</span><span class="ap-ft"><b>${f[1]}</b><small>${f[4]}</small><em>Moliyaviy monitoring · 1 284.6</em></span>${ic('checkc', 18, 2.2)}</button>`).join('')}</div>`;
     const size = `<div class="ap-size">
@@ -123,7 +149,13 @@ PAGES['settings/appearance'] = {
         <div style="margin:12px 0">${hbars([{ l: 'Ish haqi', v: 82, c: 'var(--primary)' }, { l: 'Xaridlar', v: 64, c: 'var(--warning)' }, { l: 'Qarzdorlik', v: 41, c: 'var(--danger)' }, { l: "Bank-G'azna", v: 28, c: 'var(--success)' }], { fmt: v => v + '%' })}</div>
         <div class="acts">${riskBadge('crit')}${riskBadge('high')}${riskBadge('mid')}${riskBadge('low')}<span class="badge b-info">Ma'lumot</span></div>
         <div class="acts" style="margin-top:12px"><button class="btn btn-p">${ic('download', 15)} Asosiy tugma</button><button class="btn">${ic('filter', 15)} Oddiy tugma</button><button class="btn btn-ghost">Havola</button></div></div>`;
-    return `${pageHead('palette', "Ko'rinish sozlamalari", "Tizim shrifti, o'lchami va ranglari — o'zgarishlar darhol qo'llanadi va shu brauzerda saqlanadi", `<button class="btn" id="apReset">${ic('refresh', 16)} Standartga qaytarish</button>`)}
+    const bgp = `<div class="ap-bgp">${UI_BGP.map(p => `<button class="ap-chb" data-bgpv="${p[0]}"><i class="bgp-sw" data-bgp="${p[0]}">${p[0] === 'none' ? ic('x', 18) : ''}</i><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div>
+      <div class="ap-bgp-opts" id="apBgpOpts">
+        <div><div class="ap-lbl">Naqsh kuchi</div><div class="seg" id="apBgpA">${UI_BGP_A.map((a, i) => `<button data-bgpa="${i}">${a[0]}</button>`).join('')}</div></div>
+        <div><div class="ap-lbl">Naqsh o'lchami</div><div class="seg" id="apBgpS">${UI_BGP_S.map(s => `<button data-bgps="${s[0]}">${s[1]}</button>`).join('')}</div></div>
+        <div><div class="ap-lbl">Naqsh rangi</div><div class="seg" id="apBgpC">${UI_BGP_C.map(c => `<button data-bgpc="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+      </div>`;
+    return `${pageHead('palette', "Ko'rinish sozlamalari", "Tizim shrifti, o'lchami, ranglari va orqa fon naqshi — o'zgarishlar darhol qo'llanadi va shu brauzerda saqlanadi",`<button class="btn" id="apReset">${ic('refresh', 16)} Standartga qaytarish</button>`)}
     <div class="grid g-11" id="apRoot">
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         ${card('ap-font', `<span class="card-ic">${ic('type', 18, 2.2)}</span>Shrift turi`, fonts)}
@@ -134,11 +166,19 @@ PAGES['settings/appearance'] = {
         ${card('ap-card', `<span class="card-ic">${ic('panel', 18, 2.2)}</span>Kartochkalar ko'rinishi`, cards)}
         ${card('ap-prev', `<span class="card-ic">${ic('eye', 18, 2.2)}</span>Namuna <small>jonli ko'rinish</small>`, prev)}
       </div>
-    </div>`;
+    </div>
+    <div style="margin-top:14px">${card('ap-bgp', `<span class="card-ic">${ic('grid', 18, 2.2)}</span>Orqa fon naqshi <small>tizimning barcha sahifalari foni</small>`, bgp)}</div>`;
   },
   mount() {
     /* Shriftlar ro'yxatidagi namunalar uchun hammasini yuklab qo'yamiz */
     UI_FONTS.forEach(f => uiFontLink(f[0], f[3]));
+    $('#ap-bgp').onclick = e => {
+      const t = e.target;
+      const p = t.closest('[data-bgpv]'); if (p) return uiSet({ bgp: p.dataset.bgpv }, 'Orqa fon: ' + p.querySelector('b').textContent);
+      const a = t.closest('[data-bgpa]'); if (a) return uiSet({ bgpA: +a.dataset.bgpa }, 'Naqsh kuchi: ' + a.textContent);
+      const s = t.closest('[data-bgps]'); if (s) return uiSet({ bgpS: +s.dataset.bgps }, "Naqsh o'lchami: " + s.textContent);
+      const c = t.closest('[data-bgpc]'); if (c) return uiSet({ bgpC: c.dataset.bgpc }, 'Naqsh rangi: ' + c.textContent);
+    };
     $('#apRoot').onclick = e => {
       const t = e.target;
       const f = t.closest('[data-font]'); if (f) return uiSet({ font: f.dataset.font }, 'Shrift: ' + UI_FONTS.find(x => x[0] === f.dataset.font)[1]);
@@ -171,6 +211,11 @@ PAGES['settings/appearance'] = {
     on('#apBg [data-bg]', 'bg', UI.bg);
     on('[data-ch].ap-chb', 'ch', UI.ch);
     on('#apRad [data-rad]', 'rad', UI.radius);
+    on('[data-bgpv]', 'bgpv', UI.bgp);
+    on('#apBgpA [data-bgpa]', 'bgpa', UI.bgpA);
+    on('#apBgpS [data-bgps]', 'bgps', UI.bgpS);
+    on('#apBgpC [data-bgpc]', 'bgpc', UI.bgpC);
+    const po = $('#apBgpOpts'); if (po) po.classList.toggle('off', UI.bgp === 'none');
     const fs = $('#apFs'); if (fs) { fs.value = UI.fs; $('#apFsV').textContent = `${Math.round(UI.fs * 100)}% · ${fmt(14 * UI.fs)} px`; }
     const cu = $('#apCustom'), cs = getComputedStyle(document.documentElement);
     if (cu) {

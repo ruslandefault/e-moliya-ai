@@ -41,7 +41,7 @@ so'ng `http://localhost:5178` manzilini oching.
 | `extra.js` | Qo'shimcha ekranlar: ma'lumotlar sifati, tashkilotlar taqqoslash, tavsiyalar, affillanganlik, qarzlar yoshi, revizor tasdiqlashi, audit jurnali, E-Moliya menyulari qamrovi |
 | `select.js` | Barcha `<select>` lar uchun yagona chiroyli ochiladigan ro'yxat (klaviatura bilan ham ishlaydi) |
 | `filters.js` | Davr, manba, hudud va tashkilot filtrlari (sahifa va har bir kartochka uchun alohida) |
-| `appearance.js` | Boshqaruv › Ko'rinish: shrift turi va o'lchami, tizim ranglari, kartochka sarlavhasi foni (shu brauzerda saqlanadi) |
+| `appearance.js` | Boshqaruv › Ko'rinish: shrift turi va o'lchami, tizim ranglari, kartochka sarlavhasi foni, orqa fon naqshi (14 tur: to'rli, uchburchakli to'r, asalari, girih va b.) (shu brauzerda saqlanadi) |
 | `hub.js`, `hub.css` | Monitoring yon panelida Analitika, Reviziya, Xavflar bo'limlari. Boshqaruv: yon panelda barcha bo'limlar (Ijrochilar, Hisobotlar, Integratsiya, foydalanuvchilar, tizim holati, ko'rinish, E-Moliya menyulari qamrovi) va foydalanuvchi uchun video qo'llanma (pleyer + darslar ro'yxati, administrator video yuklaydi) |
 | `auth.js` | Login, rollar, ruxsatlar matritsasi, foydalanuvchilar |
 
