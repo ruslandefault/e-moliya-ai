@@ -98,7 +98,7 @@ const LCHAT_NEW = () => `<div class="msg ai"><span class="ai-av">${ic('scale', 1
   ${renderBlocks([{ t: 'chips', items: ["Xaridni bo'lib yuborish qaysi normaga zid?", "14.06.2026 da buyruqsiz mukofot to'langan bo'lsa qaysi tahrir qo'llanadi?", "Ishdan bo'shagan xodimga ish haqi hisoblash mumkinmi?"] }]).html}</div></div>`;
 
 PAGES['legal/chat'] = {
-  sections: [['msgs', 'Joriy suhbat'], ['ctxCard', 'Suhbat konteksti']],
+  sections: [], // yon panelda "Sahifa qismlari" ko'rsatilmaydi
   render() {
     const groups = ['Bugun', 'Kecha', "O'tgan hafta"];
     const sugg = ["Xaridni bo'lib yuborish qaysi normaga zid?", "14.06.2026 da buyruqsiz mukofot to'langan bo'lsa qaysi tahrir qo'llanadi?", "Ishdan bo'shagan xodimga ish haqi hisoblash mumkinmi?", 'Smeta limitidan ortiq xarajat qilish qaysi normaga zid?', "G'olib bilan komissiya a'zosi aloqador bo'lsa-chi?", 'Yopilgan davrga tuzatish kiritish tartibi qanday?', 'Qanday nazorat qoidalari normaga bog\'langan?'];
