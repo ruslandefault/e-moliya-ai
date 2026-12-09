@@ -36,16 +36,24 @@ const MON_DIRS = [
     ['Pensiya va nafaqa hisoblash', "To'lovlar ijrosi", "Takroriy to'lovlar", "Huquqi tugaganlarga to'lov"]],
 ];
 NAV.splice(NAV.findIndex(n => n.id === 'risks') + 1, 0, ...MON_DIRS.map(d => ({ id: d[0], hub: 'monitoring', icon: d[4], uz: d[1], ru: d[2], en: d[3], t: { uz: d[1], ru: d[2], en: d[3] } })));
-MON_DIRS.forEach(([id, t, , , icon, sub, plan]) => {
+/* "Tez orada" sahifasi: sarlavha, tavsif va rejalashtirilgan tarkib. where — qaysi bo'lim tarkibiga qo'shilgani */
+const soonPage = (id, t, icon, sub, plan, where) => {
+  const sid = id.replace('/', '-') + '-soon';
   PAGES[id] = {
-    sections: [[id + '-soon', 'Rejalashtirilgan tarkib']],
+    sections: [[sid, 'Rejalashtirilgan tarkib']],
     render: () => `${pageHead(icon, t, sub)}
-      ${card(id + '-soon', `<span class="card-ic">${ic(icon, 18, 2.2)}</span>${t} <small>sahifa ishlab chiqilmoqda</small>`, `<div class="soon">
+      ${card(sid, `<span class="card-ic">${ic(icon, 18, 2.2)}</span>${t} <small>sahifa ishlab chiqilmoqda</small>`, `<div class="soon">
         <span class="soon-ic">${ic('clock', 26, 2)}</span>
-        <div><b>Tez orada</b><p class="sub-t">Bu bo'lim Monitoring tarkibiga qo'shildi, sahifasi hozir ishlab chiqilmoqda. Unda quyidagilar bo'ladi:</p>
+        <div><b>Tez orada</b><p class="sub-t">Bu bo'lim ${where} tarkibiga qo'shildi, sahifasi hozir ishlab chiqilmoqda. Unda quyidagilar bo'ladi:</p>
           <ul class="soon-l">${plan.map(p => `<li>${ic('checkc', 15)}${p}</li>`).join('')}</ul></div></div>`, `<span class="badge b-info nodot">Tez orada</span>`)}`,
   };
-});
+};
+MON_DIRS.forEach(([id, t, , , icon, sub, plan]) => soonPage(id, t, icon, sub, plan, 'Monitoring'));
+
+/* Bosh sahifa: xuddi shu yo'nalishlar — rahbariyat uchun umumlashgan ko'rinish (Bosh sahifaning ichki sahifalari).
+   pages: [manzil, nomi, ikon, tez orada] — core.js renderSub() yon panelda "SAHIFALAR" ro'yxatini chizadi */
+NAV.find(n => n.id === 'dashboard').pages = [['dashboard', 'Rahbariyat paneli', 'dash'], ...MON_DIRS.map(d => ['dashboard/' + d[0], d[1], d[4], true])];
+MON_DIRS.forEach(([id, t, , , icon, , plan]) => soonPage('dashboard/' + id, t, icon, `${t}: rahbariyat uchun umumlashgan ko'rsatkichlar`, plan, 'Bosh sahifa'));
 
 /* go — ochiladigan sahifa yoki bo'lim. Monitoring — o'z sahifasi bor; yo'nalishlar, Analitika, Reviziya, Xavflar uning yon panelida.
    soon: true — sahifa hali tayyor emas, yon panelda "tez orada" belgisi chiqadi */
