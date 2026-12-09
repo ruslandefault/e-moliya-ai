@@ -407,7 +407,7 @@ function renderSub() {
     </div>
     <div class="sub-head"><div><h2>${head[state.lang]}</h2><small>${[side ? side.n + " bo'lim" : pages.length ? pages.length + ' sahifa' : '', secs.length ? secs.length + ' qism' : ''].filter(Boolean).join(' · ')}</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
     <div class="search-in">${ic('search', 15)}<input id="subQ" autocomplete="off" placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
-    ${side ? `<div class="hub-side" id="hubSide">${side.html}` : pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[1]}</a>`).join('')}</div>` : ''}
+    ${side ? `<div class="hub-side" id="hubSide">${side.html}` : pages.length ? `<div class="sub-label">SAHIFALAR</div><div class="sub-nav pages">${pages.map(pg => `<a href="${toHash(pg[0])}" class="${pg[0] === state.page ? 'on' : ''}">${ic(pg[2] || 'chevr', 15)}${pg[3] ? `<span>${pg[1]}</span><em class="hub-soon" title="Tez orada: sahifa ishlab chiqilmoqda">${ic('clock', 12, 2.2)}</em>` : pg[1]}</a>`).join('')}</div>` : ''}
     ${secs.length ? `<div class="sub-label">SAHIFA QISMLARI</div>
     <div class="sub-nav">${secs.map((s, i) => `<button data-sec="${s[0]}" class="${i === 0 ? 'on' : ''}"><i></i>${s[1]}</button>`).join('')}</div>` : ''}
     <div class="sub-none sub-t" hidden>Topilmadi</div>
