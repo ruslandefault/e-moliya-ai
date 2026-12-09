@@ -612,7 +612,7 @@ const DOCS = [
   ["Inventarizatsiya o'tkazish tartibi", 'BHMS', 'Amalda', '2023 tahriri', 'b-low'], ['Xizmat safari xarajatlarini qoplash', 'VM qarori', 'Amalda', '2026 tahriri', 'b-low'], ['Ichki nazorat reglamenti', 'Ichki', 'Amalda', '2026 tahriri', 'b-low'],
 ];
 PAGES.legal = {
-  sections: [['l-docs', 'Normativ hujjatlar'], ['l-view', 'Hujjat va tahrirlar'], ['l-imp', "O'zgarishlar ta'siri"]],
+  sections: [], // yon panelda "Sahifa qismlari" ko'rsatilmaydi
   art: 1,
   render() {
     const arts = [["Xarid usulini tanlash", "Xarid usuli tovar qiymati va xarid turiga qarab belgilanadi; chegara summalari amaldagi tahrirga muvofiq qo'llanadi.", 12], ["Xaridni bo'lib yuborishning taqiqlanishi", "Buyurtmachi bir turdagi tovarlarni xarid qilishni xarid usulini tanlash talablarini chetlab o'tish maqsadida qismlarga bo'lishga haqli emas.", 47], ['Manfaatlar to\'qnashuvi', "Xarid ishtirokchisi bilan aloqador shaxslar xarid komissiyasi tarkibiga kiritilmaydi; aloqadorlik qonunchilikdagi mezonlar asosida belgilanadi.", 9], ["Shartnoma tuzish va ijro", "Shartnoma xarid natijalariga muvofiq tuziladi; summani o'zgartirish faqat belgilangan hollarda yo'l qo'yiladi.", 21]];

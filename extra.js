@@ -556,7 +556,6 @@ const LEGAL_CHECK = {
   ih: ["Ish haqi hisoblash · IH-06/2026-118 · 3-son QT, Toshkent v.", [["Xodim tegishli lavozimda ishlayaptimi?", 'ok', 'Kadrlar buyrug\'i № 14-k'], ['Shtat jadvali mavjud va tasdiqlanganmi?', 'ok', '05.01.2026'], ['Ish haqi stavkasi to\'g\'rimi?', 'ok', 'Tarif setkasi, 12-razryad'], ['Ustama va qo\'shimcha to\'lovlar uchun asos bormi?', 'bad', "2 ta ustama bo'yicha buyruq yo'q"], ['Mukofotlash tartibiga rioya qilinganmi?', 'bad', 'Mukofot buyrug\'i topilmadi'], ['Ishlangan vaqt va hisob mosmi?', 'warn', '3 kunlik tafovut (tabel)'], ["Soliq va ushlanmalar to'g'rimi?", 'ok', 'JShDS 12%'], ['Summalar tegishli hisobvaraqlarda aks etganmi?', 'ok', 'Memorial order 5'], ["To'lov tegishli tartibda amalga oshirilganmi?", 'bad', "Takroriy to'lov topshiriqnomasi"]]],
   xr: ['Davlat xaridi · UZEX-26-118842 · 1-son QT, Toshkent v.', [['Xarid usuli', 'ok', 'Tanlov — summa chegarasiga mos'], ['Rejalashtirish', 'ok', 'Xarid rejasida bor'], ["E'lon qilish", 'ok', '10 kun muddat bilan'], ["Takliflarni ko'rib chiqish", 'warn', 'Takliflar farqi 1.4% — kelishilganlik alomati'], ["G'olibni aniqlash", 'warn', 'Affillanganlik tekshirilmoqda'], ['Shartnoma tuzish', 'ok', '5 ish kuni ichida'], ['Tovarni qabul qilish', 'ok', 'Dalolatnoma bor'], ["To'lovni amalga oshirish", 'ok', "G'azna orqali, to'g'ri modda"]]],
 };
-PAGES.legal.sections.push(['l-check', 'Operatsiyani tekshirish']);
 const _legalRender = PAGES.legal.render, _legalMount = PAGES.legal.mount;
 PAGES.legal.lc = 'ih';
 PAGES.legal.render = function () {
