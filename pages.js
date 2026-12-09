@@ -665,19 +665,100 @@ PAGES.risks = {
 };
 
 /* ===================== 8. Topshiriqlar (ijro nazorati) ===================== */
+/* Ustunlar: [nomi, rang, demo kartochkalar]. "+ Kartochka" formasida yaratilganlari shu brauzerda (localStorage) saqlanadi. */
+const TASK_COLS = [['Yangi', 'muted', ['RV-2026-0412', 'RV-2026-0402', 'RV-2026-0307']], ['Ijroda', 'primary', ['RV-2026-0371', 'RV-2026-0344', 'RV-2026-0296', 'RV-2026-0271']], ['Javob berildi', 'purple', ['RV-2026-0388', 'RV-2026-0318']], ['SI qayta tekshiruvi', 'warning', ['RV-2026-0359']], ['Yopildi', 'success', ['RV-2026-0331', 'RV-2026-0284']]];
+const TASK_DUE = { 'RV-2026-0412': '05.12.2026', 'RV-2026-0402': '10.12.2026', 'RV-2026-0307': '03.12.2026', 'RV-2026-0371': '20.11.2026', 'RV-2026-0344': '15.12.2026', 'RV-2026-0296': '25.11.2026', 'RV-2026-0271': '30.12.2026', 'RV-2026-0388': '01.12.2026', 'RV-2026-0318': '18.11.2026', 'RV-2026-0359': '08.12.2026', 'RV-2026-0331': '—', 'RV-2026-0284': '—' };
+const TASK_OVER = ['RV-2026-0371', 'RV-2026-0296', 'RV-2026-0318'];
+const TASK_DIRS = ['Ish haqi', 'Xaridlar', 'Buxgalteriya', "Bank-G'azna", 'Qarzdorlik', 'Asosiy vositalar', 'TMZ', 'Budjet', 'Pensiya'];
+const TASK_KEY = 'em-task-cards';
+const TASKS_NEW = (() => { try { const a = JSON.parse(localStorage.getItem(TASK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+const tasksSave = () => { try { localStorage.setItem(TASK_KEY, JSON.stringify(TASKS_NEW)); } catch (e) { /* saqlash shart emas */ } };
+const taskF = id => FINDINGS.find(x => x.id === id) || TASKS_NEW.find(x => x.id === id);
+const isoLocal = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const isoDMY = s => s.split('-').reverse().join('.');
+const taskOver = t => t.col !== 'Yopildi' && t.dueIso < isoLocal(new Date());
+
 PAGES.tasks = {
   sections: [['t-stats', "Ko'rsatkichlar"], ['t-board', 'Nazorat kartochkalari']],
+  fresh: null,
   render() {
-    const cols = [['Yangi', 'muted', ['RV-2026-0412', 'RV-2026-0402', 'RV-2026-0307']], ['Ijroda', 'primary', ['RV-2026-0371', 'RV-2026-0344', 'RV-2026-0296', 'RV-2026-0271']], ['Javob berildi', 'purple', ['RV-2026-0388', 'RV-2026-0318']], ['SI qayta tekshiruvi', 'warning', ['RV-2026-0359']], ['Yopildi', 'success', ['RV-2026-0331', 'RV-2026-0284']]];
-    const due = { 'RV-2026-0412': '05.12.2026', 'RV-2026-0402': '10.12.2026', 'RV-2026-0307': '03.12.2026', 'RV-2026-0371': '20.11.2026', 'RV-2026-0344': '15.12.2026', 'RV-2026-0296': '25.11.2026', 'RV-2026-0271': '30.12.2026', 'RV-2026-0388': '01.12.2026', 'RV-2026-0318': '18.11.2026', 'RV-2026-0359': '08.12.2026', 'RV-2026-0331': '—', 'RV-2026-0284': '—' };
-    const over = ['RV-2026-0371', 'RV-2026-0296', 'RV-2026-0318'];
-    const ini = w => w.split('·').pop().trim().split(' ').map(x => x[0]).join('').slice(0, 2);
-    return `${pageHead('listcheck', 'Kamchiliklar ijrosi nazorati', "Aniqlandi → ijrochi va muddat → xabarnoma → tashkilot javobi → SI qayta tekshiruvi → yopildi", `<button class="btn" data-toast="Takroriy kamchiliklar: 9 ta tizimli muammo (demo)">${ic('refresh', 15)} Takroriylar</button><button class="btn btn-p" data-toast="Yangi nazorat kartochkasi (demo)">${ic('plus', 16)} Kartochka</button>`)}
-    <div class="grid g-4" id="t-stats">${[['Jami nazoratda', '214', 'primary'], ["Muddati o'tgan", '38', 'danger'], ["O'rtacha bartaraf etish", '11.4 kun', 'purple'], ['Tizimli (takroriy) muammo', '9', 'orange']].map(s => `<div class="card" style="padding:14px 16px;border-left:3px solid var(--${s[2]})"><div class="sub-t" style="font-weight:600">${s[0]}</div><div class="kpi-v" style="margin-top:4px">${s[1]}</div></div>`).join('')}</div>
+    const cols = TASK_COLS.map(c => [c[0], c[1], [...TASKS_NEW.filter(t => t.col === c[0]).map(t => t.id), ...c[2]]]);
+    const due = id => TASK_DUE[id] || (taskF(id).dueIso ? isoDMY(taskF(id).dueIso) : '—');
+    const over = id => TASK_OVER.includes(id) || TASKS_NEW.some(t => t.id === id && taskOver(t));
+    const ini = w => w.split('·').pop().trim().split(' ').filter(Boolean).map(x => x[0]).join('').slice(0, 2);
+    const stats = [['Jami nazoratda', 214 + TASKS_NEW.length, 'primary'], ["Muddati o'tgan", 38 + TASKS_NEW.filter(taskOver).length, 'danger'], ["O'rtacha bartaraf etish", '11.4 kun', 'purple'], ['Tizimli (takroriy) muammo', '9', 'orange']];
+    return `${pageHead('listcheck', 'Kamchiliklar ijrosi nazorati', "Aniqlandi → ijrochi va muddat → xabarnoma → tashkilot javobi → SI qayta tekshiruvi → yopildi", `<button class="btn" data-toast="Takroriy kamchiliklar: 9 ta tizimli muammo (demo)">${ic('refresh', 15)} Takroriylar</button><button class="btn btn-p" id="t-add">${ic('plus', 16)} Kartochka</button>`)}
+    <div class="grid g-4" id="t-stats">${stats.map(s => `<div class="card" style="padding:14px 16px;border-left:3px solid var(--${s[2]})"><div class="sub-t" style="font-weight:600">${s[0]}</div><div class="kpi-v" style="margin-top:4px">${s[1]}</div></div>`).join('')}</div>
     <div class="kb" id="t-board">${cols.map(c => `<div class="kb-col"><div class="kb-h"><span style="display:flex;gap:7px;align-items:center;background:none;border:0;padding:0;font-size:calc(13px * var(--fs, 1));color:var(--text)"><i class="dot" style="background:var(--${c[1] === 'muted' ? 'muted' : c[1]})"></i>${c[0]}</span><span>${c[2].length}</span></div>
-      ${c[2].map(id => { const f = FINDINGS.find(x => x.id === id); const o = over.includes(id); return `<div class="kb-c ${o ? 'overdue' : ''}" data-fid="${id}"><div class="id"><span class="mono">${id}</span>${riskBadge(f.risk)}</div><b>${f.title}</b><div class="sub-t">${shortReg(f.reg)} · ${f.org}</div><div class="f"><span style="display:flex;gap:6px;align-items:center"><span class="mini-av">${ini(f.who)}</span>${f.who.split('·')[0].trim()}</span><span class="${o ? 'down' : ''}" style="font-weight:600">${ic('cal', 12)} ${due[id]}</span></div>${o ? `<span class="badge b-crit" style="align-self:flex-start">Muddati o'tgan</span>` : ''}</div>`; }).join('')}</div>`).join('')}</div>`;
+      ${c[2].map(id => { const f = taskF(id); const o = over(id); return `<div class="kb-c ${o ? 'overdue' : ''} ${id === this.fresh ? 'kb-fresh' : ''}" data-fid="${id}"><div class="id"><span class="mono">${id}</span>${riskBadge(f.risk)}</div><b>${f.title}</b><div class="sub-t">${shortReg(f.reg)} · ${f.org}</div><div class="f"><span style="display:flex;gap:6px;align-items:center"><span class="mini-av">${ini(f.who)}</span>${f.who.split('·')[0].trim()}</span><span class="${o ? 'down' : ''}" style="font-weight:600">${ic('cal', 12)} ${due(id)}</span></div>${o ? `<span class="badge b-crit" style="align-self:flex-start">Muddati o'tgan</span>` : ''}</div>`; }).join('')}</div>`).join('')}</div>`;
   },
-  mount() { $$('#t-board [data-fid]').forEach(c => c.onclick = () => openFinding(FINDINGS.find(f => f.id === c.dataset.fid))); },
+  mount() {
+    $$('#t-board [data-fid]').forEach(c => c.onclick = () => this.open(c.dataset.fid));
+    $('#t-add').onclick = () => this.form();
+    const n = this.fresh && $(`#t-board [data-fid="${this.fresh}"]`);
+    if (n) n.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    this.fresh = null;
+  },
+  /* Kartochka tafsiloti; o'zi yaratgan kartochkani o'chirish mumkin (ikki bosishda) */
+  open(id) {
+    const t = taskF(id); openFinding(t);
+    if (!TASKS_NEW.includes(t)) return;
+    $('#drawer .dr-f').insertAdjacentHTML('beforeend', `<button class="btn t-del" id="t-del">${ic('x', 15)} O'chirish</button>`);
+    const b = $('#t-del');
+    b.onclick = () => {
+      if (!b.classList.contains('arm')) { b.classList.add('arm'); b.innerHTML = `${ic('alert', 15)} Rostdan o'chirilsinmi?`; return; }
+      TASKS_NEW.splice(TASKS_NEW.indexOf(t), 1); tasksSave(); closeDrawer();
+      route(); toast(`${t.id} kartochkasi o'chirildi`, 'x');
+    };
+  },
+  form() {
+    const today = new Date(), d14 = new Date(); d14.setDate(d14.getDate() + 14);
+    const req = '<i class="req" aria-hidden="true">*</i>';
+    const opt = (a, sel) => a.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
+    openModal(`${drHead('Yangi nazorat kartochkasi', 'Kamchilikni ijro nazoratiga olish: ijrochi, muddat va bosqich')}
+    <form class="dr-b" id="t-form" novalidate autocomplete="off">
+      <label class="form-r" data-req><span>Kamchilik nomi ${req}</span><input name="title" maxlength="160" placeholder="Masalan: Bir davr uchun ish haqi ikki marta hisoblangan"></label>
+      <div class="grid g-11" style="margin-top:0">
+        <label class="form-r">Hudud<select name="reg">${opt(REGIONS.map(r => r.n), 'Toshkent viloyati')}</select></label>
+        <label class="form-r" data-req><span>Tashkilot ${req}</span><input name="org" maxlength="80" placeholder="Masalan: 3-son quyi tashkilot"></label>
+        <label class="form-r">Yo'nalish<select name="dir">${opt(TASK_DIRS, 'Ish haqi')}</select></label>
+        <label class="form-r">Toifa<select name="cat">${opt(CATS.map(c => c.n), 'Moliyaviy xavf')}</select></label>
+        <label class="form-r">Xavf darajasi<select name="risk">${Object.keys(RISK).map(k => `<option value="${k}" ${k === 'mid' ? 'selected' : ''}>${RISK[k].t}</option>`).join('')}</select></label>
+        <label class="form-r">Summa, mln so'm<input name="sum" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></label>
+        <label class="form-r" data-req><span>Mas'ul bo'lim ${req}</span><input name="dept" maxlength="60" placeholder="Masalan: Buxgalteriya bo'limi"></label>
+        <label class="form-r" data-req><span>Ijrochi (F.I.O.) ${req}</span><input name="who" maxlength="60" placeholder="Masalan: Rahimova D."></label>
+        <label class="form-r" data-req><span>Ijro muddati ${req}</span><input name="due" type="date" value="${isoLocal(d14)}"></label>
+        <label class="form-r">Bosqich<select name="col">${opt(TASK_COLS.map(c => c[0]), 'Yangi')}</select></label>
+      </div>
+      <label class="form-r">Tavsif<textarea name="desc" maxlength="600" placeholder="Nima aniqlandi, qaysi davr va hujjatlar bo'yicha"></textarea></label>
+      <label class="form-r">Tavsiya etiladigan chora<textarea name="action" maxlength="400" style="min-height:64px" placeholder="Masalan: ortiqcha to'lovni qaytarish, ichki nazoratni kuchaytirish"></textarea></label>
+      <div class="t-err" id="t-err" hidden>${ic('alert', 15)}<span>Yulduzcha (*) bilan belgilangan maydonlarni to'ldiring.</span></div>
+    </form>
+    <div class="dr-f" style="justify-content:flex-end"><button class="btn" data-close>Bekor qilish</button><button class="btn btn-p" type="submit" form="t-form">${ic('plus', 15)} Kartochka yaratish</button></div>`);
+    const fm = $('#t-form');
+    fm.oninput = e => { const r = e.target.closest('.form-r'); if (r) r.classList.remove('err'); if (!$$('#t-form .form-r.err').length) $('#t-err').hidden = true; };
+    fm.onsubmit = e => {
+      e.preventDefault();
+      const v = k => fm.elements[k].value.replace(/·/g, '-').replace(/\s+/g, ' ').trim();
+      const bad = $$('#t-form [data-req]').filter(r => !v(r.querySelector('input').name));
+      $$('#t-form .form-r').forEach(r => r.classList.toggle('err', bad.includes(r)));
+      $('#t-err').hidden = !bad.length;
+      if (bad.length) { bad[0].querySelector('input').focus(); return; }
+      const yr = today.getFullYear();
+      const num = Math.max(0, ...[...FINDINGS, ...TASKS_NEW].map(x => x.id.match(new RegExp(`^RV-${yr}-(\\d+)$`))).filter(Boolean).map(m => +m[1])) + 1;
+      const sum = Math.max(0, parseFloat(fm.elements.sum.value) || 0);
+      const t = {
+        id: `RV-${yr}-${String(num).padStart(4, '0')}`, title: esc(v('title')), org: esc(v('org')), reg: v('reg'), dir: v('dir'), cat: v('cat'), risk: v('risk'),
+        sum, date: isoDMY(isoLocal(today)), doc: '—', st: v('col'), who: `${esc(v('dept'))} · ${esc(v('who'))}`,
+        desc: esc(v('desc')) || '—', basis: "Qo'lda kiritilgan nazorat kartochkasi", norm: '—', cause: '—', effect: sum ? `${fmt(sum)} mln so'm` : '—', action: esc(v('action')) || '—',
+        col: v('col'), dueIso: v('due'), mine: true,
+      };
+      TASKS_NEW.unshift(t); tasksSave(); closeModal();
+      this.fresh = t.id; route();
+      toast(`${t.id} nazorat kartochkasi yaratildi · ijrochiga xabarnoma (demo)`, 'listcheck');
+    };
+    setTimeout(() => fm.elements.title.focus(), 60);
+  },
 };
 
 /* ===================== 9. Ijrochilar ===================== */
