@@ -55,12 +55,12 @@ function legalAnswer(q) {
     A.blocks.push({ t: 'cite', doc: n.doc, art: n.n, ed, basis: `Tekshiruv sanasi ${date} → ${ed} qo'llanadi`, q: n.q });
     if (n.eds) A.blocks.push({ t: 'table', head: ['Tahrir', 'Amal qilish boshlanishi', `${date} uchun`], rows: n.eds.map(([from, t]) => [t, from, t === ed ? '<span class="badge b-low">Qo\'llanadi</span>' : '<span class="badge b-muted">Qo\'llanmaydi</span>']) });
     if (cases.length) {
-      A.blocks.push({ t: 'text', h: `Shu norma bo'yicha AI norma nazoratida <b>${cases.length} ta holat</b> qayd etilgan:` });
+      A.blocks.push({ t: 'text', h: `Shu norma bo'yicha <b>${cases.length} ta nomuvofiqlik holati</b> qayd etilgan:` });
       A.blocks.push({ t: 'table', head: ['ID', 'Holat', 'Hudud', "Summa, mln so'm", 'Maqom'], num: [3], rows: cases.slice(0, 4).map(c => [`<span class="mono">${c.id}</span>`, c.t, shortReg(lvReg(c.reg).n), fmt(c.sum), `<span class="badge ${LV_ST[c.st]}">${c.st}</span>`]) });
     }
     if (!n.on) A.blocks.push({ t: 'note', tone: 'info', icon: 'info', h: `<b>${n.id}</b> nazorat qoidasi hozir o'chirilgan: yangi operatsiyalar bu norma bo'yicha avtomatik tekshirilmayapti.` });
     A.blocks.push({ t: 'note', tone: 'warn', icon: 'help', h: "Bu SI tahlili, rasmiy huquqiy xulosa emas. <b>Yakuniy xulosa uchun yurist ko'rib chiqishi tavsiya etiladi.</b>" });
-    A.blocks.push(src(`tahrir: ${ed}`, 'Qonunchilik › Normativ baza · AI norma nazorati', "operatsiya sanasidagi amaldagi tahrir; bekor qilinganlar ajratilgan"));
+    A.blocks.push(src(`tahrir: ${ed}`, 'Qonunchilik › AI norma nazorati', "operatsiya sanasidagi amaldagi tahrir; bekor qilinganlar ajratilgan"));
     A.blocks.push({ t: 'acts' });
     A.ctx = { 'Hujjat': n.doc, 'Norma': n.n, 'Tahrir': ed, 'Tekshiruv sanasi': date, 'Nazorat qoidasi': n.id };
   } else if (/tahrir|qaysi sana|sanadagi|amaldagi|редакц/.test(s)) {
@@ -111,7 +111,7 @@ PAGES['legal/chat'] = {
       </aside>
       <section class="card chat-main">
         <div class="chat-h"><div class="ai-id"><span class="ai-av">${ic('scale', 17, 2)}</span><div><b>AI chat — qonun doirasida</b><small><i class="live"></i> Faol · faqat normativ baza va nazorat qoidalari</small></div></div>
-          <div class="acts"><a class="btn btn-sm" href="#legal">${ic('book', 13)} Normativ baza</a><button class="btn btn-sm" data-toast="Suhbat PDF ko'rinishida eksport qilindi (demo)">${ic('download', 13)} Eksport</button></div></div>
+          <div class="acts"><a class="btn btn-sm" href="#legal">${ic('book', 13)} AI norma nazorati</a><button class="btn btn-sm" data-toast="Suhbat PDF ko'rinishida eksport qilindi (demo)">${ic('download', 13)} Eksport</button></div></div>
         <div class="msgs" id="msgs" data-engine="legal"></div>
         <div class="composer">
           <div class="sugg">${sugg.map(s => `<button data-ask="${esc(s)}">${ic('scale', 13, 2.2)}${s}</button>`).join('')}</div>

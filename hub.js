@@ -86,7 +86,7 @@ const GUIDE_LESSONS = [
   { id: 'L2', t: "Bosh sahifa: asosiy ko'rsatkichlar", mod: 'Bosh sahifa', d: "KPI kartochkalar, hududlar xaritasi, filtrlar va diagrammalardan foydalanish.", src: '' },
   { id: 'L3', t: 'Monitoring: ogohlantirishlar bilan ishlash', mod: 'Monitoring', d: "Real vaqt oqimi, xavf darajalari, ogohlantirishni ochish va mas'ulga yuborish.", src: '' },
   { id: 'L4', t: "AI chat: savol berish va javobni tekshirish", mod: 'AI Chat', d: "Savolni to'g'ri berish, suhbat konteksti, diagramma bilan ishlash, ovozli xabar va manbani tekshirish.", src: '' },
-  { id: 'L5', t: 'Qonunchilik va AI norma nazorati', mod: 'Qonunchilik', d: "Normativ baza, tahrirlar tarixi, AI norma nazorati va qonun doirasidagi AI chat.", src: '' },
+  { id: 'L5', t: 'Qonunchilik va AI norma nazorati', mod: 'Qonunchilik', d: "AI norma nazorati: normativ hujjatlar, tahrirlar tarixi, operatsiyani tekshirish va qonun doirasidagi AI chat.", src: '' },
   { id: 'L6', t: 'Topshiriqlar: kamchiliklar ijrosi', mod: 'Topshiriqlar', d: "Nazorat kartochkalari, muddatlar, tashkilot javobi va SI qayta tekshiruvi.", src: '' },
   { id: 'L7', t: 'Hisobotlar va eksport', mod: 'Boshqaruv', d: "Tayyor hisobotlarni yuklab olish, avtomatik hisobotlarni rejalashtirish.", src: '' },
   { id: 'L8', t: "Boshqaruv: foydalanuvchilar, ko'rinish va sozlamalar", mod: 'Boshqaruv', d: "Foydalanuvchi qo'shish, ruxsatlar matritsasi, shrift va ranglarni sozlash.", src: '' },
