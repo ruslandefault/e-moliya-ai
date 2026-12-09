@@ -23,7 +23,9 @@ const PERM_ORDER = ['dashboard', 'chat', 'analytics', 'audit', 'monitoring', 'le
 const PERM = {};
 Object.entries({ lead: 'ffffffffffnv', region: 'fffvfvffvfnv', auditor: 'vfffvfffvfnv', acc: 'vfnnvvnfnvnn', admin: 'ffffffffffff' })
   .forEach(([r, s]) => { PERM[r] = {}; PERM_ORDER.forEach((m, i) => { PERM[r][m] = s[i]; }); });
-const SUBDENY = { region: ['audit/review'], auditor: [], acc: [], lead: ['settings/access'], admin: [] };
+/* PERM_ORDER da yo'q Monitoring bo'limlari (hub.js MON_DIRS) — ruxsat Monitoringnikidek */
+NAV.filter(n => n.hub === 'monitoring' && !PERM_ORDER.includes(n.id)).forEach(n => Object.keys(PERM).forEach(r => { PERM[r][n.id] = PERM[r].monitoring; }));
+const SUBDENY ={ region: ['audit/review'], auditor: [], acc: [], lead: ['settings/access'], admin: [] };
 NAV.find(n => n.id === 'settings').pages.splice(1, 0, ['settings/access', 'Foydalanuvchilar va rollar', 'users']);
 
 canAccess = page => {
