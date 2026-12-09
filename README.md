@@ -42,7 +42,7 @@ so'ng `http://localhost:5178` manzilini oching.
 | `select.js` | Barcha `<select>` lar uchun yagona chiroyli ochiladigan ro'yxat (klaviatura bilan ham ishlaydi) |
 | `filters.js` | Davr, manba, hudud va tashkilot filtrlari (sahifa va har bir kartochka uchun alohida) |
 | `appearance.js` | Boshqaruv › Ko'rinish: shrift turi va o'lchami, tizim ranglari, kartochka sarlavhasi foni, orqa fon naqshi (14 tur: to'rli, uchburchakli to'r, asalari, girih va b.) (shu brauzerda saqlanadi) |
-| `hub.js`, `hub.css` | Monitoring yon panelida Analitika, Reviziya, Xavflar bo'limlari. Boshqaruv: yon panelda barcha bo'limlar (Ijrochilar, Hisobotlar, Integratsiya, foydalanuvchilar, tizim holati, ko'rinish, E-Moliya menyulari qamrovi) va foydalanuvchi uchun video qo'llanma (pleyer + darslar ro'yxati, administrator video yuklaydi) |
+| `hub.js`, `hub.css` | Monitoring yon panelida yo'nalishlar (Umumiy ko'rsatkichlar, Rejalashtirish va moliyalashtirish, Ish haqi, Moddiy boyliklar hisobi, Shartnoma hisobi, Pensiya — hozircha «tez orada» sahifasi), Analitika, Reviziya, Xavflar bo'limlari. Boshqaruv: yon panelda barcha bo'limlar (Ijrochilar, Hisobotlar, Integratsiya, foydalanuvchilar, tizim holati, ko'rinish, E-Moliya menyulari qamrovi) va foydalanuvchi uchun video qo'llanma (pleyer + darslar ro'yxati, administrator video yuklaydi) |
 | `auth.js` | Login, rollar, ruxsatlar matritsasi, foydalanuvchilar |
 
 ## Eslatma

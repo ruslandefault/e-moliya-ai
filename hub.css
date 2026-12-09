@@ -61,3 +61,15 @@
 .vg-drop.ok .ic { color: var(--success); }
 @media (max-width: 1100px) { .vg { grid-template-columns: 1fr; } .vg-side { max-height: none; } }
 @media (prefers-reduced-motion: reduce) { .vg-eq s { animation: none; height: 10px; } }
+
+/* ===== Monitoring yo'nalishlari: "tez orada" ===== */
+.hub-soon { flex: none; margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: var(--surface-3); }
+.hub-nav a.on .hub-soon { color: var(--primary); background: var(--surface); }
+.hub-nav a:has(.hub-soon) span { white-space: normal; line-height: 1.3; } /* uzun nom ikkinchi qatorga o'tadi, qirqilmaydi */
+.soon { display: flex; gap: 16px; align-items: flex-start; padding: 6px 2px 2px; }
+.soon-ic { flex: none; width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); }
+.soon b { font-size: calc(16px * var(--fs, 1)); }
+.soon p { margin: 4px 0 12px; }
+.soon-l { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+.soon-l li { display: flex; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 11px; border: 1px dashed var(--border-strong); background: var(--surface-2); font-size: calc(13px * var(--fs, 1)); color: var(--text-2); }
+.soon-l li .ic { color: var(--primary); opacity: .7; }

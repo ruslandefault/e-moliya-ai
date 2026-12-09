@@ -19,11 +19,41 @@ ICONS.grad = '<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66
 NAV.find(n => n.id === 'settings').pages.push(['settings/guide', "Video qo'llanma", 'video']);
 
 /* ===================== Monitoring va Boshqaruv: yon panel ===================== */
-/* go — ochiladigan sahifa yoki bo'lim. Monitoring — o'z sahifasi bor; Analitika, Reviziya, Xavflar uning yon panelida. */
+/* Monitoring yo'nalishlari — sahifalari hali ishlab chiqilmoqda ("tez orada" sahifasi ko'rsatiladi).
+   [id, nomi (uz, ru, en), ikon, sahifa tavsifi, rejalashtirilgan tarkib] — ruxsatlari Monitoringdan olinadi (auth.js) */
+const MON_DIRS = [
+  ['overview', "Umumiy ko'rsatkichlar", 'Общие показатели', 'Key indicators', 'pie', "Barcha yo'nalishlar bo'yicha asosiy moliyaviy ko'rsatkichlar bir joyda",
+    ["Moliyalashtirish va kassa ijrosi", "Yo'nalishlar bo'yicha xavf darajalari", "Hududlar kesimida asosiy ko'rsatkichlar", 'Ogohlantirishlar dinamikasi']],
+  ['planning', 'Rejalashtirish va moliyalashtirish', 'Планирование и финансирование', 'Planning & funding', 'coins', "Smeta, limitlar va moliyalashtirish ijrosi monitoringi",
+    ['Smeta va limitlar', 'Moliyalashtirish jadvali va ijrosi', "Limitdan ortiq va o'zlashtirilmagan mablag'lar", "Smetaga kiritilgan o'zgartirishlar"]],
+  ['payroll', 'Ish haqi', 'Заработная плата', 'Payroll', 'wallet', "Ish haqi hisoblash va to'lash monitoringi",
+    ['Ish haqi fondi va hisoblash', 'Shtat jadvali va vakant lavozimlar', 'Ustama va mukofotlar', "Bo'shagan xodimlarga hisoblash"]],
+  ['assets', 'Moddiy boyliklar hisobi', 'Учёт материальных ценностей', 'Inventory & assets', 'box', "TMZ va asosiy vositalar harakati monitoringi",
+    ['TMZ kirim-chiqimi', 'Asosiy vositalar va inventarizatsiya', 'Ombor qoldiqlari', 'Hisobdan chiqarish']],
+  ['contracts', 'Shartnoma hisobi', 'Учёт договоров', 'Contracts', 'filetext', "Shartnomalar, to'lovlar va majburiyatlar monitoringi",
+    ['Shartnomalar reyestri', "To'lov va qabul dalolatnomalari", "Avans va muddati o'tgan majburiyatlar", 'Yetkazib beruvchilar']],
+  ['pension', 'Pensiya', 'Пенсии', 'Pensions', 'userg', "Pensiya va nafaqa to'lovlari monitoringi",
+    ['Pensiya va nafaqa hisoblash', "To'lovlar ijrosi", "Takroriy to'lovlar", "Huquqi tugaganlarga to'lov"]],
+];
+NAV.splice(NAV.findIndex(n => n.id === 'risks') + 1, 0, ...MON_DIRS.map(d => ({ id: d[0], hub: 'monitoring', icon: d[4], uz: d[1], ru: d[2], en: d[3], t: { uz: d[1], ru: d[2], en: d[3] } })));
+MON_DIRS.forEach(([id, t, , , icon, sub, plan]) => {
+  PAGES[id] = {
+    sections: [[id + '-soon', 'Rejalashtirilgan tarkib']],
+    render: () => `${pageHead(icon, t, sub)}
+      ${card(id + '-soon', `<span class="card-ic">${ic(icon, 18, 2.2)}</span>${t} <small>sahifa ishlab chiqilmoqda</small>`, `<div class="soon">
+        <span class="soon-ic">${ic('clock', 26, 2)}</span>
+        <div><b>Tez orada</b><p class="sub-t">Bu bo'lim Monitoring tarkibiga qo'shildi, sahifasi hozir ishlab chiqilmoqda. Unda quyidagilar bo'ladi:</p>
+          <ul class="soon-l">${plan.map(p => `<li>${ic('checkc', 15)}${p}</li>`).join('')}</ul></div></div>`, `<span class="badge b-info nodot">Tez orada</span>`)}`,
+  };
+});
+
+/* go — ochiladigan sahifa yoki bo'lim. Monitoring — o'z sahifasi bor; yo'nalishlar, Analitika, Reviziya, Xavflar uning yon panelida.
+   soon: true — sahifa hali tayyor emas, yon panelda "tez orada" belgisi chiqadi */
 const HUB_MONITORING = [
   { t: 'Monitoring', items: [
     { go: 'monitoring', t: 'Real vaqt monitoringi', icon: 'activity' },
   ] },
+  { t: "Yo'nalishlar", items: MON_DIRS.map(d => ({ go: d[0], t: d[1], icon: d[4], soon: true })) },
   { t: 'Tahlil va nazorat', items: [
     { go: 'analytics', t: 'Analitika', icon: 'bar' },
     { go: 'audit', t: 'Reviziya', icon: 'clip' },
@@ -65,7 +95,7 @@ function hubSideNav(id = 'settings') {
       const mod = !i.go.includes('/'), cur = mod ? state.mod === i.go : state.page === i.go;
       const kids = mod && cur ? kidsOf(i.go) : [];
       const self = !kids.length && cur; // ichki sahifalari bo'lsa, joriy sahifa ro'yxatda belgilanadi
-      return `<a href="${toHash(i.go)}" class="${self ? 'on' : cur ? 'open' : ''}" data-hubq="${esc((i.t + ' ' + kidsOf(i.go).map(k => k[1]).join(' ')).toLowerCase())}">${ic(i.icon, 15)}<span>${i.t}</span></a>`
+      return `<a href="${toHash(i.go)}" class="${self ? 'on' : cur ? 'open' : ''}" data-hubq="${esc((i.t + ' ' + kidsOf(i.go).map(k => k[1]).join(' ')).toLowerCase())}">${ic(i.icon, 15)}<span>${i.t}</span>${i.soon ? `<em class="hub-soon" title="Tez orada: sahifa ishlab chiqilmoqda">${ic('clock', 12, 2.2)}</em>` : ''}</a>`
         + (kids.length ? `<div class="hub-kids">${kids.map(k => `<a href="${toHash(k[0])}" class="${state.page === k[0] ? 'on' : ''}">${k[1]}</a>`).join('')}</div>` : '');
     }).join('')}</div>`;
   }).join('');
