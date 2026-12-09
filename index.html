@@ -10,13 +10,15 @@
       try { t = localStorage.getItem('em-theme'); } catch (e) {}
       if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
+      /* Gerb urishi tezligi (Boshqaruv › Ko'rinish) splash boshlanishidan oldin qo'llanadi */
+      try { var b = +JSON.parse(localStorage.getItem('em-ui') || '{}').beat; if (b >= 0.8 && b <= 4) document.documentElement.style.setProperty('--beat', b + 's'); } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261209f">
-  <link rel="stylesheet" href="auth.css?v=20261209g">
+  <link rel="stylesheet" href="styles.css?v=20261209h">
+  <link rel="stylesheet" href="auth.css?v=20261209h">
   <link rel="stylesheet" href="hub.css?v=20261209f">
 </head>
 <body>
@@ -42,7 +44,7 @@
   <script src="legal-ai.js?v=20261209f"></script>
   <script src="legal-chat.js?v=20261209f"></script>
   <script src="filters.js?v=20261209f"></script>
-  <script src="appearance.js?v=20261209f"></script>
+  <script src="appearance.js?v=20261209h"></script>
   <script src="hub.js?v=20261209f"></script>
   <script src="auth.js?v=20261209f"></script>
 </body>

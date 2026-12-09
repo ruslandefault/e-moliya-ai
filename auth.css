@@ -94,13 +94,13 @@ body[data-role="region"] .tile:not([data-reg="sam"]) { opacity: .22; pointer-eve
 .splash-emb::before {
   content: ""; position: absolute; inset: -84px; border-radius: 50%; z-index: -1;
   background: radial-gradient(circle, rgba(255, 214, 120, .55) 0%, rgba(255, 196, 80, .18) 38%, transparent 68%);
-  animation: spFade .8s ease .5s both, beatGlow 1.6s linear .9s infinite;
+  animation: spFade .8s ease .5s both, beatGlow var(--beat, 2.2s) linear .9s infinite;
 }
 /* Yurak urishi: gerb ikki zarba bilan (lub-dub) tebranadi, har urishda oltin to'lqin tarqaladi */
-.splash-emb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 214, 120, .85); box-shadow: 0 0 18px rgba(255, 200, 90, .6); opacity: 0; pointer-events: none; animation: beatRipple 1.6s cubic-bezier(.2, .7, .3, 1) .9s infinite; }
+.splash-emb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 214, 120, .85); box-shadow: 0 0 18px rgba(255, 200, 90, .6); opacity: 0; pointer-events: none; animation: beatRipple var(--beat, 2.2s) cubic-bezier(.2, .7, .3, 1) .9s infinite; }
 .splash-orbit { position: absolute; inset: -20px; border-radius: 50%; border: 1px dashed rgba(244, 210, 122, .45); animation: spFade .6s ease .7s both, spSpin 14s linear infinite; }
 .splash-orbit::after { content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #ffe29a; box-shadow: 0 0 10px 2px rgba(255, 214, 120, .8); }
-.splash-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 226, 154, .25); animation: heartBeat 1.6s linear .9s infinite; will-change: transform; }
+.splash-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 226, 154, .25); animation: heartBeat var(--beat, 2.2s) linear .9s infinite; will-change: transform; }
 .splash-disc img { display: block; width: 100%; height: 100%; }
 .splash-shine { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%); transform: translateX(-120%); animation: spShine .9s ease-in-out 1s both; }
 .splash-t { font-size: clamp(20px, 3.2vw, 30px); font-weight: 800; letter-spacing: .2em; text-shadow: 0 2px 18px rgba(80, 120, 255, .45); animation: spUp .6s ease .65s both; }
@@ -110,7 +110,7 @@ body[data-role="region"] .tile:not([data-reg="sam"]) { opacity: .22; pointer-eve
 @keyframes spFade { from { opacity: 0; } }
 @keyframes spEmb { from { opacity: 0; transform: scale(.55) rotate(-25deg); filter: blur(14px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes spGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(.94); } }
-/* Yurak urishi ritmi (~38 zarba/daqiqa): keskin 1-zarba, qisqa bo'shashish, kuchsizroq 2-zarba, so'ng tinch pauza */
+/* Yurak urishi ritmi (standart ~27 zarba/daqiqa; tezligi --beat — Boshqaruv › Ko'rinish): keskin 1-zarba, qisqa bo'shashish, kuchsizroq 2-zarba, so'ng tinch pauza */
 @keyframes heartBeat {
   0% { transform: scale(1); animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
   10% { transform: scale(1.08); animation-timing-function: cubic-bezier(.5, 0, .7, 1); }
@@ -160,10 +160,10 @@ body[data-role="region"] .tile:not([data-reg="sam"]) { opacity: .22; pointer-eve
 /* Gerb: ikki bezakli halqa, nuqtali halqa va yaltiroq disk */
 .auth-emb { position: relative; width: 264px; height: 264px; flex: none; isolation: isolate; }
 .auth-emb.enter { animation: spEmb 1s cubic-bezier(.2, .8, .2, 1) both; }
-.auth-emb::before { content: ""; position: absolute; inset: -60px; border-radius: 50%; z-index: -1; background: radial-gradient(circle, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .25) 45%, transparent 70%); animation: beatGlow 1.6s linear infinite; }
+.auth-emb::before { content: ""; position: absolute; inset: -60px; border-radius: 50%; z-index: -1; background: radial-gradient(circle, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .25) 45%, transparent 70%); animation: beatGlow var(--beat, 2.2s) linear infinite; }
 :root[data-theme="dark"] .auth-emb::before { background: radial-gradient(circle, rgba(255, 210, 120, .35) 0%, rgba(255, 196, 80, .1) 45%, transparent 70%); }
 /* Yurak urishi: har zarbada gerbdan oltin to'lqin tarqaladi (animatsiya splash bilan bir xil — auth.css yuqorisida) */
-.auth-emb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; border: 2px solid var(--gold); box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 55%, transparent); opacity: 0; pointer-events: none; animation: beatRipple 1.6s cubic-bezier(.2, .7, .3, 1) infinite; }
+.auth-emb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; border: 2px solid var(--gold); box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 55%, transparent); opacity: 0; pointer-events: none; animation: beatRipple var(--beat, 2.2s) cubic-bezier(.2, .7, .3, 1) infinite; }
 .auth-emb-ring { position: absolute; inset: -74px; border-radius: 50%; border: 1.5px solid var(--gold); opacity: .85; }
 .auth-emb-ticks {
   position: absolute; inset: -62px; border-radius: 50%; opacity: .75;
@@ -172,7 +172,7 @@ body[data-role="region"] .tile:not([data-reg="sam"]) { opacity: .22; pointer-eve
   animation: spSpin 90s linear infinite;
 }
 .auth-emb-dots { position: absolute; inset: -30px; border-radius: 50%; border: 1.5px dotted color-mix(in srgb, var(--primary) 45%, transparent); }
-.auth-emb-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px rgba(255, 226, 154, .45), 0 22px 44px -10px rgba(20, 30, 90, .45), 0 0 40px rgba(255, 200, 90, .25); animation: heartBeat 1.6s linear infinite; will-change: transform; }
+.auth-emb-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px rgba(255, 226, 154, .45), 0 22px 44px -10px rgba(20, 30, 90, .45), 0 0 40px rgba(255, 200, 90, .25); animation: heartBeat var(--beat, 2.2s) linear infinite; will-change: transform; }
 .auth-emb-disc img { display: block; width: 100%; height: 100%; }
 .auth-emb-disc i { position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%); transform: translateX(-120%); animation: embShine 6s ease-in-out 1.2s infinite; }
 
