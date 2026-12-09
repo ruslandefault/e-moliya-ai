@@ -2,8 +2,9 @@
 /* =====================================================================
    Boshqaruv:
    · Alohida sahifasi yo'q — chap yon panelda Boshqaruvning barcha bo'limlari turadi:
-     menyudan olingan bo'limlar (Analitika, Reviziya, Xavflar, Ijrochilar, Hisobotlar,
-     Integratsiya) va tizim sahifalari. Bosilganda bo'limning o'z sahifasi ochiladi
+     menyudan olingan bo'limlar (Ijrochilar, Hisobotlar, Integratsiya) va tizim sahifalari.
+   Monitoring:
+   · O'z sahifasi bor; yon panelida Analitika, Reviziya va Xavflar bo'limlari ham turadi. Bosilganda bo'limning o'z sahifasi ochiladi
      (manzil o'zgarmaydi). Ochiq bo'limning ichki sahifalari uning ostida ko'rinadi.
    · Foydalanuvchi uchun qo'llanma — video darslar: markazda pleyer, yonida darslar ketma-ketligi.
      Administrator dars videosini yuklaydi; video shu brauzerda (IndexedDB) saqlanadi.
@@ -17,13 +18,20 @@ ICONS.grad = '<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66
 /* Boshqaruv ichki sahifalari (yo'l va 403 sahifasi uchun) */
 NAV.find(n => n.id === 'settings').pages.push(['settings/guide', "Video qo'llanma", 'video']);
 
-/* ===================== Boshqaruv: yon panel ===================== */
-/* go — ochiladigan sahifa yoki bo'lim */
-const HUB = [
+/* ===================== Monitoring va Boshqaruv: yon panel ===================== */
+/* go — ochiladigan sahifa yoki bo'lim. Monitoring — o'z sahifasi bor; Analitika, Reviziya, Xavflar uning yon panelida. */
+const HUB_MONITORING = [
+  { t: 'Monitoring', items: [
+    { go: 'monitoring', t: 'Real vaqt monitoringi', icon: 'activity' },
+  ] },
   { t: 'Tahlil va nazorat', items: [
     { go: 'analytics', t: 'Analitika', icon: 'bar' },
     { go: 'audit', t: 'Reviziya', icon: 'clip' },
     { go: 'risks', t: 'Xavflar', icon: 'alert' },
+  ] },
+];
+const HUB = [
+  { t: 'Ijro va hisobot', items: [
     { go: 'staff', t: 'Ijrochilar', icon: 'users' },
     { go: 'reports', t: 'Hisobotlar', icon: 'file' },
   ] },
@@ -38,15 +46,18 @@ const HUB = [
     { go: 'settings/guide', t: "Qo'llanma video", icon: 'video' },
   ] },
 ];
-const hubItems = () => HUB.flatMap(g => g.items).filter(i => canAccess(i.go));
-/* Rolning asosiy bo'limi Boshqaruv ichida bo'lsa (masalan, revizor → Reviziya), Boshqaruv shu bo'limdan ochiladi */
-const hubHome = () => { const r = typeof ROLE_DEF !== 'undefined' && ROLE_DEF[state.role]; return r ? hubItems().find(i => i.go === r.home) : null; };
+const HUBS = { monitoring: HUB_MONITORING, settings: HUB };
+const hubItems = (id = 'settings') => HUBS[id].flatMap(g => g.items).filter(i => canAccess(i.go));
+/* Rolning asosiy bo'limi shu yon panelda bo'lsa (masalan, revizor → Reviziya), u ro'yxat boshida alohida turadi;
+   Boshqaruv esa shu bo'limdan ochiladi */
+const hubHome = (id = 'settings') => { const r = typeof ROLE_DEF !== 'undefined' && ROLE_DEF[state.role]; return r ? hubItems(id).find(i => i.go === r.home && i.go !== id) : null; };
 
 /* core.js renderSub() chaqiradi: { html, n } */
-function hubSideNav() {
+function hubSideNav(id = 'settings') {
+  const hub = HUBS[id];
   const kidsOf = go => { const n = NAV.find(x => x.id === go); return n && n.pages && n.pages.length > 1 ? n.pages.filter(p => canAccess(p[0])) : []; };
-  const home = hubHome(); // rolning asosiy bo'limi ro'yxat boshida alohida turadi
-  const groups = home ? [{ t: "Asosiy bo'limingiz", items: [home] }, ...HUB.map(g => ({ t: g.t, items: g.items.filter(i => i !== home) }))] : HUB;
+  const home = hubHome(id); // rolning asosiy bo'limi ro'yxat boshida alohida turadi
+  const groups = home ? [{ t: "Asosiy bo'limingiz", items: [home] }, ...hub.map(g => ({ t: g.t, items: g.items.filter(i => i !== home) }))] : hub;
   const html = groups.map(g => {
     const items = g.items.filter(i => canAccess(i.go));
     if (!items.length) return '';
@@ -58,7 +69,7 @@ function hubSideNav() {
         + (kids.length ? `<div class="hub-kids">${kids.map(k => `<a href="${toHash(k[0])}" class="${state.page === k[0] ? 'on' : ''}">${k[1]}</a>`).join('')}</div>` : '');
     }).join('')}</div>`;
   }).join('');
-  return { html, n: hubItems().length }; // qidiruv core.js da (#subQ) — data-hubq bo'yicha
+  return { html, n: hubItems(id).length }; // qidiruv core.js da (#subQ) — data-hubq bo'yicha
 }
 
 /* Boshqaruv — alohida sahifa emas: rolning asosiy bo'limiga, bo'lmasa birinchi ochiq bo'limga o'tadi */

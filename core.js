@@ -343,7 +343,7 @@ const drHead = (title, sub = '', extra = '') => `<div class="dr-h"><div><div cla
 
 /* ===================== Navigatsiya ===================== */
 /* Chap menyu tartibi: Bosh sahifa › Monitoring › AI Chat › Qonunchilik › Topshiriqlar › Boshqaruv (oxirida Yordam).
-   hub: 'settings' — bo'lim menyuda ko'rinmaydi, Boshqaruvning yon panelidan ochiladi (manzili o'zgarmaydi). */
+   hub: 'monitoring' | 'settings' — bo'lim menyuda ko'rinmaydi, shu bo'limning yon panelidan ochiladi (manzili o'zgarmaydi). */
 const NAV = [
   { id: 'dashboard', icon: 'dash', uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview', t: { uz: 'Rahbariyat paneli', ru: 'Панель руководства', en: 'Executive overview' } },
   { id: 'monitoring', icon: 'activity', uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring', t: { uz: 'Real vaqt monitoringi', ru: 'Мониторинг в реальном времени', en: 'Real-time monitoring' } },
@@ -351,9 +351,9 @@ const NAV = [
   { id: 'legal', icon: 'scale', uz: 'Qonunchilik', ru: 'Законы', en: 'Legal', t: { uz: 'Qonunchilik nazorati', ru: 'Правовой контроль', en: 'Legal compliance' } },
   { id: 'tasks', icon: 'listcheck', uz: 'Topshiriqlar', ru: 'Поручения', en: 'Tasks', t: { uz: 'Kamchiliklar ijrosi nazorati', ru: 'Контроль исполнения', en: 'Remediation tracking' } },
   { id: 'settings', icon: 'sliders', uz: 'Boshqaruv', ru: 'Управление', en: 'Admin', t: { uz: 'Boshqaruv', ru: 'Управление', en: 'Admin' } },
-  { id: 'analytics', hub: 'settings', icon: 'bar', uz: 'Analitika', ru: 'Аналитика', en: 'Analytics', t: { uz: 'Moliyaviy analitika', ru: 'Финансовая аналитика', en: 'Financial analytics' } },
-  { id: 'audit', hub: 'settings', icon: 'clip', uz: 'Reviziya', ru: 'Ревизия', en: 'Audit', t: { uz: 'Avtomatlashtirilgan reviziya', ru: 'Автоматизированная ревизия', en: 'Automated audit' } },
-  { id: 'risks', hub: 'settings', icon: 'alert', uz: 'Xavflar', ru: 'Риски', en: 'Risks', t: { uz: 'Xavflar reyestri', ru: 'Реестр рисков', en: 'Risk register' } },
+  { id: 'analytics', hub: 'monitoring', icon: 'bar', uz: 'Analitika', ru: 'Аналитика', en: 'Analytics', t: { uz: 'Moliyaviy analitika', ru: 'Финансовая аналитика', en: 'Financial analytics' } },
+  { id: 'audit', hub: 'monitoring', icon: 'clip', uz: 'Reviziya', ru: 'Ревизия', en: 'Audit', t: { uz: 'Avtomatlashtirilgan reviziya', ru: 'Автоматизированная ревизия', en: 'Automated audit' } },
+  { id: 'risks', hub: 'monitoring', icon: 'alert', uz: 'Xavflar', ru: 'Риски', en: 'Risks', t: { uz: 'Xavflar reyestri', ru: 'Реестр рисков', en: 'Risk register' } },
   { id: 'staff', hub: 'settings', icon: 'users', uz: 'Ijrochilar', ru: 'Исполнители', en: 'Staff', t: { uz: 'Ijrochilar faoliyati', ru: 'Деятельность исполнителей', en: 'Staff activity' } },
   { id: 'reports', hub: 'settings', icon: 'file', uz: 'Hisobotlar', ru: 'Отчёты', en: 'Reports', t: { uz: 'AI hisobotlari', ru: 'AI отчёты', en: 'AI reports' } },
 ];
@@ -368,7 +368,7 @@ function shell() {
   $('#app').innerHTML = `<div class="app" id="shell">
     <nav class="rail">
       <a href="#dashboard" class="logo" title="E-moliyaviy monitoring">${ic('sparkles', 22, 2)}</a>
-      ${NAV.filter(n => !n.hub && canAccess(n.id)).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
+      ${NAV.filter(n => !n.hub && (canAccess(n.id) || NAV.some(k => k.hub === n.id && canAccess(k.id)))).map(n => `<a href="${toHash(n.id)}" data-nav="${n.id}"><span class="ri">${ic(n.icon, 19)}</span><span class="rl">${n[state.lang]}</span></a>`).join('')}
       <div class="grow"></div>
       <a href="${toHash('settings/guide')}" data-help title="Foydalanuvchi uchun video qo'llanma"><span class="ri">${ic('help', 19)}</span><span class="rl">Yordam</span></a>
     </nav>
@@ -385,9 +385,10 @@ function renderSub() {
   const nav = NAV.find(n => n.id === state.mod), p = PAGES[state.page];
   const secs = p.sections || [];
   const pages = (nav.pages || []).filter(pg => canAccess(pg[0]));
-  /* Boshqaruv va undan ochilgan bo'limlar: yon panelda Boshqaruvning barcha bo'limlari (hub.js) */
-  const side = (nav.hub || nav.id === 'settings') && window.hubSideNav ? hubSideNav() : null;
-  const head = side ? NAV.find(n => n.id === 'settings') : nav;
+  /* Monitoring / Boshqaruv va ulardan ochilgan bo'limlar: yon panelda shu bo'limning barcha qismlari (hub.js) */
+  const hubId = nav.hub || (typeof HUBS !== 'undefined' && HUBS[nav.id] ? nav.id : null);
+  const side = hubId && window.hubSideNav ? hubSideNav(hubId) : null;
+  const head = side ? NAV.find(n => n.id === hubId) : nav;
   $('#sub').innerHTML = `
     <div class="brand-card">
       <div class="bc-top"><span class="bc-mark">${ic('shield', 14, 2.4)}</span><span class="t">E-moliyaviy monitoring</span><span class="bc-live" title="Tizim faol"></span></div>
