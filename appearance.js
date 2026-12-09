@@ -67,7 +67,10 @@ const UI_BGP = [
 const UI_BGP_A = [['Yengil', 7, 10], ["O'rta", 12, 16], ['Kuchli', 18, 24]];
 const UI_BGP_S = [[.75, 'Mayda'], [1, "O'rta"], [1.4, 'Yirik']];
 const UI_BGP_C = [['primary', 'Asosiy rang'], ['neutral', 'Neytral']];
-const UI_DEF = { font: 'inter', fs: 1, color: 'blue', custom: '', bg: 'std', ch: 'soft', radius: 16, status: {}, bgp: 'none', bgpA: 1, bgpS: 1, bgpC: 'primary' };
+/* Gerb yurak urishi (splash va login sahifasi): bitta zarba davomiyligi, soniya */
+const UI_BEATS = [[1.2, 'Tez'], [1.6, "O'rtacha"], [2.2, 'Sekin'], [3, 'Juda sekin']];
+const UI_BEAT_MIN = 0.8, UI_BEAT_MAX = 4;
+const UI_DEF = { font: 'inter', fs: 1, color: 'blue', custom: '', bg: 'std', ch: 'soft', radius: 16, status: {}, bgp: 'none', bgpA: 1, bgpS: 1, bgpC: 'primary', beat: 2.2 };
 
 const UI = (() => { try { return { ...UI_DEF, ...JSON.parse(localStorage.getItem('em-ui') || '{}') }; } catch (e) { return { ...UI_DEF }; } })();
 const uiSave = () => { try { localStorage.setItem('em-ui', JSON.stringify(UI)); } catch (e) { /* saqlash shart emas */ } };
@@ -111,8 +114,12 @@ function uiApply() {
   if (!st) { st = document.createElement('style'); st.id = 'em-ui'; document.head.appendChild(st); }
   st.textContent = `:root{${cssVars(L)}}\n:root[data-theme="dark"]{${cssVars(D)}}`;
   if (UI.ch === 'soft') root.removeAttribute('data-ch'); else root.dataset.ch = UI.ch;
+  /* Inline uslub: index.html boshidagi skript ham shu yerga yozadi (splash uchun) */
+  root.style.setProperty('--beat', uiBeat() + 's');
   if (typeof redrawCharts === 'function') requestAnimationFrame(redrawCharts);
 }
+function uiBeat() { const b = +UI.beat; return b >= UI_BEAT_MIN && b <= UI_BEAT_MAX ? b : UI_DEF.beat; }
+const beatTxt = b => `${fmt(b)} s · ~${Math.round(60 / b)} zarba/daq`;
 function uiSet(patch, msg) {
   Object.assign(UI, patch); uiSave(); uiApply();
   if (state.page === 'settings/appearance') PAGES['settings/appearance'].paint();
@@ -124,13 +131,20 @@ uiApply();
 NAV.find(n => n.id === 'settings').pages.push(['settings/appearance', "Ko'rinish: shrift, rang va fon", 'palette']);
 
 PAGES['settings/appearance'] = {
-  sections: [['ap-font', 'Shrift turi'], ['ap-size', "Shrift o'lchami"], ['ap-color', 'Tizim ranglari'], ['ap-card', 'Kartochkalar'], ['ap-prev', 'Namuna'], ['ap-bgp', 'Orqa fon naqshi']],
+  sections: [['ap-font', 'Shrift turi'], ['ap-size', "Shrift o'lchami"], ['ap-beat', 'Gerb animatsiyasi'], ['ap-color', 'Tizim ranglari'], ['ap-card', 'Kartochkalar'], ['ap-prev', 'Namuna'], ['ap-bgp', 'Orqa fon naqshi']],
   render() {
     const fonts = `<div class="ap-fonts">${UI_FONTS.map(f => `<button class="ap-font" data-font="${f[0]}" style="font-family:${f[2]}, system-ui, sans-serif"><span class="ap-aa">Aa</span><span class="ap-ft"><b>${f[1]}</b><small>${f[4]}</small><em>Moliyaviy monitoring · 1 284.6</em></span>${ic('checkc', 18, 2.2)}</button>`).join('')}</div>`;
     const size = `<div class="ap-size">
         <div class="seg" id="apSizes">${UI_SIZES.map(s => `<button data-fs="${s[0]}">${s[1]}</button>`).join('')}</div>
         <div class="ap-range"><span style="font-size:calc(12px * var(--fs, 1))">A</span><input type="range" id="apFs" min="0.85" max="1.3" step="0.05" aria-label="Shrift o'lchami"><span style="font-size:calc(19px * var(--fs, 1));font-weight:700">A</span><b id="apFsV"></b></div>
         <div class="note info">${ic('info', 16)}<div>O'lcham faqat matnlarga ta'sir qiladi: kartochkalar, jadvallar va diagrammalar joylashuvi o'zgarmaydi. Standart — 14 px.</div></div></div>`;
+    const beat = `<div class="ap-beat">
+        <div class="ap-beat-emb" aria-hidden="true"><span><img src="emblem.jpg?v=2" alt=""></span></div>
+        <div class="ap-beat-ctl">
+          <div class="seg" id="apBeats">${UI_BEATS.map(b => `<button data-beat="${b[0]}">${b[1]}</button>`).join('')}</div>
+          <div class="ap-range" title="Chapga — sekinroq, o'ngga — tezroq"><span>${ic('clock', 15)}</span><input type="range" id="apBeat" min="${UI_BEAT_MIN}" max="${UI_BEAT_MAX}" step="0.1" aria-label="Gerb urishi tezligi (o'ngga — tezroq)" style="direction:rtl"><span>${ic('zap', 15)}</span><b id="apBeatV"></b></div>
+          <div class="note info">${ic('info', 16)}<div>Kirishdagi splash va login sahifasidagi IIV gerbining yurak urishi tezligi. Qiymat — bitta zarba davomiyligi: qancha katta bo'lsa, shuncha sekin.</div></div>
+        </div></div>`;
     const colors = `<div class="ap-lbl">Asosiy rang</div>
       <div class="ap-sw">${UI_COLORS.map(c => `<button class="ap-c" data-color="${c[0]}" title="${c[1]}"><i style="--c1:${c[2]};--c2:${c[3]}"></i><span>${c[1]}</span></button>`).join('')}
         <label class="ap-c ap-custom" title="O'z rangingizni tanlang"><i id="apCustomI">${ic('palette', 16, 2)}</i><span>Boshqa rang</span><input type="color" id="apCustom"></label></div>
@@ -160,6 +174,7 @@ PAGES['settings/appearance'] = {
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         ${card('ap-font', `<span class="card-ic">${ic('type', 18, 2.2)}</span>Shrift turi`, fonts)}
         ${card('ap-size', `<span class="card-ic">${ic('sliders', 18, 2.2)}</span>Shrift o'lchami`, size)}
+        ${card('ap-beat', `<span class="card-ic">${ic('activity', 18, 2.2)}</span>Gerb animatsiyasi <small>yurak urishi tezligi</small>`, beat)}
       </div>
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         ${card('ap-color', `<span class="card-ic">${ic('palette', 18, 2.2)}</span>Tizim ranglari`, colors)}
@@ -187,12 +202,16 @@ PAGES['settings/appearance'] = {
       const bg = t.closest('[data-bg]'); if (bg) return uiSet({ bg: bg.dataset.bg }, 'Fon tusi: ' + bg.textContent);
       const ch = t.closest('.ap-chb[data-ch]'); if (ch) return uiSet({ ch: ch.dataset.ch }, 'Sarlavha foni: ' + ch.querySelector('b').textContent);
       const r = t.closest('[data-rad]'); if (r) return uiSet({ radius: +r.dataset.rad }, 'Burchak radiusi: ' + r.textContent);
+      const bt = t.closest('#apBeats [data-beat]'); if (bt) return uiSet({ beat: +bt.dataset.beat }, `Gerb urishi: ${bt.textContent} (${beatTxt(+bt.dataset.beat)})`);
       const sr = t.closest('[data-st-reset]'); if (sr) { e.preventDefault(); const st = { ...UI.status }; delete st[sr.dataset.stReset]; return uiSet({ status: st }, 'Standart rang tiklandi'); }
     };
     $('#apReset').onclick = () => { Object.assign(UI, JSON.parse(JSON.stringify(UI_DEF))); uiSet({}, "Ko'rinish standartga qaytarildi"); };
     const fs = $('#apFs');
     fs.oninput = () => { UI.fs = +fs.value; uiApply(); this.paint(); };
     fs.onchange = () => { uiSave(); toast(`Shrift o'lchami: ${Math.round(UI.fs * 100)}%`, 'palette'); };
+    const bs = $('#apBeat');
+    bs.oninput = () => { UI.beat = +bs.value; uiApply(); this.paint(); };
+    bs.onchange = () => { uiSave(); toast('Gerb urishi: ' + beatTxt(uiBeat()), 'palette'); };
     const cu = $('#apCustom');
     cu.oninput = () => { UI.custom = cu.value; uiApply(); this.paint(); };
     cu.onchange = () => { uiSave(); toast('Asosiy rang: ' + cu.value, 'palette'); };
@@ -216,6 +235,8 @@ PAGES['settings/appearance'] = {
     on('#apBgpS [data-bgps]', 'bgps', UI.bgpS);
     on('#apBgpC [data-bgpc]', 'bgpc', UI.bgpC);
     const po = $('#apBgpOpts'); if (po) po.classList.toggle('off', UI.bgp === 'none');
+    on('#apBeats [data-beat]', 'beat', uiBeat());
+    const bs = $('#apBeat'); if (bs) { bs.value = uiBeat(); $('#apBeatV').textContent = beatTxt(uiBeat()); }
     const fs = $('#apFs'); if (fs) { fs.value = UI.fs; $('#apFsV').textContent = `${Math.round(UI.fs * 100)}% · ${fmt(14 * UI.fs)} px`; }
     const cu = $('#apCustom'), cs = getComputedStyle(document.documentElement);
     if (cu) {
