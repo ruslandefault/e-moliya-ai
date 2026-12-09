@@ -326,6 +326,15 @@ function scrollToEl(el, pad = 14) {
   if (!p) return;
   p.scrollTo({ top: el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - pad, behavior: 'smooth' });
 }
+/* Yon paneldan tanlangan sahifa qismi ~3 s yoritiladi (bir ekranda bir nechta qism bo'lsa ham qaysi biri ekani bilinadi) */
+function secHighlight(el) {
+  if (!el) return;
+  $$('.sec-hl').forEach(x => x.classList.remove('sec-hl'));
+  void el.offsetWidth; // animatsiyani qaytadan boshlash uchun
+  el.classList.add('sec-hl');
+  clearTimeout(secHighlight.t);
+  secHighlight.t = setTimeout(() => el.classList.remove('sec-hl'), 3100);
+}
 /* Sahifa (body) hech qachon siljimasin: faqat ichki kontent aylanadi */
 window.addEventListener('scroll', () => { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); });
 document.addEventListener('scroll', e => { const t = e.target; if (t && t !== document && (t === document.body || t.id === 'app' || (t.classList && (t.classList.contains('app') || t.classList.contains('main'))))) t.scrollTop = 0; }, true);
@@ -485,7 +494,8 @@ function bindGlobal() {
     if (t.dataset.go) { $('#notif').classList.remove('on'); location.hash = toHash(t.dataset.go); return; }
     if (t.dataset.sec) {
       $$('.sub-nav button').forEach(b => b.classList.toggle('on', b === t));
-      scrollToEl(document.getElementById(t.dataset.sec));
+      const el = document.getElementById(t.dataset.sec);
+      scrollToEl(el, 24); secHighlight(el); // 24 px — yoritish halqasi tepada qirqilmasin
       return;
     }
     if (t.dataset.toast) toast(t.dataset.toast, 'info');
