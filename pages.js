@@ -254,8 +254,8 @@ const taskLeft = due => {
 };
 /* Ustunda: muddati eng yaqini tepada, muddatsizlar oxirida */
 const taskSort = ids => ids.slice().sort((a, b) => { const x = taskDueIso(a) || '\uffff', y = taskDueIso(b) || '\uffff'; return x < y ? -1 : x > y ? 1 : 0; });
-/* Holat: bajarilgan / muddati o'tgan / muddati yaqin / ijroda — [nomi, badge klassi] */
-const taskStatus = id => taskColOf(id) === TASK_DONE ? ['Bajarilgan', 'b-low'] : taskOver(id) ? ["Muddati o'tgan", 'b-crit'] : taskSoon(id) ? ['Muddati yaqin', 'b-mid'] : ['Ijroda', 'b-info'];
+/* Holat: bajarilgan / muddati o'tgan / muddati yaqin / ijroda — [nomi, badge klassi, rang tokeni, ikon] */
+const taskStatus = id => taskColOf(id) === TASK_DONE ? ['Bajarilgan', 'b-low', 'success', 'checkc'] : taskOver(id) ? ["Muddati o'tgan", 'b-crit', 'danger', 'alert'] : taskSoon(id) ? ['Muddati yaqin', 'b-mid', 'warning', 'hourglass'] : ['Ijroda', 'b-info', 'primary', 'activity'];
 /* Ko'rsatkich bloklari (ikkala sahifada bir xil dizayn): [nomi, soni, rang, ikon, izoh] */
 const taskStatHtml = s => s.map(x => `<div class="card t-stat" style="--tc:var(--${x[2]})"><span class="t-stat-ic">${ic(x[3], 26, 2)}</span><div class="t-stat-b"><div class="t-stat-n">${x[0]}</div><div class="kpi-v">${x[1]}</div><div class="sub-t">${x[4]}</div></div><span class="t-stat-wm" aria-hidden="true">${ic(x[3], 96, 1.6)}</span></div>`).join('');
 /* Muddat filtri qatori (#t-bar): bosilganda / sana kiritilganda joriy sahifa yangilanadi */
@@ -469,16 +469,19 @@ PAGES['tasks/list'] = {
   },
   tableHtml() {
     const P = PAGES.tasks, ids = taskSort(Object.values(TASK_BOARD.cols).flat()).filter(id => P.fltOk(id));
-    return ids.length ? `<table class="tbl t-tbl"><thead><tr><th class="num">№</th><th>Nazorat varaqasi</th><th>Berilgan sana</th><th>Ijro muddati</th><th>Holati</th><th class="t-act-h">Amallar</th></tr></thead><tbody>
+    return ids.length ? `<table class="tbl t-tbl"><thead><tr><th class="t-no-h">№</th><th>Nazorat varaqasi</th><th>Berilgan sana</th><th>Ijro muddati</th><th>Holati</th><th class="t-act-h">Amallar</th></tr></thead><tbody>
       ${ids.map((id, i) => {
         const f = taskF(id), due = taskDueIso(id), st = taskStatus(id), o = taskOver(id), done = st[0] === 'Bajarilgan', col = TASK_COLS.find(c => c[0] === taskColOf(id));
         const desc = f.desc && f.desc !== '—' ? `<div class="t-desc">${f.desc}</div>` : '';
-        return `<tr class="click ${id === P.fresh ? 't-fresh' : ''}" data-fid="${id}">
-          <td class="num t-no">${i + 1}</td>
+        /* Sana katagi: kalendar belgisi + sana, ostida qo'shimcha satrlar */
+        const dateCell = (main, subs = [], cls = '') => `<div class="t-date ${cls}"><span class="t-cal">${ic('cal', 16, 2)}</span><div><b class="mono">${main}</b>${subs.map(x => `<small>${x}</small>`).join('')}</div></div>`;
+        const left = done ? 'Yakunlangan' : o ? `${taskLeft(due)} kechikdi` : `${taskLeft(due)} qoldi`;
+        return `<tr class="click t-row ${id === P.fresh ? 't-fresh' : ''}" data-fid="${id}" style="--sc:var(--${st[2]})">
+          <td class="t-no"><span>${i + 1}</span></td>
           <td class="t-doc"><div class="t-main">${f.title}</div>${desc}<div class="t-meta"><span class="mono">${id}</span><span class="t-pri" style="--kc:var(--${col[1]})"><i class="dot"></i>${col[0]}</span><span>${shortReg(f.reg)} · ${f.org}</span></div></td>
-          <td class="mono t-nw">${f.date || '—'}</td>
-          <td class="t-nw">${due ? `<div class="mono ${o ? 'down' : ''}">${dtShow(due)}</div><div class="t-sub ${o ? 'down' : taskSoon(id) ? 'warn-c' : ''}">${done ? 'Yakunlangan' : o ? `${taskLeft(due)} kechikdi` : `${taskLeft(due)} qoldi`}</div>` : '<span class="sub-t">—</span>'}</td>
-          <td><span class="badge ${st[1]}">${st[0]}</span></td>
+          <td class="t-nw">${dateCell(f.date || '—', [], 't-given')}</td>
+          <td class="t-nw">${due ? dateCell(dtShow(due).slice(0, 10), [`${ic('clock', 11, 2.4)} ${dtShow(due).slice(11)}`, left], 't-due') : dateCell('—', ['Belgilanmagan'], 't-given')}</td>
+          <td class="t-nw"><span class="t-st">${ic(st[3], 14, 2.4)}<span>${st[0]}</span></span></td>
           <td class="t-acts"><button class="t-act" data-a="view" title="Ko'rish" aria-label="${id}: ko'rish">${ic('eye', 16, 2)}</button><button class="t-act" data-a="stat" title="Ijro tahlili" aria-label="${id}: ijro tahlili">${ic('bar', 16, 2)}</button><button class="t-act" data-a="more" title="Boshqa amallar" aria-label="${id}: boshqa amallar" aria-haspopup="menu">${ic('dots', 16, 2.6)}</button></td>
         </tr>`;
       }).join('')}</tbody></table>`
