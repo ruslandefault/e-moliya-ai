@@ -1054,9 +1054,9 @@ button.dq-kpi.sel { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in s
 .brand-card .org small { display: block; font-size: calc(11.5px * var(--fs, 1)); opacity: .8; letter-spacing: 0; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bc-sw { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; background: rgba(255, 255, 255, .14); transition: background .15s, transform .25s; }
 .bc-sw:hover { background: rgba(255, 255, 255, .26); transform: rotate(-90deg); }
-.bc-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-.bc-meta span { white-space: nowrap; font-size: calc(11px * var(--fs, 1)); font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .14); }
-.bc-meta span:first-child { background: rgba(255, 255, 255, .92); color: var(--brand-a); }
+/* Kartochka har sahifada bir xil: yon panel menyusi uzun bo'lsa ham siqilmaydi */
+.sub > .brand-card, .sub > .sub-head, .sub > .search-in, .sub > .status-card { flex: none; }
+.brand-card .org { min-height: 58px; }
 .crumb .mod { white-space: nowrap; }
 /* Yo'l (breadcrumb) tor ekranda yoki katta shriftda boshqa tugmalar ustiga chiqmasin */
 .crumb { overflow: hidden; flex: 0 1 auto; }
@@ -1518,3 +1518,58 @@ svg.grow .pl, svg.grow .pl-in { animation: barTxt .5s ease backwards; animation-
 .la-rule-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .la-rule-t b { font-size: calc(13px * var(--fs, 1)); font-weight: 650; }
 .la-rule.off .la-rule-t, .la-rule.off .cmp-m-ic { opacity: .5; }
+
+/* ===== AI Chat: o'ng panel — tafsilot sahifasi (chat-detail.js) ===== */
+.chat-wrap.cd-on { grid-template-columns: 250px minmax(0, 1fr) 360px; }
+.ctx-def { display: flex; flex-direction: column; gap: 10px; }
+.cd { display: flex; flex-direction: column; gap: 12px; animation: cdIn .22s ease; }
+@keyframes cdIn { from { transform: translateX(10px); } to { transform: none; } }
+.ctx-def[hidden], .cd[hidden] { display: none; }
+.cd-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: calc(12.5px * var(--fs, 1)); font-weight: 650; color: var(--primary); padding: 5px 9px 5px 5px; border-radius: 9px; background: var(--primary-soft); }
+.cd-back:hover { background: color-mix(in srgb, var(--primary) 20%, var(--surface)); }
+.cd-head { display: flex; gap: 11px; align-items: center; }
+.cd-head > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cd-head b { font-size: calc(15px * var(--fs, 1)); font-weight: 750; line-height: 1.25; }
+.cd-av { width: 44px; height: 44px; border-radius: 13px; flex: none; display: grid; place-items: center; font-weight: 800; font-size: calc(13px * var(--fs, 1)); color: #fff; background: linear-gradient(135deg, var(--brand-a), var(--brand-b)); }
+.cd-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.cd-tabs { display: flex; }
+.cd-tabs button { flex: 1; }
+.cd-body { display: flex; flex-direction: column; gap: 10px; }
+.cd-sts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cd-st { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
+.cd-st span { font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
+.cd-st b { font-size: calc(15px * var(--fs, 1)); font-weight: 750; font-variant-numeric: tabular-nums; }
+.cd-spark { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 11px; border: 1px solid var(--border); }
+.cd-spark .spark { width: 100%; height: 46px; }
+.cd-sec { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: var(--text-2); }
+.cd-row { display: flex; justify-content: space-between; gap: 10px; font-size: calc(12.5px * var(--fs, 1)); padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.cd-row span { color: var(--muted); }
+.cd-row b { text-align: right; font-weight: 600; }
+.cd-flag { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
+.cd-flag > div { display: flex; flex-direction: column; gap: 2px; font-size: calc(12.5px * var(--fs, 1)); }
+.cd-flag .badge { flex: none; }
+.cd-tl { display: flex; flex-direction: column; }
+.cd-job { display: grid; grid-template-columns: 14px 1fr; gap: 10px; position: relative; padding-bottom: 14px; }
+.cd-job::before { content: ''; position: absolute; left: 6px; top: 14px; bottom: 0; width: 2px; background: var(--border); }
+.cd-job:last-child::before { display: none; }
+.cd-job > i { width: 14px; height: 14px; margin-top: 2px; border-radius: 50%; background: var(--surface); border: 3px solid var(--muted); }
+.cd-job.now > i { border-color: var(--primary); }
+.cd-job > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: calc(12.5px * var(--fs, 1)); }
+.cd-job-h { display: flex; gap: 6px; align-items: flex-start; justify-content: space-between; }
+.cd-job-h .badge { flex: none; }
+.cd-job-m { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: calc(11.5px * var(--fs, 1)); }
+.cd-job-m span { display: inline-flex; align-items: center; gap: 4px; }
+.cd-ch { margin: 0 -4px; }
+.cd-tbl td, .cd-tbl th { padding: 7px 8px; font-size: calc(12px * var(--fs, 1)); }
+.cd-list { display: flex; flex-direction: column; gap: 6px; }
+.cd-li { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); font-size: calc(12.5px * var(--fs, 1)); color: var(--text); }
+.cd-li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cd-li.click:hover { border-color: var(--primary); background: var(--primary-soft); }
+.cd-li > .badge, .cd-li > b, .cd-li > span { flex: none; }
+.cd-acts { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border); }
+.cd-acts .aa-btn, .cd-body .aa-btn.w100 { justify-content: center; }
+.cd-drawer { display: flex; flex-direction: column; gap: 12px; }
+.tbl tr.ent-row:hover td { background: var(--primary-soft); }
+.tbl tr.ent-row.ent-on td { background: color-mix(in srgb, var(--primary) 16%, var(--surface)); }
+.tbl tr.ent-row.ent-on td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+.cd-hint { margin-top: 6px; }

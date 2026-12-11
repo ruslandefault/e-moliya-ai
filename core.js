@@ -400,7 +400,6 @@ function renderSub() {
       <div class="bc-top"><span class="bc-mark">${ic('shield', 14, 2.4)}</span><span class="t">E-moliyaviy monitoring</span><span class="bc-live" title="Tizim faol"></span></div>
       <div class="org"><span class="av">${state.org.av}</span><div class="org-t"><b title="${esc(state.org.t)}">${state.org.t}</b><small>${state.user.role || 'Foydalanuvchi'}</small></div>
         <button class="bc-sw" data-toast="Tashkilot tanlash oynasi (demo)" title="Tashkilotni o'zgartirish" aria-label="Tashkilotni o'zgartirish">${ic('refresh', 15, 2.2)}</button></div>
-      <div class="bc-meta">${state.org.s.split(' · ').map(x => `<span>${x}</span>`).join('')}</div>
     </div>
     <div class="sub-head"><div><h2>${head[state.lang]}</h2><small>${[side ? side.n + " bo'lim" : pages.length ? pages.length + ' sahifa' : '', secs.length ? secs.length + ' qism' : ''].filter(Boolean).join(' · ')}</small></div><button class="sq" id="collapse" title="Panelni yig'ish">${ic('chevl', 16)}</button></div>
     <div class="search-in">${ic('search', 15)}<input id="subQ" autocomplete="off" placeholder="Shu bo'limda qidiring" /><kbd>/</kbd></div>
