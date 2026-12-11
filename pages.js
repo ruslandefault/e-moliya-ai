@@ -253,14 +253,36 @@ const taskLeft = due => {
   return d ? `${d} kun${h ? ` ${h} soat` : ''}` : h ? `${h} soat${mm ? ` ${mm} daq` : ''}` : `${Math.max(1, mm)} daq`;
 };
 /* Ustunda: muddati eng yaqini tepada, muddatsizlar oxirida */
-const taskSort = ids => ids.slice().sort((a, b) => (taskDueIso(a) || '~').localeCompare(taskDueIso(b) || '~'));
+const taskSort = ids => ids.slice().sort((a, b) => { const x = taskDueIso(a) || '\uffff', y = taskDueIso(b) || '\uffff'; return x < y ? -1 : x > y ? 1 : 0; });
+/* Holat: bajarilgan / muddati o'tgan / muddati yaqin / ijroda — [nomi, badge klassi] */
+const taskStatus = id => taskColOf(id) === TASK_DONE ? ['Bajarilgan', 'b-low'] : taskOver(id) ? ["Muddati o'tgan", 'b-crit'] : taskSoon(id) ? ['Muddati yaqin', 'b-mid'] : ['Ijroda', 'b-info'];
+/* Ko'rsatkich bloklari (ikkala sahifada bir xil dizayn): [nomi, soni, rang, ikon, izoh] */
+const taskStatHtml = s => s.map(x => `<div class="card t-stat" style="--tc:var(--${x[2]})"><span class="t-stat-ic">${ic(x[3], 26, 2)}</span><div class="t-stat-b"><div class="t-stat-n">${x[0]}</div><div class="kpi-v">${x[1]}</div><div class="sub-t">${x[4]}</div></div><span class="t-stat-wm" aria-hidden="true">${ic(x[3], 96, 1.6)}</span></div>`).join('');
+/* Muddat filtri qatori (#t-bar): bosilganda / sana kiritilganda joriy sahifa yangilanadi */
+function taskBarBind() {
+  const P = PAGES.tasks, bar = $('#t-bar');
+  bar.addEventListener('click', e => {
+    const c = e.target.closest('[data-tf]'); if (!c || c.dataset.tf === P.flt.k) return;
+    P.flt.k = c.dataset.tf; tkSet(TASK_FLT_KEY, P.flt); P.refresh();
+  });
+  bar.addEventListener('change', e => {
+    const r = e.target.closest('[data-tr]'); if (!r) return;
+    P.flt[r.dataset.tr] = r.value; tkSet(TASK_FLT_KEY, P.flt); P.refresh();
+  });
+  /* Muddat daqiqagacha: har daqiqada "qoldi"/"kechikdi" yangilanadi (sudrash, forma yoki menyu ochiq bo'lsa — kutadi) */
+  state.timers.push(setInterval(() => {
+    const b = $('#t-board');
+    if (!$('#t-bar') || (b && b.classList.contains('dragging')) || $('#modal').classList.contains('on') || $('.t-menu') || $('#t-bar').contains(document.activeElement)) return;
+    P.refresh();
+  }, 6e4));
+}
 const taskIni = w => w.split('·').pop().trim().split(' ').filter(Boolean).map(x => x[0]).join('').slice(0, 2);
 
 PAGES.tasks = {
-  sections: [['t-stats', "Ko'rsatkichlar"], ['t-board', 'Nazorat kartochkalari']],
+  sections: [['t-stats', "Ko'rsatkichlar"], ['t-board', 'Muhimlik doskasi']],
   fresh: null,
   render() {
-    return `${pageHead('listcheck', 'Kamchiliklar ijrosi nazorati', "Aniqlandi → ijrochi va muddat → xabarnoma → tashkilot javobi → SI qayta tekshiruvi → yopildi", `<button class="btn" data-toast="Takroriy kamchiliklar: 9 ta tizimli muammo (demo)">${ic('refresh', 15)} Takroriylar</button><button class="btn btn-p" id="t-add">${ic('plus', 16)} Kartochka</button>`)}
+    return `${pageHead('pie', "Ko'rsatkichlar", "Kamchiliklar ijrosi nazorati: muhimlik va shoshilinchlik doskasi", `<button class="btn" data-toast="Takroriy kamchiliklar: 9 ta tizimli muammo (demo)">${ic('refresh', 15)} Takroriylar</button><button class="btn btn-p" id="t-add">${ic('plus', 16)} Kartochka</button>`)}
     <div class="grid g-4" id="t-stats">${this.statsHtml()}</div>
     <div class="t-bar" id="t-bar">${this.fltHtml()}</div>
     <div class="sub-t t-hint">${ic('info', 13)}<span>Ustunda kartochkalar muddati bo'yicha tartiblanadi — eng yaqini tepada. Kartochkani boshqa ustunga sudrab o'tkazing (sensorli ekranda — bosib turib, keyin suring). Bosilsa — tafsilot, ${ic('edit', 12)} — tahrirlash.</span></div>
@@ -277,7 +299,7 @@ PAGES.tasks = {
       ['Muddati yaqin', soon, 'warning', 'hourglass', `${TASK_SOON_DAYS} kun ichida bajarilishi kerak`],
       ['Kechiktirilgan', late, 'danger', 'alert', 'Ijro muddati o\'tib ketgan'],
     ];
-    return s.map(x => `<div class="card t-stat" style="--tc:var(--${x[2]})"><span class="t-stat-ic">${ic(x[3], 26, 2)}</span><div class="t-stat-b"><div class="t-stat-n">${x[0]}</div><div class="kpi-v">${x[1]}</div><div class="sub-t">${x[4]}</div></div><span class="t-stat-wm" aria-hidden="true">${ic(x[3], 96, 1.6)}</span></div>`).join('');
+    return taskStatHtml(s);
   },
   /* Muddat filtri: { k, from, to } — shu brauzerda saqlanadi */
   flt: (() => { const f = tkGet(TASK_FLT_KEY, {}); return { k: TASK_FLT.some(x => x[0] === f.k) ? f.k : 'all', from: f.from || '', to: f.to || '' }; })(),
@@ -306,8 +328,10 @@ PAGES.tasks = {
     return TASK_COLS.map((c, i) => { const ids = taskSort(TASK_BOARD.cols[c[0]]).filter(id => this.fltOk(id)); return `<div class="kb-col kb-tone" data-col="${i}" style="--kc:var(--${c[1]})"><div class="kb-h"><span class="kb-t"><i class="dot"></i>${c[0]}</span><span>${ids.length}</span></div><div class="kb-d">${c[3]}</div>
       ${ids.map(id => this.cardHtml(id)).join('')}${ids.length ? '' : `<div class="kb-empty">${this.flt.k === 'all' ? "Kartochka yo'q — bu yerga sudrab tashlang" : "Bu muddat bo'yicha kartochka yo'q"}</div>`}</div>`; }).join('');
   },
-  /* Sahifani qayta chizmasdan doska va ko'rsatkichlarni yangilaydi (aylantirish joyi saqlanadi) */
+  /* Sahifani qayta chizmasdan doska va ko'rsatkichlarni yangilaydi (aylantirish joyi saqlanadi).
+     Nazorat kartochkalari sahifasida — o'sha sahifaning jadvali yangilanadi (forma va tafsilot ikkala sahifada umumiy) */
   refresh() {
+    if (state.page === 'tasks/list') return PAGES['tasks/list'].refresh();
     const b = $('#t-board'); if (!b) return;
     const x = b.scrollLeft; b.innerHTML = this.boardHtml(); b.scrollLeft = x;
     $('#t-stats').innerHTML = this.statsHtml();
@@ -329,17 +353,7 @@ PAGES.tasks = {
     });
     b.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('kb-c')) this.open(e.target.dataset.fid); });
     boardDnD(b, (id, col, idx) => this.move(id, col, idx));
-    const bar = $('#t-bar');
-    bar.addEventListener('click', e => {
-      const c = e.target.closest('[data-tf]'); if (!c || c.dataset.tf === this.flt.k) return;
-      this.flt.k = c.dataset.tf; tkSet(TASK_FLT_KEY, this.flt); this.refresh();
-    });
-    bar.addEventListener('change', e => {
-      const r = e.target.closest('[data-tr]'); if (!r) return;
-      this.flt[r.dataset.tr] = r.value; tkSet(TASK_FLT_KEY, this.flt); this.refresh();
-    });
-    /* Muddat daqiqagacha: har daqiqada "qoldi"/"kechikdi" yangilanadi (sudrash yoki forma ochiq bo'lsa — kutadi) */
-    state.timers.push(setInterval(() => { if (!$('#t-board') || $('#t-board').classList.contains('dragging') || $('#modal').classList.contains('on') || $('#t-bar').contains(document.activeElement)) return; this.refresh(); }, 6e4));
+    taskBarBind();
     this.showFresh();
   },
   /* Kartochkani ustunga (idx — sudralayotgan kartochkasiz hisoblangan o'rin) ko'chiradi */
@@ -431,6 +445,138 @@ PAGES.tasks = {
     setTimeout(() => el.title.focus(), 60);
   },
 };
+
+/* ===================== 8.1 Topshiriqlar › Nazorat kartochkalari (jadval) ===================== */
+/* Doskadagi kartochkalar bir ro'yxatda, muddati eng yaqinidan boshlab. Ma'lumot, forma, filtr — Ko'rsatkichlar sahifasi bilan umumiy */
+ICONS.dots = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>';
+PAGES['tasks/list'] = {
+  sections: [['t-stats', "Ko'rsatkichlar"], ['t-list', 'Nazorat varaqalari']],
+  render() {
+    return `${pageHead('listcheck', 'Nazorat kartochkalari', "Barcha nazorat varaqalari: berilgan sana, ijro muddati va holati — muddati eng yaqini tepada", `<button class="btn btn-p" id="t-add">${ic('plus', 16)} Kartochka</button>`)}
+    <div class="grid g-4" id="t-stats">${this.statsHtml()}</div>
+    <div class="t-bar" id="t-bar">${PAGES.tasks.fltHtml()}</div>
+    ${card('t-list', `<span class="card-ic">${ic('listcheck', 18, 2.2)}</span>Nazorat varaqalari`, `<div class="tbl-w" id="t-tbl">${this.tableHtml()}</div>`).replace('class="card "', 'class="card" style="margin-top:14px"')}`;
+  },
+  statsHtml() {
+    const all = Object.values(TASK_BOARD.cols).flat(), n = all.length;
+    const done = TASK_BOARD.cols[TASK_DONE].length, soon = all.filter(taskSoon).length, late = all.filter(taskOver).length, act = n - done;
+    return taskStatHtml([
+      ['Jami topshiriqlar', n, 'primary', 'listcheck', 'Nazoratdagi barcha nazorat varaqalari'],
+      ['Ijro muddati yaqinlashgan', soon, 'warning', 'hourglass', `${TASK_SOON_DAYS} kun ichida bajarilishi kerak`],
+      ['Bajarilgan', done, 'success', 'checkc', `Jamining ${n ? Math.round(done / n * 100) : 0}% i yakunlangan`],
+      ['Ijro jarayonida', act, 'purple', 'activity', late ? `Shundan ${late} tasi kechikkan` : "Kechikkan topshiriq yo'q"],
+    ]);
+  },
+  tableHtml() {
+    const P = PAGES.tasks, ids = taskSort(Object.values(TASK_BOARD.cols).flat()).filter(id => P.fltOk(id));
+    return ids.length ? `<table class="tbl t-tbl"><thead><tr><th class="num">№</th><th>Nazorat varaqasi</th><th>Berilgan sana</th><th>Ijro muddati</th><th>Holati</th><th class="t-act-h">Amallar</th></tr></thead><tbody>
+      ${ids.map((id, i) => {
+        const f = taskF(id), due = taskDueIso(id), st = taskStatus(id), o = taskOver(id), done = st[0] === 'Bajarilgan', col = TASK_COLS.find(c => c[0] === taskColOf(id));
+        const desc = f.desc && f.desc !== '—' ? `<div class="t-desc">${f.desc}</div>` : '';
+        return `<tr class="click ${id === P.fresh ? 't-fresh' : ''}" data-fid="${id}">
+          <td class="num t-no">${i + 1}</td>
+          <td class="t-doc"><div class="t-main">${f.title}</div>${desc}<div class="t-meta"><span class="mono">${id}</span><span class="t-pri" style="--kc:var(--${col[1]})"><i class="dot"></i>${col[0]}</span><span>${shortReg(f.reg)} · ${f.org}</span></div></td>
+          <td class="mono t-nw">${f.date || '—'}</td>
+          <td class="t-nw">${due ? `<div class="mono ${o ? 'down' : ''}">${dtShow(due)}</div><div class="t-sub ${o ? 'down' : taskSoon(id) ? 'warn-c' : ''}">${done ? 'Yakunlangan' : o ? `${taskLeft(due)} kechikdi` : `${taskLeft(due)} qoldi`}</div>` : '<span class="sub-t">—</span>'}</td>
+          <td><span class="badge ${st[1]}">${st[0]}</span></td>
+          <td class="t-acts"><button class="t-act" data-a="view" title="Ko'rish" aria-label="${id}: ko'rish">${ic('eye', 16, 2)}</button><button class="t-act" data-a="stat" title="Ijro tahlili" aria-label="${id}: ijro tahlili">${ic('bar', 16, 2)}</button><button class="t-act" data-a="more" title="Boshqa amallar" aria-label="${id}: boshqa amallar" aria-haspopup="menu">${ic('dots', 16, 2.6)}</button></td>
+        </tr>`;
+      }).join('')}</tbody></table>`
+      : `<div class="rc-empty">${ic('search', 20)}<b>${P.flt.k === 'all' ? "Nazorat varaqasi yo'q" : "Bu muddat bo'yicha nazorat varaqasi yo'q"}</b><span>Muddat filtrini o'zgartiring yoki yangi kartochka qo'shing.</span></div>`;
+  },
+  refresh() {
+    if (!$('#t-tbl')) return;
+    taskMenuClose();
+    $('#t-tbl').innerHTML = this.tableHtml();
+    $('#t-stats').innerHTML = this.statsHtml();
+    $('#t-bar').innerHTML = PAGES.tasks.fltHtml();
+    const n = PAGES.tasks.fresh && $(`#t-tbl [data-fid="${PAGES.tasks.fresh}"]`);
+    if (n) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    PAGES.tasks.fresh = null;
+  },
+  mount() {
+    const P = PAGES.tasks;
+    $('#t-add').onclick = () => P.form();
+    $('#t-tbl').addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-fid]'); if (!tr) return;
+      const id = tr.dataset.fid, a = e.target.closest('[data-a]');
+      if (!a || a.dataset.a === 'view') return P.open(id);
+      if (a.dataset.a === 'stat') return taskStatDrawer(id);
+      taskMenu(a, id);
+    });
+    taskBarBind();
+  },
+};
+
+/* Ijro tahlili: berilgan sanadan muddatgacha o'tgan vaqt, qolgan vaqt va bosqichlar */
+function taskStatDrawer(id) {
+  const f = taskF(id), due = taskDueIso(id), st = taskStatus(id), done = st[0] === 'Bajarilgan', col = TASK_COLS.find(c => c[0] === taskColOf(id));
+  const start = f.date && /^\d\d\.\d\d\.\d{4}$/.test(f.date) ? f.date.split('.').reverse().join('-') + 'T09:00' : '';
+  const t0 = start ? new Date(start).getTime() : NaN, t1 = due ? new Date(due).getTime() : NaN;
+  const span = t1 - t0, pct = done ? 100 : span > 0 ? Math.max(0, Math.min(100, Math.floor((Date.now() - t0) / span * 100))) : NaN;
+  const tone = done ? 'success' : taskOver(id) ? 'danger' : taskSoon(id) ? 'warning' : 'primary';
+  const days = span > 0 ? Math.max(1, Math.round(span / 864e5)) : null;
+  const steps = [
+    ['Nazorat varaqasi berildi', f.date || '—', 'file', true],
+    [`Toifa: ${col[0]}`, col[3], 'layers', true],
+    ['Ijro jarayoni', done ? 'Yakunlangan' : taskOver(id) ? `Muddatdan ${taskLeft(due)} o'tdi` : due ? `${taskLeft(due)} qoldi` : 'Muddat belgilanmagan', 'activity', true],
+    ['Ijro muddati', due ? dtShow(due) : '—', 'cal', done || taskOver(id)],
+    ['Bajarildi', done ? 'Ha' : 'Hali bajarilmagan', 'checkc', done],
+  ];
+  openDrawer(`${drHead('Ijro tahlili', `<span class="mono">${id}</span> · ${f.title}`, `<div style="display:flex;gap:6px;margin-top:8px"><span class="badge ${st[1]}">${st[0]}</span>${riskBadge(f.risk)}</div>`)}
+    <div class="dr-b">
+      <div class="t-ex" style="--tc:var(--${tone})">
+        <div class="t-ex-h"><span>Muddatdan foydalanildi</span><b>${isNaN(pct) ? '—' : pct + '%'}</b></div>
+        <div class="pb t-ex-pb"><i style="width:${isNaN(pct) ? 0 : pct}%"></i></div>
+        <div class="t-ex-k"><div><span>Berilgan sana</span><b class="mono">${f.date || '—'}</b></div><div><span>Ijro muddati</span><b class="mono">${due ? dtShow(due) : '—'}</b></div><div><span>Ajratilgan vaqt</span><b>${days ? days + ' kun' : '—'}</b></div><div><span>${taskOver(id) ? 'Kechikish' : 'Qolgan vaqt'}</span><b>${done ? '—' : due ? taskLeft(due) : '—'}</b></div></div>
+      </div>
+      <div><div class="sec-t" style="margin-bottom:8px">${ic('activity', 14)} Ijro bosqichlari</div>
+        <div class="t-steps">${steps.map(x => `<div class="t-step ${x[3] ? 'on' : ''}"><span>${ic(x[2], 14, 2.2)}</span><div><b>${x[0]}</b><small>${x[1]}</small></div></div>`).join('')}</div></div>
+      <div><div class="sec-t" style="margin-bottom:6px">${ic('users', 14)} Mas'ul</div><div class="fld"><span>Bo'lim / ijrochi</span><b>${f.who}</b></div><div class="fld"><span>Tashkilot va hudud</span><b>${f.org}, ${f.reg}</b></div></div>
+    </div>
+    <div class="dr-f"><button class="btn btn-p" id="t-st-open">${ic('eye', 15)} Nazorat varaqasini ochish</button><button class="btn" data-close>${ic('x', 15)} Yopish</button></div>`);
+  $('#t-st-open').onclick = () => PAGES.tasks.open(id);
+}
+
+/* "Uch nuqta" menyusi: tahrirlash, bajarildi / qayta ochish, toifani o'zgartirish, o'chirish (faqat o'zi yaratgan) */
+function taskMenuClose() { const m = $('.t-menu'); if (m) { m._off(); m.remove(); } }
+function taskMenu(btn, id) {
+  const was = $('.t-menu'); taskMenuClose(); if (was && was._id === id) return;
+  const P = PAGES.tasks, cur = taskColOf(id), done = cur === TASK_DONE;
+  const m = document.createElement('div'); m.className = 't-menu'; m.setAttribute('role', 'menu'); m._id = id;
+  m.innerHTML = `<button role="menuitem" data-m="edit">${ic('edit', 15)} Tahrirlash</button>
+    <button role="menuitem" data-m="${done ? 'reopen' : 'done'}">${ic(done ? 'refresh' : 'checkc', 15)} ${done ? 'Qayta ochish' : 'Bajarildi deb belgilash'}</button>
+    <div class="t-menu-l">Toifaga o'tkazish</div>
+    ${TASK_COLS.filter(c => c[0] !== TASK_DONE && c[0] !== cur).map(c => `<button role="menuitem" data-m="col" data-col="${esc(c[0])}" style="--kc:var(--${c[1]})"><i class="dot"></i>${c[0]}</button>`).join('')}
+    ${taskMine(id) ? `<div class="t-menu-sep"></div><button role="menuitem" class="t-menu-del" data-m="del">${ic('trash', 15)} O'chirish</button>` : ''}`;
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.right - mw, innerWidth - mw - 8)) + 'px';
+  m.style.top = (r.bottom + 6 + mh > innerHeight - 8 ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+  btn.classList.add('on');
+  const away = e => { if (!m.contains(e.target) && e.target !== btn && !btn.contains(e.target)) taskMenuClose(); };
+  const key = e => { if (e.key === 'Escape') { taskMenuClose(); btn.focus(); } };
+  const scr = () => taskMenuClose();
+  document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', key); window.addEventListener('resize', scr); window.addEventListener('hashchange', scr);
+  const content = $('#content'); if (content) content.addEventListener('scroll', scr, { once: true });
+  m._off = () => { btn.classList.remove('on'); document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', key); window.removeEventListener('resize', scr); window.removeEventListener('hashchange', scr); if (content) content.removeEventListener('scroll', scr); };
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const a = b.dataset.m;
+    if (a === 'del' && !b.classList.contains('arm')) { b.classList.add('arm'); b.innerHTML = `${ic('alert', 15)} Rostdan o'chirilsinmi?`; return; }
+    taskMenuClose();
+    if (a === 'edit') return P.form(id);
+    if (a === 'done') return P.move(id, TASK_DONE, 0);
+    if (a === 'reopen') return P.move(id, TASK_FIRST, 0);
+    if (a === 'col') return P.move(id, b.dataset.col, 0);
+    if (a === 'del') {
+      TASKS_NEW.splice(TASKS_NEW.indexOf(taskMine(id)), 1);
+      const c = TASK_BOARD.cols[taskColOf(id)]; if (c) c.splice(c.indexOf(id), 1);
+      tasksSave(); P.refresh(); toast(`${id} kartochkasi o'chirildi`, 'x');
+    }
+  });
+  const first = m.querySelector('button'); if (first) first.focus();
+}
 
 /* Doskada sudrab o'tkazish (Pointer Events): sichqoncha — 5 px siljiganda boshlanadi,
    sensor — 0.3 s bosib turilganda (shunda oddiy surish sahifani aylantiradi). Esc — bekor qilish.

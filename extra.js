@@ -22,6 +22,7 @@ const hr = (s, k = 0) => { let h = 2166136261 ^ k; for (const c of String(s)) { 
 
 /* Ichki sahifalar (menyu → sahifalar) */
 const SUBPAGES = {
+  tasks: [['tasks', "Ko'rsatkichlar", 'pie'], ['tasks/list', 'Nazorat kartochkalari', 'listcheck']],
   staff: [['staff', 'Faoliyat tahlili', 'users'], ['staff/log', 'Audit jurnali', 'history']],
   settings: [['settings/system', 'Tizim holati', 'sliders'], ['settings/coverage', 'E-Moliya menyulari qamrovi (TZ 9)', 'grid']],
 };
