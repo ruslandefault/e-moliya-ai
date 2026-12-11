@@ -87,7 +87,7 @@ PAGES.chat = {
             <span class="lang-pill" id="langPill"><b>O'zb</b> · Рус · Eng</span><div class="grow"></div><span class="sub-t" style="margin-right:6px">Enter — yuborish</span><button class="send" id="chatSend" title="Yuborish">${ic('send', 16)}</button></div></div>
         </div>
       </section>
-      <aside class="card chat-ctx" id="ctxCard">
+      <aside class="card chat-ctx" id="ctxCard"><div id="ctxDet" class="cd" hidden></div><div id="ctxDef" class="ctx-def">
         <div class="sec-t">${ic('pin', 14)} Suhbat konteksti</div>
         <div class="sub-t">SI oldingi savollardagi parametrlarni eslab qoladi</div>
         <div id="ctxBox"></div>
@@ -95,7 +95,8 @@ PAGES.chat = {
         ${["Raqamlar faqat bazadagi yozuvlardan olinadi", "Hisob-kitobni matematik dvigatel bajaradi", "Har javobda davr, modul va metodika ko'rsatiladi", "Prognoz haqiqiy ma'lumotdan ajratiladi", "Shubha qonunbuzilish deb e'lon qilinmaydi", "Ma'lumot yetmasa — ochiq aytiladi"].map(r => `<div class="rule">${ic('checkc', 14)}<span>${r}</span></div>`).join('')}
         <div class="sec-t" style="margin-top:12px">${ic('globe', 14)} Tillar</div>
         <div class="sub-t">O'zbek (adabiy va shevalar), rus, ingliz. Javob savol berilgan tilda qaytariladi.</div>
-      </aside></div>`;
+        <div class="note info cd-hint">${ic('info', 16)}<div>Javobdagi xodim, hudud yoki tashkilot qatorini bosing — uning tafsiloti shu panelda ochiladi.</div></div>
+      </div></aside></div>`;
   },
   mount() {
     if (CHAT.active === 0) seedChat();
@@ -114,7 +115,7 @@ PAGES.chat = {
       if (CHAT.convs[i]) Object.assign(CHAT, CHAT.convs[i]);
       else { CHAT.msgs = []; CHAT.ctx = { ...EMPTY_CTX }; CHAT.last = null; CHAT_HIST[i][2].forEach(q => CHAT.msgs.push({ role: 'user', text: q }, { role: 'ai', ans: answer(q) })); }
       $$('#histList .hist-i').forEach(x => x.classList.toggle('on', x === el));
-      CHARTS.length = 0; draw();
+      CHARTS.length = 0; closeEnt(); draw();
     });
     const inp = $('#chatIn');
     const go = () => { ask(inp.value, box); inp.value = ''; inp.style.height = ''; };
@@ -125,7 +126,7 @@ PAGES.chat = {
       if (CHAT.active != null && CHAT.active >= 0) CHAT.convs[CHAT.active] = { msgs: CHAT.msgs, ctx: CHAT.ctx, last: CHAT.last };
       CHAT.active = -1; CHAT.msgs = []; CHAT.ctx = { ...EMPTY_CTX }; CHAT.last = null;
       $$('#histList .hist-i').forEach(x => x.classList.remove('on'));
-      box.innerHTML = NEW_CHAT_HTML(); renderCtx(); inp.focus();
+      closeEnt(); box.innerHTML = NEW_CHAT_HTML(); renderCtx(); inp.focus();
     };
     inp.focus();
   },

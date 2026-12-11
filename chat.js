@@ -13,6 +13,7 @@ const src = (davr, modul, met) => ({ t: 'src', davr, modul, met, id: qid() });
 
 function intentOf(q) {
   const s = q.toLowerCase().replace(/[‘’ʻʼ`']/g, '');
+  if (/xodim|shaxs|odam|kimlar|сотрудник|работник|employee|people|person/.test(s)) return 'people';
   if (/prognoz|kelgusi|keyingi oy|прогноз|forecast/.test(s)) return 'forecast';
   if (/narx|цен|price/.test(s) && CHAT.last === 'xarid') return 'price';
   if (/reviziya|tekshiruv|tekshir|ревизи|audit/.test(s)) return 'audit';
@@ -43,7 +44,7 @@ function answer(q) {
     A.steps = ["Kontekstdan olindi: ko'rsatkich = ish haqi fondi, davr = 2026 yan–noy", "Saralash: hududlar kamayish tartibida", "Ulush va o'sish sur'ati hisoblandi"];
     A.blocks.push({ t: 'note', tone: 'info', icon: 'info', h: "Oldingi so'rovdagi <b>davr va ko'rsatkich saqlandi</b> — qayta ko'rsatish shart emas." });
     A.blocks.push({ t: 'text', h: L("Ish haqiga eng ko'p mablag' sarflagan 5 ta hudud:", 'Топ-5 регионов по фонду оплаты труда:', 'Top 5 regions by payroll:') });
-    A.blocks.push({ t: 'table', head: ['#', 'Hudud', 'Ish haqi fondi, mlrd', 'Ulush', "O'sish"], num: [2, 3, 4], rows: t5.map((r, i) => [i + 1, `<b>${r.n}</b>`, fmt(r.ih), fmt(r.ih / tot * 100) + '%', `<span class="up">+${fmt(r.g * 100)}%</span>`]) });
+    A.blocks.push({ t: 'table', head: ['#', 'Hudud', 'Ish haqi fondi, mlrd', 'Ulush', "O'sish"], num: [2, 3, 4], rows: t5.map((r, i) => [i + 1, `<b>${r.n}</b>`, fmt(r.ih), fmt(r.ih / tot * 100) + '%', `<span class="up">+${fmt(r.g * 100)}%</span>`]), ents: t5.map(r => 'r:' + r.id) });
     A.blocks.push(src('01.01.2026 – 27.11.2026', 'Ish haqi hisoboti', 'hisoblangan summalar, hudud bo\'yicha guruhlangan'));
     A.blocks.push({ t: 'acts' });
     A.ctx = { ...CHAT.ctx, 'Hudud': 'TOP-5 hudud' };
@@ -52,20 +53,30 @@ function answer(q) {
     A.steps = ["Kontekst: TOP-5 hudud · ish haqi fondi", "Qiyosiy davr: 2025 yan–noy (mos davr)", "Har hudud uchun farq va o'sish sur'ati hisoblandi", "Analitika moduli: xodimlar soni dinamikasi bilan solishtirildi"];
     A.blocks.push({ t: 'text', h: L("Xuddi shu 5 ta hudud 2025-yilning mos davri bilan taqqoslandi:", 'Те же 5 регионов в сравнении с аналогичным периодом 2025 г.:', 'Same 5 regions compared with the same period of 2025:') });
     A.blocks.push({ t: 'chart', kind: 'bar', h: 220, topic: 'ish haqi fondini', legend: [{ n: '2025 yan–noy', c: 'var(--cyan)' }, { n: '2026 yan–noy', c: 'var(--primary)' }], cfg: { labels: t5.map(r => r.s), full: t5.map(r => r.n), series: [{ name: '2025', data: t5.map(r => +(r.ih / (1 + r.g)).toFixed(1)), color: 'var(--cyan)' }, { name: '2026', data: t5.map(r => r.ih), color: 'var(--primary)' }] } });
-    A.blocks.push({ t: 'table', head: ['Hudud', '2025', '2026', 'Farq', "O'sish"], num: [1, 2, 3, 4], rows: t5.map(r => { const p = r.ih / (1 + r.g); return [`<b>${r.n}</b>`, fmt(p), fmt(r.ih), '+' + fmt(r.ih - p), `<span class="${r.g > .15 ? 'down' : 'up'}"><b>+${fmt(r.g * 100)}%</b></span>`]; }) });
+    A.blocks.push({ t: 'table', head: ['Hudud', '2025', '2026', 'Farq', "O'sish"], num: [1, 2, 3, 4], rows: t5.map(r => { const p = r.ih / (1 + r.g); return [`<b>${r.n}</b>`, fmt(p), fmt(r.ih), '+' + fmt(r.ih - p), `<span class="${r.g > .15 ? 'down' : 'up'}"><b>+${fmt(r.g * 100)}%</b></span>`]; }), ents: t5.map(r => 'r:' + r.id) });
     A.blocks.push({ t: 'note', tone: 'warn', icon: 'alert', h: "<b>Farg'ona viloyati:</b> ish haqi fondi +19.0% oshgan, xodimlar soni esa atigi +2.1% ga o'sgan. Tafovut sababini aniqlash uchun reviziya savoli shakllantirildi (bu hali qonunbuzilish degani emas)." });
     A.blocks.push(src('2025 va 2026 yan–noy', 'Ish haqi hisoboti · Kadrlar hisoboti', "mos davrlar taqqoslanadi; qayta hisob-kitoblar o'z davriga biriktirilgan"));
     A.blocks.push({ t: 'acts', audit: true });
+    A.blocks.push({ t: 'chips', items: ["Farg'ona viloyatida ish haqi eng ko'p oshgan xodimlarni ko'rsat"] });
     A.ctx = { ...CHAT.ctx, 'Davr': '2026 vs 2025 (yan–noy)' };
   } else if (it === 'xarid') {
-    const orgs = [["Samarqand v. hududiy boshqarmasi", 31.4, 412], ["Samarqand v. Xo'jalik boshqarmasi", 22.8, 268], ["Samarqand v. Ta'minot bo'limi", 17.9, 391], ['Samarqand v. 1-son quyi tashkilot', 12.6, 187], ["Samarqand v. O'quv markazi", 9.3, 142], ['Samarqand v. Tibbiyot muassasasi', 8.1, 119]];
+    const orgs = XARID_ORGS;
     A.steps = ["Savol mazmuni: xaridlar hajmi + eng ko'p xarid qilgan tashkilotlar", 'Hudud: Samarqand viloyati · Davr: 2026 yan–okt', "Xarid hisobotlari moduliga so'rov (521 ta tashkilot)", "Metodika XR-M2: bekor qilingan 37 ta shartnoma chiqarildi, takroriylar birlashtirildi", 'Umumiy summa hisoblandi, tashkilotlar kesimida saralandi'];
     A.blocks.push({ t: 'text', h: "Samarqand viloyatida <b>2026-yil yanvar–oktabr</b> oylarida <b>2 418 ta shartnoma</b> bo'yicha jami <b>138.7 mlrd so'm</b> xarid amalga oshirilgan. Eng ko'p xarid qilgan tashkilotlar:" });
     A.blocks.push({ t: 'chart', kind: 'bar', h: 200, topic: 'xaridlarni', cfg: { labels: orgs.map((o, i) => 'T' + (i + 1)), full: orgs.map(o => o[0]), series: [{ name: 'Xarid hajmi, mlrd', data: orgs.map(o => o[1]), color: 'var(--orange)' }] } });
-    A.blocks.push({ t: 'table', head: ['#', 'Tashkilot', 'Summa, mlrd', 'Shartnomalar', 'Ulush'], num: [2, 3, 4], rows: orgs.map((o, i) => ['T' + (i + 1), o[0], fmt(o[1]), fmt0(o[2]), fmt(o[1] / 138.7 * 100) + '%']) });
+    A.blocks.push({ t: 'table', head: ['#', 'Tashkilot', 'Summa, mlrd', 'Shartnomalar', 'Ulush'], num: [2, 3, 4], rows: orgs.map((o, i) => ['T' + (i + 1), o[0], fmt(o[1]), fmt0(o[2]), fmt(o[1] / 138.7 * 100) + '%']), ents: orgs.map((o, i) => 'o:' + i) });
     A.blocks.push(src('01.01.2026 – 31.10.2026', 'Xarid hisobotlari · UZEX hujjatlari', 'XR-M2: bekor qilinganlar chiqarilgan'));
     A.blocks.push({ t: 'acts' });
     A.ctx = { 'Ko\'rsatkich': 'Xaridlar hajmi', 'Hudud': 'Samarqand viloyati', 'Davr': '2026 yan–okt', 'Manba': 'Barcha manbalar', 'Modul': 'Xarid hisobotlari' };
+  } else if (it === 'people') {
+    const reg = regionInText(q) || REGIONS.find(r => r.n === CHAT.ctx['Hudud']) || REGIONS.find(r => r.id === 'far'), ppl = peopleOf(reg);
+    A.steps = [`Savol mazmuni: ish haqi o'sishi bo'yicha xodimlar ro'yxati · Hudud: ${reg.n}`, "Ish haqi hisoboti va Kadrlar hisobotiga nazoratli so'rov (shaxsga oid ma'lumot — niqoblangan)", "Har xodim uchun 2026 yan–noy oylik ish haqi qatori va o'sish sur'ati hisoblandi", "Ish joylari tarixi va o'rindoshliklar kadrlar bazasi bilan solishtirildi", 'Shubhali belgilar aniqlandi (qonunbuzilish deb baholanmaydi)'];
+    A.blocks.push({ t: 'text', h: `${reg.n}da 2026-yil davomida ish haqi eng ko'p oshgan <b>${ppl.length} nafar xodim</b>. Xodim qatorini bosing — o'ng panelda uning <b>ish joylari va oylik maoshlari</b> ochiladi:` });
+    A.blocks.push({ t: 'table', head: ['#', 'F.I.Sh.', 'Lavozim / tashkilot', "O'rtacha oylik, mln", "O'sish", 'Belgi'], num: [3, 4], rows: ppl.map((p, i) => [i + 1, `<b>${p.fio}</b>`, `<div class="t-main">${p.pos}</div><div class="t-sub">${p.org}</div>`, fmt(sum(p.pay.slice(-6)) / 6), `<span class="down"><b>+${fmt(p.g * 100)}%</b></span>`, riskBadge(p.risk)]), ents: ppl.map(p => p.key) });
+    A.blocks.push({ t: 'note', tone: 'warn', icon: 'alert', h: `<b>${ppl.filter(p => p.jobs.some(j => j.kind === "O'rindoshlik")).length} nafar xodim</b> bir vaqtda ikki tashkilotdan ish haqi olmoqda. Bu <b>shubhali holat</b>: ish vaqti tabellari tekshirilishi kerak.` });
+    A.blocks.push(src('01.01.2026 – 27.11.2026', 'Ish haqi hisoboti · Kadrlar hisoboti', "hisoblangan summalar; JShShIR niqoblangan, ko'rish huquqi jurnalga yoziladi"));
+    A.blocks.push({ t: 'acts', audit: true });
+    A.ctx = { 'Ko\'rsatkich': "Xodimlar ish haqi o'sishi", 'Hudud': reg.n, 'Davr': '2026 yan–noy', 'Manba': 'Barcha manbalar', 'Modul': 'Ish haqi · Kadrlar' };
   } else if (it === 'price') {
     const rows = [['Ofis qog\'ozi A4 (quti)', 182, 241, 196, 32.4, 'mid'], ['Kartrij (lazer, standart)', 410, 698, 455, 70.2, 'crit'], ['Dizel yoqilg\'isi (litr)', 11.2, 12.9, 11.6, 15.2, 'low'], ['Ofis stuli', 920, 1480, 1010, 60.9, 'high'], ['Monitor 24"', 1870, 2640, 1950, 41.2, 'high']];
     A.steps = ["Kontekstdan: Samarqand v. · 2026 yan–okt · TOP-6 tashkilot", "Bir xil mahsulotlar tasniflagich kodi bo'yicha guruhlandi (412 ta pozitsiya)", "Tashkilotlararo va respublika median narxi bilan solishtirildi", "Tafovut > 30% bo'lgan holatlar reviziya navbatiga qo'shildi"];
@@ -115,7 +126,7 @@ function renderBlocks(blocks) {
     switch (b.t) {
       case 'text': return `<p>${b.h}</p>`;
       case 'kpis': return `<div class="mini-kpis">${b.items.map(k => `<div class="stat"><span>${k[0]}</span><b>${k[1]}<small>${k[2]}</small></b></div>`).join('')}</div>`;
-      case 'table': return `<div class="tbl-w"><table class="tbl"><thead><tr>${b.head.map((h, i) => `<th class="${(b.num || []).includes(i) ? 'num' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, i) => `<td class="${(b.num || []).includes(i) ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      case 'table': return `<div class="tbl-w"><table class="tbl"><thead><tr>${b.head.map((h, i) => `<th class="${(b.num || []).includes(i) ? 'num' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r, k) => `<tr${b.ents ? ` class="click ent-row" data-ent="${b.ents[k]}" title="Tafsilotni o'ng panelda ochish"` : ''}>${r.map((c, i) => `<td class="${(b.num || []).includes(i) ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       case 'chart': { const r = aichHTML(b); mounts.push({ id: r.id, aich: true }); return r.html; }
       case 'note': return `<div class="note ${b.tone}">${ic(b.icon, 16)}<div>${b.h}</div></div>`;
       case 'cite': return `<div class="cite"><b>${ic('book', 14)} ${b.doc}</b><span>${b.art} · <span class="badge b-info nodot">${b.ed}</span></span><q>${b.q}</q><span class="sub-t">Qo'llanilish asosi: ${b.basis}</span></div>`;
@@ -249,6 +260,7 @@ function aichSel(id) {
   box.innerHTML = `<div class="aich-sel-h"><span class="aich-sel-dot" style="background:${s0.color}"></span><b>${name}</b><button class="aich-x" data-aa="unsel" title="Tanlovni bekor qilish">${ic('x', 14, 2.2)}</button></div>
     <div class="aich-sts">${vis.map(s => st(`<i style="background:${s.color}"></i>${s.name}`, s.data[i] == null ? '—' : fmt(s.data[i]))).join('')}${extra}</div>
     <div class="aich-sel-a">${reg && typeof openRegionDrill === 'function' ? `<button class="aa-btn" data-aa="drill" data-reg="${reg.id}">${ic('building', 15, 2.1)}<span>Tumanlar va tashkilotlar kesimi</span></button>` : ''}
+      ${reg ? `<button class="aa-btn" data-ent="r:${reg.id}">${ic('panel', 15, 2.1)}<span>O'ng panelda ochish</span></button>` : ''}
       <button class="aa-btn aa-main" data-ask="${esc(q)}">${ic('sparkles', 15, 2.1)}<span>AI'dan batafsil so'rash</span></button></div>`;
   box.classList.add('on');
 }
@@ -296,7 +308,7 @@ const userMsgHTML = t => `<div class="msg user"><div class="bubble-u">${esc(t)}<
 /* Boshlang'ich suhbat — TZ 3.2 dagi misol */
 function seedChat() {
   if (CHAT.msgs.length) return;
-  ["Respublika bo'yicha ish haqi xarajatlarini ko'rsat", "Eng ko'p xarajat qilgan 5 ta viloyatni ko'rsat", 'Endi o\'tgan yil bilan taqqosla'].forEach(q => {
+  ["Respublika bo'yicha ish haqi xarajatlarini ko'rsat", "Eng ko'p xarajat qilgan 5 ta viloyatni ko'rsat", 'Endi o\'tgan yil bilan taqqosla', "Farg'ona viloyatida ish haqi eng ko'p oshgan xodimlarni ko'rsat"].forEach(q => {
     CHAT.msgs.push({ role: 'user', text: q }, { role: 'ai', ans: answer(q) });
   });
 }
