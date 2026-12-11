@@ -20,6 +20,8 @@
   --orange: #f0691b;   --orange-soft: #ffeadd;
   --purple: #7c5cf6;   --purple-soft: #efeaff;
   --cyan: #0b9fc0;     --cyan-soft: #ddf5fb;
+  --yellow: #e0b000;   --yellow-soft: #fff7d1;
+  --sky: #4b9fe1;      --sky-soft: #e4f1fc;
   --pink: #e0457b;     --pink-soft: #fde6ef;
   --hm1: #16a34a; --hm2: #5cc13a; --hm3: #f2b705; --hm4: #f97316; --hm5: #ef2828;
   --brand-a: #4866ff; --brand-b: #2a3fd6;
@@ -49,6 +51,8 @@
   --orange: #ff8a3d;   --orange-soft: rgba(255, 138, 61, .14);
   --purple: #a084ff;   --purple-soft: rgba(160, 132, 255, .15);
   --cyan: #2cc7e6;     --cyan-soft: rgba(44, 199, 230, .13);
+  --yellow: #ffd84a;   --yellow-soft: rgba(255, 216, 74, .13);
+  --sky: #7cc0f5;      --sky-soft: rgba(124, 192, 245, .13);
   --pink: #ff6b9c;     --pink-soft: rgba(255, 107, 156, .14);
   --brand-a: #2563ff; --brand-b: #0f2a96;
   --shadow: 0 0 0 1px rgba(255, 255, 255, .01);
@@ -585,6 +589,14 @@ a { color: inherit; text-decoration: none; }
 .kb-ph { flex: none; border: 2px dashed color-mix(in srgb, var(--primary) 55%, transparent); background: var(--primary-soft); border-radius: 13px; }
 .kb-c.kb-ghost { position: fixed; left: 0; top: 0; z-index: 90; margin: 0; pointer-events: none; transition: none; border-color: var(--primary); box-shadow: var(--shadow-lg); opacity: .96; }
 body.kb-grabbing, body.kb-grabbing * { cursor: grabbing !important; user-select: none; }
+/* Topshiriqlar: ustun rangi (--kc) va ko'rsatkich bloklari (--tc) */
+.kb-col.kb-tone { border-top: 3px solid var(--kc); background: color-mix(in srgb, var(--kc) 7%, transparent); }
+.kb-h .kb-t { display: flex; gap: 7px; align-items: center; background: none; border: 0; padding: 0; font-size: calc(13px * var(--fs, 1)); color: var(--text); }
+.kb-h .kb-t .dot { background: var(--kc); }
+.kb-d { margin-top: -6px; padding: 0 4px 2px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 550; color: color-mix(in srgb, var(--kc) 55%, var(--text-2)); }
+.t-stat { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-left: 3px solid var(--tc); }
+.t-stat .kpi-ic { color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent); }
+.t-stat .t-stat-n { font-weight: 650; color: var(--text-2); }
 .checks { display: flex; flex-wrap: wrap; gap: 6px; }
 .checks label { display: inline-flex; gap: 6px; align-items: center; font-size: calc(12.5px * var(--fs, 1)); padding: 6px 10px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; font-weight: 550; color: var(--text); }
 .checks input { accent-color: var(--primary); }

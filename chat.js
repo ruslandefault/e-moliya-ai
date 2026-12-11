@@ -129,7 +129,7 @@ function renderBlocks(blocks) {
           <div class="aa-grp">
             <button class="aa-btn" data-toast="Javob mas'ul xodimga yuborildi (demo)">${ic('send', 15, 2.1)}<span>Mas'ulga yuborish</span></button>
             ${b.audit ? `<button class="aa-btn aa-main" data-newaudit>${ic('play', 15, 2.1)}<span>Reviziya boshlash</span></button>` : ''}
-            ${b.goAudit ? `<button class="aa-btn aa-main" data-go="audit">${ic('clip', 15, 2.1)}<span>Reviziyani kuzatish</span></button>` : ''}</div>
+            ${b.goAudit ? `<button class="aa-btn aa-main" data-go="tasks">${ic('listcheck', 15, 2.1)}<span>Topshiriqlarda kuzatish</span></button>` : ''}</div>
           <span class="grow"></span>
           <div class="aa-grp">
             <button class="aa-btn aa-soft" data-explain title="Xulosa qaysi ma'lumot va qoidalar asosida chiqqanini ko'rsatish">${ic('help', 15, 2.1)}<span>Qanday hisoblandi?</span></button>
@@ -375,5 +375,5 @@ document.addEventListener('click', e => {
       <div class="note info">${ic('info', 16)}<div>Xabar so'rov ID va javobdagi barcha qadamlar bilan birga sifat guruhiga yuboriladi.</div></div></div>
       <div class="dr-f" style="justify-content:flex-end"><button class="btn" data-close>Bekor qilish</button><button class="btn btn-p" data-close data-toast="Xabar sifat guruhiga yuborildi">${ic('send', 15)} Yuborish</button></div>`);
   }
-  if (e.target.closest('[data-newaudit]')) { location.hash = '#audit'; setTimeout(() => newAuditModal(), 120); }
+  if (e.target.closest('[data-newaudit]')) newAuditModal();
 });

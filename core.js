@@ -354,21 +354,18 @@ const drHead = (title, sub = '', extra = '') => `<div class="dr-h"><div><div cla
 /* Chap menyu tartibi: Bosh sahifa › Monitoring › AI Chat › Qonunchilik › Topshiriqlar › Boshqaruv (oxirida Yordam).
    hub: 'monitoring' | 'settings' — bo'lim menyuda ko'rinmaydi, shu bo'limning yon panelidan ochiladi (manzili o'zgarmaydi). */
 const NAV = [
-  { id: 'dashboard', icon: 'dash', uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview', t: { uz: 'Rahbariyat paneli', ru: 'Панель руководства', en: 'Executive overview' } },
-  { id: 'monitoring', icon: 'activity', uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring', t: { uz: 'Real vaqt monitoringi', ru: 'Мониторинг в реальном времени', en: 'Real-time monitoring' } },
+  { id: 'dashboard', icon: 'dash', uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview', t: { uz: 'Bosh sahifa', ru: 'Главная', en: 'Overview' } },
+  { id: 'monitoring', icon: 'activity', uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring', t: { uz: 'Monitoring', ru: 'Мониторинг', en: 'Monitoring' } },
   { id: 'chat', icon: 'sparkles', uz: 'AI Chat', ru: 'AI Чат', en: 'AI Chat', t: { uz: 'AI moliyaviy yordamchi', ru: 'AI финансовый ассистент', en: 'AI financial assistant' } },
   { id: 'legal', icon: 'scale', uz: 'Qonunchilik', ru: 'Законы', en: 'Legal', t: { uz: 'Qonunchilik nazorati', ru: 'Правовой контроль', en: 'Legal compliance' } },
   { id: 'tasks', icon: 'listcheck', uz: 'Topshiriqlar', ru: 'Поручения', en: 'Tasks', t: { uz: 'Kamchiliklar ijrosi nazorati', ru: 'Контроль исполнения', en: 'Remediation tracking' } },
   { id: 'settings', icon: 'sliders', uz: 'Boshqaruv', ru: 'Управление', en: 'Admin', t: { uz: 'Boshqaruv', ru: 'Управление', en: 'Admin' } },
-  { id: 'analytics', hub: 'monitoring', icon: 'bar', uz: 'Analitika', ru: 'Аналитика', en: 'Analytics', t: { uz: 'Moliyaviy analitika', ru: 'Финансовая аналитика', en: 'Financial analytics' } },
-  { id: 'audit', hub: 'monitoring', icon: 'clip', uz: 'Reviziya', ru: 'Ревизия', en: 'Audit', t: { uz: 'Avtomatlashtirilgan reviziya', ru: 'Автоматизированная ревизия', en: 'Automated audit' } },
-  { id: 'risks', hub: 'monitoring', icon: 'alert', uz: 'Xavflar', ru: 'Риски', en: 'Risks', t: { uz: 'Xavflar reyestri', ru: 'Реестр рисков', en: 'Risk register' } },
   { id: 'staff', hub: 'settings', icon: 'users', uz: 'Ijrochilar', ru: 'Исполнители', en: 'Staff', t: { uz: 'Ijrochilar faoliyati', ru: 'Деятельность исполнителей', en: 'Staff activity' } },
   { id: 'reports', hub: 'settings', icon: 'file', uz: 'Hisobotlar', ru: 'Отчёты', en: 'Reports', t: { uz: 'AI hisobotlari', ru: 'AI отчёты', en: 'AI reports' } },
 ];
 const state = { page: 'dashboard', lang: 'uz', timers: [], org: { av: 'RES', t: 'Respublika darajasi', s: '14 hudud · 6 092 tashkilot' }, user: { av: 'AK', n: 'A. Karimov', role: 'Rahbariyat' } };
 let canAccess = () => true;
-/* Xesh: oddiy nom (#analytics-compare); 'settings' -> 'admin' */
+/* Xesh: oddiy nom (#staff-log); 'settings' -> 'admin' */
 const toHash = p => '#' + p.replace(/^settings/, 'admin').replace('/', '-');
 const fromHash = h => { h = (h || '').replace(/^#\/?/, ''); const i = h.indexOf('-'); if (i > 0) h = h.slice(0, i) + '/' + h.slice(i + 1); return h.replace(/^admin/, 'settings'); };
 let PAGES = {};
@@ -459,10 +456,11 @@ function setTheme(t) {
 
 function route() {
   let id = (fromHash(location.hash) || 'dashboard').split('?')[0];
-  /* Alohida sahifasi yo'q bo'lim (Boshqaruv) — birinchi ochiq ichki sahifaga o'tadi */
-  const go = PAGES[id] && PAGES[id].redirect && PAGES[id].redirect();
+  if (!PAGES[id]) id = 'dashboard';
+  /* Alohida sahifasi yo'q bo'lim (Bosh sahifa, Monitoring, Boshqaruv) — birinchi ochiq ichki sahifaga o'tadi */
+  const go = PAGES[id].redirect && PAGES[id].redirect();
   if (go) { history.replaceState(null, '', toHash(go)); id = go; }
-  state.page = PAGES[id] ? id : 'dashboard';
+  state.page = id;
   state.mod = state.page.split('/')[0];
   state.denied = null;
   if (!canAccess(state.page)) { state.denied = state.page; state.page = 'denied'; }

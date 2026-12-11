@@ -3,9 +3,9 @@
    Boshqaruv:
    · Alohida sahifasi yo'q — chap yon panelda Boshqaruvning barcha bo'limlari turadi:
      menyudan olingan bo'limlar (Ijrochilar, Hisobotlar, Integratsiya) va tizim sahifalari.
-   Monitoring:
-   · O'z sahifasi bor; yon panelida Analitika, Reviziya va Xavflar bo'limlari ham turadi. Bosilganda bo'limning o'z sahifasi ochiladi
-     (manzil o'zgarmaydi). Ochiq bo'limning ichki sahifalari uning ostida ko'rinadi.
+   Monitoring va Bosh sahifa:
+   · Alohida sahifasi yo'q — yon panelda yo'nalishlar turadi, bo'lim ochilganda birinchi yo'nalishga o'tadi.
+     Bosilganda yo'nalishning o'z sahifasi ochiladi (manzil o'zgarmaydi).
    · Foydalanuvchi uchun qo'llanma — video darslar: markazda pleyer, yonida darslar ketma-ketligi.
      Administrator dars videosini yuklaydi; video shu brauzerda (IndexedDB) saqlanadi.
    ===================================================================== */
@@ -35,7 +35,7 @@ const MON_DIRS = [
   ['pension', 'Pensiya', 'Пенсии', 'Pensions', 'userg', "Pensiya va nafaqa to'lovlari monitoringi",
     ['Pensiya va nafaqa hisoblash', "To'lovlar ijrosi", "Takroriy to'lovlar", "Huquqi tugaganlarga to'lov"]],
 ];
-NAV.splice(NAV.findIndex(n => n.id === 'risks') + 1, 0, ...MON_DIRS.map(d => ({ id: d[0], hub: 'monitoring', icon: d[4], uz: d[1], ru: d[2], en: d[3], t: { uz: d[1], ru: d[2], en: d[3] } })));
+NAV.push(...MON_DIRS.map(d => ({ id: d[0], hub: 'monitoring', icon: d[4], uz: d[1], ru: d[2], en: d[3], t: { uz: d[1], ru: d[2], en: d[3] } })));
 /* "Tez orada" sahifasi: sarlavha, tavsif va rejalashtirilgan tarkib. where — qaysi bo'lim tarkibiga qo'shilgani */
 const soonPage = (id, t, icon, sub, plan, where) => {
   const sid = id.replace('/', '-') + '-soon';
@@ -52,21 +52,15 @@ MON_DIRS.forEach(([id, t, , , icon, sub, plan]) => soonPage(id, t, icon, sub, pl
 
 /* Bosh sahifa: xuddi shu yo'nalishlar — rahbariyat uchun umumlashgan ko'rinish (Bosh sahifaning ichki sahifalari).
    pages: [manzil, nomi, ikon, tez orada] — core.js renderSub() yon panelda "SAHIFALAR" ro'yxatini chizadi */
-NAV.find(n => n.id === 'dashboard').pages = [['dashboard', 'Rahbariyat paneli', 'dash'], ...MON_DIRS.map(d => ['dashboard/' + d[0], d[1], d[4], true])];
+NAV.find(n => n.id === 'dashboard').pages = MON_DIRS.map(d => ['dashboard/' + d[0], d[1], d[4], true]);
 MON_DIRS.forEach(([id, t, , , icon, , plan]) => soonPage('dashboard/' + id, t, icon, `${t}: rahbariyat uchun umumlashgan ko'rsatkichlar`, plan, 'Bosh sahifa'));
+/* Bosh sahifa va Monitoringning o'z sahifasi yo'q — birinchi ochiq yo'nalishga o'tadi */
+PAGES.dashboard = { sections: [], redirect: () => (NAV.find(n => n.id === 'dashboard').pages.find(p => canAccess(p[0])) || ['chat'])[0], render: () => '' };
+PAGES.monitoring = { sections: [], redirect: () => ((MON_DIRS.find(d => canAccess(d[0])) || [])[0]) || 'chat', render: () => '' };
 
-/* go — ochiladigan sahifa yoki bo'lim. Monitoring — o'z sahifasi bor; yo'nalishlar, Analitika, Reviziya, Xavflar uning yon panelida.
-   soon: true — sahifa hali tayyor emas, yon panelda "tez orada" belgisi chiqadi */
+/* go — ochiladigan sahifa. soon: true — sahifa hali tayyor emas, yon panelda "tez orada" belgisi chiqadi */
 const HUB_MONITORING = [
-  { t: 'Monitoring', items: [
-    { go: 'monitoring', t: 'Real vaqt monitoringi', icon: 'activity' },
-  ] },
   { t: "Yo'nalishlar", items: MON_DIRS.map(d => ({ go: d[0], t: d[1], icon: d[4], soon: true })) },
-  { t: 'Tahlil va nazorat', items: [
-    { go: 'analytics', t: 'Analitika', icon: 'bar' },
-    { go: 'audit', t: 'Reviziya', icon: 'clip' },
-    { go: 'risks', t: 'Xavflar', icon: 'alert' },
-  ] },
 ];
 const HUB = [
   { t: 'Ijro va hisobot', items: [
@@ -86,7 +80,7 @@ const HUB = [
 ];
 const HUBS = { monitoring: HUB_MONITORING, settings: HUB };
 const hubItems = (id = 'settings') => HUBS[id].flatMap(g => g.items).filter(i => canAccess(i.go));
-/* Rolning asosiy bo'limi shu yon panelda bo'lsa (masalan, revizor → Reviziya), u ro'yxat boshida alohida turadi;
+/* Rolning asosiy bo'limi shu yon panelda bo'lsa (masalan, Ijrochilar), u ro'yxat boshida alohida turadi;
    Boshqaruv esa shu bo'limdan ochiladi */
 const hubHome = (id = 'settings') => { const r = typeof ROLE_DEF !== 'undefined' && ROLE_DEF[state.role]; return r ? hubItems(id).find(i => i.go === r.home && i.go !== id) : null; };
 

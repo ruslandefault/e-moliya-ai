@@ -13,19 +13,19 @@ ICONS.phone = '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h
 const ROLE_DEF = {
   lead: { t: 'Rahbariyat', icon: 'dash', d: "Respublika bo'yicha barcha hududlar va tashkilotlar", org: { av: 'RES', t: 'Respublika darajasi', s: '14 hudud · 6 092 tashkilot' }, home: 'dashboard', scope: null },
   region: { t: 'Hududiy rahbar', icon: 'pin', d: "Faqat o'z hududi: Samarqand viloyati", org: { av: 'SAM', t: 'Samarqand viloyati', s: '14 tuman · 521 tashkilot' }, home: 'dashboard', scope: 'Samarqand viloyati', region: 'sam' },
-  auditor: { t: 'Revizor', icon: 'clip', d: 'Tayinlangan reviziyalar: Toshkent viloyati', org: { av: 'REV', t: 'Reviziya guruhi №3', s: 'Toshkent v. · 584 tashkilot' }, home: 'audit', scope: 'Toshkent viloyati (tayinlangan reviziya)' },
+  auditor: { t: 'Revizor', icon: 'clip', d: 'Tayinlangan reviziyalar: Toshkent viloyati', org: { av: 'REV', t: 'Reviziya guruhi №3', s: 'Toshkent v. · 584 tashkilot' }, home: 'tasks', scope: 'Toshkent viloyati (tayinlangan reviziya)' },
   acc: { t: 'Bosh buxgalter', icon: 'book', d: "O'z tashkiloti: Buxoro v. hududiy boshqarmasi", org: { av: 'BUX', t: 'Buxoro v. hududiy boshqarmasi', s: '1 tashkilot · 214 xodim' }, home: 'tasks', scope: "Buxoro v. hududiy boshqarmasi (o'z tashkiloti)" },
   admin: { t: 'Administrator', icon: 'sliders', d: "To'liq huquq: barcha hududlar, bo'limlar, foydalanuvchilar va sozlamalar", org: { av: 'ADM', t: 'Tizim administratori', s: "To'liq huquq · 14 hudud · 6 092 tashkilot" }, home: 'dashboard', scope: null },
 };
 const MODS = NAV.map(n => n.id);
 /* f = to'liq, v = faqat ko'rish, n = yo'q · tartib: PERM_ORDER (menyu tartibidan mustaqil) */
-const PERM_ORDER = ['dashboard', 'chat', 'analytics', 'audit', 'monitoring', 'legal', 'risks', 'tasks', 'staff', 'reports', 'settings', 'integration'];
+const PERM_ORDER = ['dashboard', 'chat', 'monitoring', 'legal', 'tasks', 'staff', 'reports', 'settings', 'integration'];
 const PERM = {};
-Object.entries({ lead: 'ffffffffffnv', region: 'fffvfvffvfnv', auditor: 'vfffvfffvfnv', acc: 'vfnnvvnfnvnn', admin: 'ffffffffffff' })
+Object.entries({ lead: 'fffffffnv', region: 'fffvfvfnv', auditor: 'vfvffvfnv', acc: 'vfvvfnvnn', admin: 'fffffffff' })
   .forEach(([r, s]) => { PERM[r] = {}; PERM_ORDER.forEach((m, i) => { PERM[r][m] = s[i]; }); });
 /* PERM_ORDER da yo'q Monitoring bo'limlari (hub.js MON_DIRS) — ruxsat Monitoringnikidek */
 NAV.filter(n => n.hub === 'monitoring' && !PERM_ORDER.includes(n.id)).forEach(n => Object.keys(PERM).forEach(r => { PERM[r][n.id] = PERM[r].monitoring; }));
-const SUBDENY ={ region: ['audit/review'], auditor: [], acc: [], lead: ['settings/access'], admin: [] };
+const SUBDENY = { region: [], auditor: [], acc: [], lead: ['settings/access'], admin: [] };
 NAV.find(n => n.id === 'settings').pages.splice(1, 0, ['settings/access', 'Foydalanuvchilar va rollar', 'users']);
 
 canAccess = page => {
@@ -151,7 +151,6 @@ function bindCred() {
 function applyRole(role, acc) {
   const r = ROLE_DEF[role], a = DEMO_ACC[acc || accOfRole(role)];
   state.role = role; state.org = r.org; state.user = { av: initials(a.n), n: a.n, role: r.t, login: acc || accOfRole(role) };
-  if (r.region) PAGES.dashboard.sel = r.region;
   if (state.f) state.f.r = r.region || '';
   store.set('em-role', role);
 }
