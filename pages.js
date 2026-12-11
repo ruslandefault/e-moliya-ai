@@ -204,8 +204,12 @@ const TASK_COLS = [
 ];
 const TASK_FIRST = TASK_COLS[0][0], TASK_DONE = 'Bajarilgan';
 const TASK_SOON_DAYS = 7; // "Muddati yaqin": shuncha kun ichida
-const TASK_DUE = { 'RV-2026-0412': '05.12.2026', 'RV-2026-0402': '10.12.2026', 'RV-2026-0307': '03.12.2026', 'RV-2026-0371': '20.11.2026', 'RV-2026-0344': '15.12.2026', 'RV-2026-0296': '25.11.2026', 'RV-2026-0271': '30.12.2026', 'RV-2026-0388': '01.12.2026', 'RV-2026-0318': '18.11.2026', 'RV-2026-0359': '08.12.2026', 'RV-2026-0331': '—', 'RV-2026-0284': '—' };
-const TASK_OVER = ['RV-2026-0371', 'RV-2026-0296', 'RV-2026-0318'];
+/* Demo kartochkalar muddati — sahifa ochilgan paytdan necha soat keyin (manfiy — kechikkan; null — muddatsiz).
+   Shunda demo har doim real ko'rinadi: bir nechtasi yaqin, bir nechtasi kechikkan. */
+const TASK_DUE_H = { 'RV-2026-0412': 5, 'RV-2026-0402': 30, 'RV-2026-0307': 52, 'RV-2026-0371': -507, 'RV-2026-0344': 98, 'RV-2026-0296': -386, 'RV-2026-0271': 458, 'RV-2026-0388': 218, 'RV-2026-0318': -555, 'RV-2026-0359': 78, 'RV-2026-0331': null, 'RV-2026-0284': null };
+/* Muddat filtri: [kalit, nomi] */
+const TASK_FLT = [['all', 'Hammasi'], ['over', 'Kechiktirilgan'], ['today', 'Bugun'], ['24h', '24 soat ichida'], ['7d', '7 kun ichida'], ['30d', '30 kun ichida'], ['range', 'Oraliq']];
+const TASK_FLT_KEY = 'em-task-filter';
 const TASK_DIRS = ['Ish haqi', 'Xaridlar', 'Buxgalteriya', "Bank-G'azna", 'Qarzdorlik', 'Asosiy vositalar', 'TMZ', 'Budjet', 'Pensiya'];
 const TASK_KEY = 'em-task-cards', BOARD_KEY = 'em-task-board';
 const tkGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } };
@@ -223,8 +227,14 @@ const TASK_BOARD = (() => {
 })();
 const tasksSave = () => { tkSet(TASK_KEY, TASKS_NEW); tkSet(BOARD_KEY, TASK_BOARD); };
 const isoLocal = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+/* Muddat daqiqagacha: 'YYYY-MM-DDTHH:MM' (mahalliy vaqt) — matn sifatida solishtiriladi */
+const isoDT = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+const nowDT = () => isoDT(new Date());
+const dtAfter = h => isoDT(new Date(Date.now() + h * 36e5));
+const dueNorm = s => /^\d{4}-\d\d-\d\d$/.test(s || '') ? s + 'T18:00' : (s || ''); // eski (faqat sana) qiymatlar — kun oxiri 18:00
+const dtShow = s => `${isoDMY(s.slice(0, 10))} ${s.slice(11, 16)}`;
+const TASK_DUE = (() => { const q = 9e5, o = {}; Object.entries(TASK_DUE_H).forEach(([id, h]) => { o[id] = h == null ? '' : isoDT(new Date(Math.round((Date.now() + h * 36e5) / q) * q)); }); return o; })();
 const isoDMY = s => s.split('-').reverse().join('.');
-const dmyISO = s => /^\d\d\.\d\d\.\d{4}$/.test(s) ? s.split('.').reverse().join('-') : '';
 const unesc = s => { const t = document.createElement('textarea'); t.innerHTML = s == null || s === '—' ? '' : String(s); return t.value; };
 const taskColOf = id => Object.keys(TASK_BOARD.cols).find(c => TASK_BOARD.cols[c].includes(id));
 const taskMine = id => TASKS_NEW.find(x => x.id === id);
@@ -233,19 +243,17 @@ const taskF = id => {
   const f = FINDINGS.find(x => x.id === id); if (!f) return null;
   return { ...f, ...(TASK_BOARD.edits[id] || {}), st: taskColOf(id) || f.st };
 };
-const taskDueIso = id => { const f = taskF(id); return f.dueIso != null ? f.dueIso : dmyISO(TASK_DUE[id] || ''); };
-const taskOver = id => {
-  if (taskColOf(id) === TASK_DONE) return false;
-  const f = taskF(id); if (f.dueIso != null) return !!f.dueIso && f.dueIso < isoLocal(new Date());
-  return TASK_OVER.includes(id);
-};
+const taskDueIso = id => { const f = taskF(id); return f.dueIso != null ? dueNorm(f.dueIso) : (TASK_DUE[id] || ''); };
+const taskOver = id => { const due = taskDueIso(id); return taskColOf(id) !== TASK_DONE && !!due && due < nowDT(); };
 /* Muddati yaqin: bajarilmagan, kechikmagan va muddati TASK_SOON_DAYS kun ichida */
-const taskSoon = id => {
-  if (taskColOf(id) === TASK_DONE || taskOver(id)) return false;
-  const due = taskDueIso(id); if (!due) return false;
-  const now = new Date(), lim = new Date(); lim.setDate(lim.getDate() + TASK_SOON_DAYS);
-  return due >= isoLocal(now) && due <= isoLocal(lim);
+const taskSoon = id => { const due = taskDueIso(id); return taskColOf(id) !== TASK_DONE && !!due && due >= nowDT() && due <= dtAfter(TASK_SOON_DAYS * 24); };
+/* Qolgan / o'tgan vaqt: "2 kun 4 soat", "3 soat 15 daq", "40 daq" */
+const taskLeft = due => {
+  const m = Math.round(Math.abs(new Date(due) - Date.now()) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+  return d ? `${d} kun${h ? ` ${h} soat` : ''}` : h ? `${h} soat${mm ? ` ${mm} daq` : ''}` : `${Math.max(1, mm)} daq`;
 };
+/* Ustunda: muddati eng yaqini tepada, muddatsizlar oxirida */
+const taskSort = ids => ids.slice().sort((a, b) => (taskDueIso(a) || '~').localeCompare(taskDueIso(b) || '~'));
 const taskIni = w => w.split('·').pop().trim().split(' ').filter(Boolean).map(x => x[0]).join('').slice(0, 2);
 
 PAGES.tasks = {
@@ -254,7 +262,8 @@ PAGES.tasks = {
   render() {
     return `${pageHead('listcheck', 'Kamchiliklar ijrosi nazorati', "Aniqlandi → ijrochi va muddat → xabarnoma → tashkilot javobi → SI qayta tekshiruvi → yopildi", `<button class="btn" data-toast="Takroriy kamchiliklar: 9 ta tizimli muammo (demo)">${ic('refresh', 15)} Takroriylar</button><button class="btn btn-p" id="t-add">${ic('plus', 16)} Kartochka</button>`)}
     <div class="grid g-4" id="t-stats">${this.statsHtml()}</div>
-    <div class="sub-t t-hint">${ic('info', 13)}<span>Kartochkani boshqa ustunga sudrab o'tkazing (sensorli ekranda — bosib turib, keyin suring). Bosilsa — tafsilot, ${ic('edit', 12)} — tahrirlash.</span></div>
+    <div class="t-bar" id="t-bar">${this.fltHtml()}</div>
+    <div class="sub-t t-hint">${ic('info', 13)}<span>Ustunda kartochkalar muddati bo'yicha tartiblanadi — eng yaqini tepada. Kartochkani boshqa ustunga sudrab o'tkazing (sensorli ekranda — bosib turib, keyin suring). Bosilsa — tafsilot, ${ic('edit', 12)} — tahrirlash.</span></div>
     <div class="kb" id="t-board">${this.boardHtml()}</div>`;
   },
   /* [nomi, soni, rang, ikon, izoh] */
@@ -270,19 +279,39 @@ PAGES.tasks = {
     ];
     return s.map(x => `<div class="card t-stat" style="--tc:var(--${x[2]})"><span class="t-stat-ic">${ic(x[3], 26, 2)}</span><div class="t-stat-b"><div class="t-stat-n">${x[0]}</div><div class="kpi-v">${x[1]}</div><div class="sub-t">${x[4]}</div></div><span class="t-stat-wm" aria-hidden="true">${ic(x[3], 96, 1.6)}</span></div>`).join('');
   },
+  /* Muddat filtri: { k, from, to } — shu brauzerda saqlanadi */
+  flt: (() => { const f = tkGet(TASK_FLT_KEY, {}); return { k: TASK_FLT.some(x => x[0] === f.k) ? f.k : 'all', from: f.from || '', to: f.to || '' }; })(),
+  fltOk(id) {
+    const { k, from, to } = this.flt, due = taskDueIso(id);
+    if (k === 'all') return true;
+    if (!due) return false;
+    if (k === 'over') return taskOver(id);
+    if (k === 'today') return due.slice(0, 10) === nowDT().slice(0, 10);
+    if (k === 'range') return (!from || due >= from) && (!to || due <= to);
+    const h = { '24h': 24, '7d': 168, '30d': 720 }[k];
+    return due >= nowDT() && due <= dtAfter(h);
+  },
+  fltHtml() {
+    const f = this.flt, all = Object.values(TASK_BOARD.cols).flat(), n = all.filter(id => this.fltOk(id)).length;
+    return `<span class="t-bar-l">${ic('clock', 15, 2.2)} Muddat bo'yicha:</span>
+      <div class="filter-chips">${TASK_FLT.map(([k, t]) => `<button class="fchip ${f.k === k ? 'on' : ''}" data-tf="${k}">${t}</button>`).join('')}</div>
+      ${f.k === 'range' ? `<div class="t-range"><label>dan<input type="datetime-local" step="60" data-tr="from" value="${esc(f.from)}"></label><label>gacha<input type="datetime-local" step="60" data-tr="to" value="${esc(f.to)}"></label></div>` : ''}
+      <span class="t-bar-n">${f.k === 'all' ? `Jami: <b>${all.length}</b>` : `Topildi: <b>${n}</b> / ${all.length}`}</span>`;
+  },
   cardHtml(id) {
-    const f = taskF(id), o = taskOver(id), due = taskDueIso(id);
-    return `<div class="kb-c ${o ? 'overdue' : ''} ${id === this.fresh ? 'kb-fresh' : ''}" data-fid="${id}" tabindex="0"><div class="id"><span class="mono">${id}</span><span class="kb-r">${riskBadge(f.risk)}<button class="kb-ed" data-edit title="Tahrirlash" aria-label="${id} kartochkasini tahrirlash">${ic('edit', 13, 2.1)}</button></span></div><b>${f.title}</b><div class="sub-t">${shortReg(f.reg)} · ${f.org}</div><div class="f"><span style="display:flex;gap:6px;align-items:center"><span class="mini-av">${taskIni(f.who)}</span>${f.who.split('·')[0].trim()}</span><span class="${o ? 'down' : ''}" style="font-weight:600">${ic('cal', 12)} ${due ? isoDMY(due) : '—'}</span></div>${o ? `<span class="badge b-crit" style="align-self:flex-start">Muddati o'tgan</span>` : ''}</div>`;
+    const f = taskF(id), o = taskOver(id), due = taskDueIso(id), done = taskColOf(id) === TASK_DONE, soon = taskSoon(id);
+    return `<div class="kb-c ${o ? 'overdue' : ''} ${id === this.fresh ? 'kb-fresh' : ''}" data-fid="${id}" tabindex="0"><div class="id"><span class="mono">${id}</span><span class="kb-r">${riskBadge(f.risk)}<button class="kb-ed" data-edit title="Tahrirlash" aria-label="${id} kartochkasini tahrirlash">${ic('edit', 13, 2.1)}</button></span></div><b>${f.title}</b><div class="sub-t">${shortReg(f.reg)} · ${f.org}</div><div class="f"><span style="display:flex;gap:6px;align-items:center"><span class="mini-av">${taskIni(f.who)}</span>${f.who.split('·')[0].trim()}</span><span class="${o ? 'down' : ''}" style="font-weight:600;white-space:nowrap" title="Ijro muddati">${ic('cal', 12)} ${due ? dtShow(due) : '—'}</span></div>${o ? `<span class="badge b-crit" style="align-self:flex-start">Muddati o'tgan · ${taskLeft(due)}</span>` : due && !done ? `<span class="badge ${soon ? 'b-mid' : 'b-muted'} nodot t-left">${ic('clock', 11, 2.4)} ${taskLeft(due)} qoldi</span>` : ''}</div>`;
   },
   boardHtml() {
-    return TASK_COLS.map((c, i) => { const ids = TASK_BOARD.cols[c[0]]; return `<div class="kb-col kb-tone" data-col="${i}" style="--kc:var(--${c[1]})"><div class="kb-h"><span class="kb-t"><i class="dot"></i>${c[0]}</span><span>${ids.length}</span></div><div class="kb-d">${c[3]}</div>
-      ${ids.map(id => this.cardHtml(id)).join('')}${ids.length ? '' : `<div class="kb-empty">Kartochka yo'q — bu yerga sudrab tashlang</div>`}</div>`; }).join('');
+    return TASK_COLS.map((c, i) => { const ids = taskSort(TASK_BOARD.cols[c[0]]).filter(id => this.fltOk(id)); return `<div class="kb-col kb-tone" data-col="${i}" style="--kc:var(--${c[1]})"><div class="kb-h"><span class="kb-t"><i class="dot"></i>${c[0]}</span><span>${ids.length}</span></div><div class="kb-d">${c[3]}</div>
+      ${ids.map(id => this.cardHtml(id)).join('')}${ids.length ? '' : `<div class="kb-empty">${this.flt.k === 'all' ? "Kartochka yo'q — bu yerga sudrab tashlang" : "Bu muddat bo'yicha kartochka yo'q"}</div>`}</div>`; }).join('');
   },
   /* Sahifani qayta chizmasdan doska va ko'rsatkichlarni yangilaydi (aylantirish joyi saqlanadi) */
   refresh() {
     const b = $('#t-board'); if (!b) return;
     const x = b.scrollLeft; b.innerHTML = this.boardHtml(); b.scrollLeft = x;
     $('#t-stats').innerHTML = this.statsHtml();
+    $('#t-bar').innerHTML = this.fltHtml();
     this.showFresh();
   },
   showFresh() {
@@ -300,6 +329,17 @@ PAGES.tasks = {
     });
     b.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('kb-c')) this.open(e.target.dataset.fid); });
     boardDnD(b, (id, col, idx) => this.move(id, col, idx));
+    const bar = $('#t-bar');
+    bar.addEventListener('click', e => {
+      const c = e.target.closest('[data-tf]'); if (!c || c.dataset.tf === this.flt.k) return;
+      this.flt.k = c.dataset.tf; tkSet(TASK_FLT_KEY, this.flt); this.refresh();
+    });
+    bar.addEventListener('change', e => {
+      const r = e.target.closest('[data-tr]'); if (!r) return;
+      this.flt[r.dataset.tr] = r.value; tkSet(TASK_FLT_KEY, this.flt); this.refresh();
+    });
+    /* Muddat daqiqagacha: har daqiqada "qoldi"/"kechikdi" yangilanadi (sudrash yoki forma ochiq bo'lsa — kutadi) */
+    state.timers.push(setInterval(() => { if (!$('#t-board') || $('#t-board').classList.contains('dragging') || $('#modal').classList.contains('on') || $('#t-bar').contains(document.activeElement)) return; this.refresh(); }, 6e4));
     this.showFresh();
   },
   /* Kartochkani ustunga (idx — sudralayotgan kartochkasiz hisoblangan o'rin) ko'chiradi */
@@ -330,7 +370,7 @@ PAGES.tasks = {
   /* Yangi kartochka (id yo'q) yoki mavjudini tahrirlash formasi */
   form(id) {
     const ed = id ? taskF(id) : null;
-    const today = new Date(), d14 = new Date(); d14.setDate(d14.getDate() + 14);
+    const today = new Date(), d14 = new Date(); d14.setDate(d14.getDate() + 14); d14.setHours(18, 0, 0, 0);
     const req = '<i class="req" aria-hidden="true">*</i>';
     const opt = a => a.map(x => `<option>${x}</option>`).join('');
     openModal(`${drHead(ed ? 'Kartochkani tahrirlash' : 'Yangi nazorat kartochkasi', ed ? `<span class="mono">${id}</span> · o'zgarishlar shu brauzerda saqlanadi` : 'Kamchilikni ijro nazoratiga olish: ijrochi, muddat va bosqich')}
@@ -345,7 +385,7 @@ PAGES.tasks = {
         <label class="form-r">Summa, mln so'm<input name="sum" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></label>
         <label class="form-r" data-req><span>Mas'ul bo'lim ${req}</span><input name="dept" maxlength="60" placeholder="Masalan: Buxgalteriya bo'limi"></label>
         <label class="form-r" data-req><span>Ijrochi (F.I.O.) ${req}</span><input name="who" maxlength="60" placeholder="Masalan: Rahimova D."></label>
-        <label class="form-r" data-req="due"><span>Ijro muddati ${req}</span><input name="due" type="date"></label>
+        <label class="form-r" data-req="due"><span>Ijro muddati (sana va vaqt) ${req}</span><input name="due" type="datetime-local" step="60"></label>
         <label class="form-r">Bosqich<select name="col">${opt(TASK_COLS.map(c => c[0]))}</select></label>
       </div>
       <label class="form-r">Tavsif<textarea name="desc" maxlength="600" placeholder="Nima aniqlandi, qaysi davr va hujjatlar bo'yicha"></textarea></label>
@@ -357,7 +397,7 @@ PAGES.tasks = {
     /* Qiymatlar (tahrirda — kartochkadan); ro'yxatda yo'q qiymat bo'lsa, variant sifatida qo'shiladi */
     const setSel = (s, v) => { if (![...s.options].some(o => o.value === v)) s.add(new Option(v, v)); s.value = v; s.dispatchEvent(new Event('change')); };
     const parts = ed ? ed.who.split('·') : [];
-    const val = ed ? { title: ed.title, org: ed.org, dept: parts[0] || '', who: parts.length > 1 ? parts[parts.length - 1] : '', sum: ed.sum || '', due: taskDueIso(id), desc: ed.desc, action: ed.action } : { due: isoLocal(d14) };
+    const val = ed ? { title: ed.title, org: ed.org, dept: parts[0] || '', who: parts.length > 1 ? parts[parts.length - 1] : '', sum: ed.sum || '', due: taskDueIso(id), desc: ed.desc, action: ed.action } : { due: isoDT(d14) };
     Object.entries(val).forEach(([k, v]) => { el[k].value = unesc(v).trim(); });
     setSel(el.reg, ed ? unesc(ed.reg) : 'Toshkent viloyati'); setSel(el.dir, ed ? unesc(ed.dir) : 'Ish haqi'); setSel(el.cat, ed ? unesc(ed.cat) : 'Moliyaviy xavf');
     setSel(el.risk, ed ? ed.risk : 'mid'); setSel(el.col, ed ? taskColOf(id) : TASK_FIRST);
