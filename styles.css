@@ -573,6 +573,19 @@ a { color: inherit; text-decoration: none; }
 /* ===== Topshiriqlar doskasi: tahrirlash va sudrab o'tkazish ===== */
 .t-hint { display: flex; gap: 6px; align-items: center; margin-top: 14px; }
 .t-hint .ic { flex: none; }
+/* Topshiriqlar: muddat filtri */
+.t-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.t-bar-l { display: inline-flex; gap: 6px; align-items: center; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: var(--text-2); }
+.t-bar .fchip { cursor: pointer; }
+.t-bar .fchip:not(.on):hover { border-color: var(--border-strong); color: var(--text); }
+.t-range { display: flex; flex-wrap: wrap; gap: 8px; }
+.t-range label { display: inline-flex; gap: 6px; align-items: center; font-size: calc(12px * var(--fs, 1)); color: var(--muted); font-weight: 600; }
+.t-range input { border: 1px solid var(--border-strong); background: var(--surface-2); border-radius: 9px; padding: 5px 8px; font: inherit; font-size: calc(12.5px * var(--fs, 1)); color: var(--text); }
+.t-range input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.t-bar-n { margin-left: auto; font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+.t-bar-n b { color: var(--text); }
+.kb-c .t-left { align-self: flex-start; display: inline-flex; gap: 4px; align-items: center; }
+.kb-c .f { flex-wrap: wrap; gap: 6px 8px; }
 .kb-c { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .kb-c:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .kb-c .kb-r { display: flex; gap: 4px; align-items: center; }
