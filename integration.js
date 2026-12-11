@@ -128,71 +128,18 @@ const INT_SYS = [
 
 /* ===================== IIV ichki axborot tizimlari ===================== */
 ICONS.shapes = '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>';
-ICONS.idcard = '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>';
-ICONS.usercheck = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>';
 ICONS.door = '<path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56Z"/>';
-ICONS.brain = '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/>';
 
-/* [nomi, tavsifi, ikonka (bo'sh = shapes), ruxsat berilgan] — IIV ichki portali katalogidan */
+/* [nomi, tavsifi, ikonka (bo'sh = shapes), ruxsat berilgan] — E-Moliya bilan integratsiya qilinadigan IIV ichki tizimlari */
 const IIV_SYS = [
-  [`Tashkiliy departament raqamli tizimi`, `Tashkiliy departament`, '', 1],
-  [`Tezkor navbatchi`, `Ichki ishlar organlarida navbatchilik qismlarini boshqarish tizimi`],
-  [`Ijtimoiy himoya`, `Xodimlarga ijtimoiy himoya ajratish`],
+  [`Ijtimoiy himoya`, `Xodimlarga ijtimoiy himoya ajratish`, 'shield'],
   [`Xodimbay ishlash daftari elektron axborot tizimi`, `E-XID`, 'layers'],
-  [`Xizmat guvohnomasini rasmiylashtirish tizimi`, `E-guvohnoma`, 'idcard'],
-  [`Test sinovlarini qabul qilish axborot tizimi`, `E-test`, 'listcheck'],
-  [`Nomzodlarni qabul qilish axborot tizimi`, `E-nomzod`, 'usercheck'],
-  [`IIOda elektron psixologik xizmat ko'rsatish axborot tizimi`, `E-psixologiya`, 'brain'],
   [`E-kadr`, `Markazlashgan avtomatlashtirilgan axborot tizimi`, 'users'],
-  [`Ma'muriy binolarga kirib chiqishini nazorat qilish axborot tizimi`, `E-turniket`, 'door'],
-  [`Sport mashg'ulotlarini nazorat qilish tizimi`, `E-sport`],
-  [`Raqamli ta'lim`, `Ta'lim sohasida faoliyatni elektronlashtirish va ma'lumotlar bazalarini yagona platformasi`],
-  [`IYP admin`, `IYP admin paneli`],
-  [`IYP user`, `IYP user paneli`],
-  [`Менинг инспекторим`, `Профилактика инспекторларининг фаолиятини KPI баҳолаш`],
-  [`Ishonch`, `Ishonch`],
-  [`"Ягона миграция"`, `Мигрантлар билан профилактик суҳбат ўтказиш`],
-  [`Е-инспектор психолог`, `Инспектор психологларнинг фаолиятини назорат қилиш`],
-  [`e-chegirma.iiv.uz`, `e-chegirma.iiv.uz`],
-  [`E-ijtimoiy vaziyat`, `Jamiyatdagi ijtimoiy keskinlikka baho berish, tahlil etish va bashoratlarni olish`],
-  [`Himoya orderlari nazorati`, `Tazyiq va zo'ravonlikdan jabrlangan xotin-qizlarni hisobga olish yagona axborot tizimi`],
-  [`Ijtimoiy profilaktika tizimi`, `Ijtimoiy profilaktika obyektlarni ro'yxatga olish va ular bilan ishlash`],
-  [`Назорат-лицензия фаолиятининг автоматлаштирилган`, `Litsenziya`],
-  [`E-kinolog AAT`, `Kinologiya xizmati jarayonlarni avtomatlashtirish orqali elektron shaklga o'tish va nazorat qilish`],
-  [`Nazoratga olingan shaxslarni monitoring qilish`, `Nazoratdagi shaxslarning jamoat xavfsizligi xizmatiga kelib biometrik ma'lumotlar asosida ro'yxatdan o'tishi`],
-  [`"E-voyaga yetmaganlar"`, `"E-voyaga yetmaganlar"`],
-  [`Nazorat-litsenziya faoliyati AAT`, `IIV bo'linmalari tomonidan amalga oshiriladigan ichki ishlar organlarining nazorat-litsenziyalash bo'yicha jarayonlarini avtomatlashtirish`],
-  [`E-patrul`, `Fuqarolar shaxsiga aniqlik kiritish tizimi`],
-  [`Вақтинчалик сақлаш ҳибсхоналарининг назорат-мониторинги`, `E-vsx`],
-  [`E-himoya`, `Jabrlangan fuqarolarga SOS tugmasi orqali tezkor holatda yordam ko'rsatish`],
-  [`"KPI" kompleks axborot tizimi`, `Jamoat xavfsizligi departamenti markaziy apparati hamda Jamoat tartibini saqlash xizmatining Patrul-post xizmati`],
-  [`e-vsx`, `vaqtincha saqlash xibsxonalari tizimi`],
-  [`E-muhokama`, `Jinoyatlarni sektor rahbarlari muhokama o'tkazish platformasi`],
-  [`E-huquq tartibot`, `Huquqbuzarliklar profilaktikasi sohasida faoliyatni elektronlashtirish va ma'lumotlar bazalarini yagona platformasi`],
-  [`E-probatsiya`, `Sud tomonidan kelgan hukmlarni hisobga olish, ijro etilishini nazorat qilish va psixologik portretini shakllantirish`],
-  [`YHXX "YAAT"`, `Yo'l harakati xavfsizligi xizmatining yagona avtomatlashtirilgan axborot tizimi`],
-  [`Tushuntirish xati va murojaatlarni qabul qilish tizimi`, `Profilaktika xodimlari uchun tushuntirish xati hamda murojaatlar ichki mobil ilovalari uchun integratsiya qilish`],
-  [`E-kinologiya`, `E-kinologiya`],
-  [`yoriqnoma`, `yoriqnoma.iiv.uz`],
-  [`Raqamli tex-hisob`, `Xodimlarga biriktirilgan texnik vositalarning hisobi`],
-  [`Raqamli Texnologiyalar va Huquqiy Statistika Departamenti`, `RTBVAHSD`],
-  [`Yagona integratsiya shlyuzi`, `Boshqaruv paneliga autentifikatsiyadan o'tib kirish va shlyuzga qo'shilgan servislarini boshqarish uchun`],
-  [`Onlayn navbat tizimi`, `Boshqaruv paneliga autentifikatsiyadan o'tib kirish va onlayn navbat tizimini boshqarish uchun (Developer)`],
-  [`Onlayn navbat tizimi Dev`, `Boshqaruv paneliga autentifikatsiyadan o'tib kirish va onlayn navbat tizimini boshqarish uchun (Developer)`],
-  [`Jinoiy-huquqiy statistika`, `"Elektron jinoiy-huquqiy statistika" yagona axborot tizimi`],
-  [`Ma'muriy huquqbuzarliklarni ro'yxatga olish`, `"E-Ma'muriy ish" axborot tizimi`],
-  [`Integrallashgan ma'lumotlar banki`, `"IMB" axborot tizimi`],
-  [`Elektron hujjat aylanish tizimi`, `"DOC.IIV.UZ"`, 'filetext'],
-  [`Ошхона тизими`, `Ошхона тизими`],
-  [`Ishonch tizimi`, `ishonch tizimi`],
-  [`Raqamli telefon`, `Xodimlarning ichki va shaxsiy telefon raqamlari`],
-  [`Mahkumlarni hisobini yuritish va nazorat qilish tizimi`, `"E-Mahkum" axborot tizimi`],
-  [`"E-Med" axborot tizimi`, `"E-Med" axborot tizimi`],
-  [`E - Moliya`, `Moliya va Moddiy texnika ta'minoti departamenti faoliyatni elektronlashtirish va ma'lumotlar bazalarini yagona platformasi`, '', 1],
-  [`Nazorat-taftish tizimi`, `Yillik reja va vakolatnomaga asoslangan, nazorat-taftish jarayonlarini boshqaruvchi va aniqlangan kamchiliklar ijrosini nazorat qiluvchi tizim`],
+  [`E-moliya`, `Moliya va Moddiy texnika ta'minoti departamenti faoliyatni elektronlashtirish va ma'lumotlar bazalarini yagona platformasi`, 'wallet', 1],
+  [`E-mehmon`, `Mehmonlarni ro'yxatga olish axborot tizimi`, 'door'],
 ].map(([n, d, i, open]) => ({ n, d, i: i || 'shapes', open: !!open }));
-/* Faollik statistikasi (portalga kirishlar) */
-const IIV_ACT = [{ n: 'Tashkiliy departament raqamli tizimi', v: 80, c: 'var(--primary)' }, { n: 'Ichki yagona platforma', v: 47, c: 'var(--success)' }];
+/* Faollik statistikasi (portal orqali kirishlar) */
+const IIV_ACT = [{ n: 'E-moliya', v: 47, c: 'var(--primary)' }, { n: 'E-kadr', v: 32, c: 'var(--success)' }, { n: 'Ijtimoiy himoya', v: 18, c: 'var(--orange)' }, { n: 'E-XID', v: 12, c: 'var(--purple)' }, { n: 'E-mehmon', v: 9, c: 'var(--cyan)' }];
 
 PAGES.integration = {
   sections: [['ii-kpi', 'Umumiy holat'], ['ii-src', "E-Moliya manbalari"], ['ii-sys', 'IIV axborot tizimlari'], ['ii-stat', 'Faollik statistikasi']],
@@ -260,14 +207,14 @@ PAGES.integration = {
       $('#iiSend').onclick = () => { this.req.add(i); this.drawSys(); };
       return;
     }
-    const self = s.n === 'E - Moliya';
+    const self = s.n === 'E-moliya', act = IIV_ACT.find(a => a.n === s.n || a.n === s.d);
     openDrawer(`${drHead(s.n, 'IIV ichki axborot tizimi', `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-low">Ruxsat berilgan</span>${self ? '<span class="tag">Joriy tizim</span>' : ''}</div>`)}
       <div class="dr-b">
         <div class="ig-dr-head"><span class="ii-ic" style="width:52px;height:52px;border-radius:14px">${ic(s.i, 24, 2)}</span><div><b>${esc(s.d)}</b><span class="sub-t">Ichki yagona platforma orqali</span></div></div>
         <div>
           <div class="kv"><span>Ulanish</span><b>Yagona integratsiya shlyuzi</b></div>
           <div class="kv"><span>Kirish huquqi</span><b>Faqat o'qish</b></div>
-          <div class="kv"><span>Portal orqali kirishlar</span><b>${fmt0(self ? IIV_ACT[1].v : IIV_ACT[0].v)}</b></div>
+          <div class="kv"><span>Portal orqali kirishlar</span><b>${act ? fmt0(act.v) : '—'}</b></div>
         </div>
       </div>
       <div class="dr-f">${self ? `<button class="btn btn-p" data-go="dashboard">${ic('dash', 15)} Bosh sahifaga</button>` : `<button class="btn btn-p" data-toast="${esc(s.n)} ochilmoqda (demo)">${ic('ext', 15)} Tizimga o'tish</button>`}<button class="btn" data-close>${ic('x', 15)} Yopish</button></div>`);
