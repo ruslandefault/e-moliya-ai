@@ -268,7 +268,7 @@ PAGES.tasks = {
       ['Muddati yaqin', soon, 'warning', 'hourglass', `${TASK_SOON_DAYS} kun ichida bajarilishi kerak`],
       ['Kechiktirilgan', late, 'danger', 'alert', 'Ijro muddati o\'tib ketgan'],
     ];
-    return s.map(x => `<div class="card t-stat" style="--tc:var(--${x[2]})"><span class="kpi-ic">${ic(x[3], 18, 2.2)}</span><div><div class="sub-t t-stat-n">${x[0]}</div><div class="kpi-v">${x[1]}</div><div class="sub-t">${x[4]}</div></div></div>`).join('');
+    return s.map(x => `<div class="card t-stat" style="--tc:var(--${x[2]})"><span class="t-stat-ic">${ic(x[3], 26, 2)}</span><div class="t-stat-b"><div class="t-stat-n">${x[0]}</div><div class="kpi-v">${x[1]}</div><div class="sub-t">${x[4]}</div></div><span class="t-stat-wm" aria-hidden="true">${ic(x[3], 96, 1.6)}</span></div>`).join('');
   },
   cardHtml(id) {
     const f = taskF(id), o = taskOver(id), due = taskDueIso(id);
