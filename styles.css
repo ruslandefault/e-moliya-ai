@@ -1575,13 +1575,12 @@ svg.grow .pl, svg.grow .pl-in { animation: barTxt .5s ease backwards; animation-
 .cd-hint { margin-top: 6px; }
 
 /* ===================== Qonunchilik › AI norma nazorati (legal-ai.js) ===================== */
-.ln-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.ln-kpi { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); min-width: 0; }
-.ln-kpi.tint { background: color-mix(in srgb, var(--cs) 75%, var(--surface)); border-color: color-mix(in srgb, var(--c) 25%, var(--border)); }
-.ln-kic { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; flex: none; color: var(--c); background: var(--cs); }
-.ln-kpi.tint .ln-kic { color: #fff; background: var(--c); }
-.ln-kpi b { display: block; font-size: calc(24px * var(--fs, 1)); font-weight: 760; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.ln-kpi span:not(.ln-kic) { font-size: calc(12px * var(--fs, 1)); color: var(--text-2); font-weight: 550; }
+.ln-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+/* Ko'rsatkichlar Topshiriqlar bloklari (.t-stat) dizaynida — 5 ustunga sig'ishi uchun ixchamroq */
+.ln-kpis .t-stat { gap: 12px; padding: 16px 14px 16px 18px; min-height: 100px; }
+.ln-kpis .t-stat-ic { width: 46px; height: 46px; border-radius: 14px; }
+.ln-kpis .t-stat-ic svg { width: 22px; height: 22px; }
+.ln-kpis .t-stat .kpi-v { font-size: calc(26px * var(--fs, 1)); }
 .ln-grid { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr) minmax(0, 310px); gap: 14px; margin-top: 14px; align-items: start; }
 .ln-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ln-tg .ic { transition: transform .2s; }
@@ -1669,7 +1668,7 @@ svg.grow .pl, svg.grow .pl-in { animation: barTxt .5s ease backwards; animation-
 .ln-case .btn { align-self: flex-end; }
 .ln-all { width: 100%; justify-content: center; margin-top: 10px; }
 @media (max-width: 1400px) { .ln-grid { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); } .ln-cases { grid-column: 1 / -1; } .ln-cl { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); max-height: none; } }
-@media (max-width: 1100px) { .ln-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .ln-grid { grid-template-columns: minmax(0, 1fr); } .ln-rs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .ln-grid { grid-template-columns: minmax(0, 1fr); } .ln-rs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ln-lf { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .ln-lf .seg { flex-wrap: wrap; }
 .ln-lf .search-in { flex: 1; min-width: 200px; }
