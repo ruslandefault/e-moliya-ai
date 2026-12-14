@@ -157,40 +157,7 @@ function newAuditModal() {
   $('#startAudit').onclick = () => { closeModal(); toast("Reviziya boshlandi: 12 ta yo'nalish navbatga qo'yildi", 'play'); };
 }
 
-/* ===================== 6. Qonunchilik ===================== */
-const DOCS = [
-  ["Davlat xaridlari to'g'risida", 'Qonun', 'Amalda', '01.03.2026 tahriri', 'b-low'], ['Budjet kodeksi', 'Kodeks', 'Amalda', "2026 yil o'zgartirishlari", 'b-low'], ['Mehnat kodeksi', 'Kodeks', 'Amalda', '2025 tahriri', 'b-low'],
-  ["Buxgalteriya hisobi to'g'risida", 'Qonun', 'Amalda', '2024 tahriri', 'b-low'], ["Budjet tashkilotlarida ish haqi hisoblash tartibi", 'VM qarori', "O'zgartirilgan", '15.11.2026 yangi tahrir', 'b-mid'],
-  ['Smetani tuzish va ijro etish tartibi', 'VM qarori', 'Amalda', '2025 tahriri', 'b-low'], ["Budjetdan tashqari mablag'larni sarflash tartibi", 'Idoraviy', 'Bekor qilingan', '31.12.2025 dan', 'b-crit'],
-  ["Inventarizatsiya o'tkazish tartibi", 'BHMS', 'Amalda', '2023 tahriri', 'b-low'], ['Xizmat safari xarajatlarini qoplash', 'VM qarori', 'Amalda', '2026 tahriri', 'b-low'], ['Ichki nazorat reglamenti', 'Ichki', 'Amalda', '2026 tahriri', 'b-low'],
-];
-PAGES.legal = {
-  sections: [], // yon panelda "Sahifa qismlari" ko'rsatilmaydi
-  art: 1,
-  render() {
-    const arts = [["Xarid usulini tanlash", "Xarid usuli tovar qiymati va xarid turiga qarab belgilanadi; chegara summalari amaldagi tahrirga muvofiq qo'llanadi.", 12], ["Xaridni bo'lib yuborishning taqiqlanishi", "Buyurtmachi bir turdagi tovarlarni xarid qilishni xarid usulini tanlash talablarini chetlab o'tish maqsadida qismlarga bo'lishga haqli emas.", 47], ['Manfaatlar to\'qnashuvi', "Xarid ishtirokchisi bilan aloqador shaxslar xarid komissiyasi tarkibiga kiritilmaydi; aloqadorlik qonunchilikdagi mezonlar asosida belgilanadi.", 9], ["Shartnoma tuzish va ijro", "Shartnoma xarid natijalariga muvofiq tuziladi; summani o'zgartirish faqat belgilangan hollarda yo'l qo'yiladi.", 21]];
-    const imp = [["Yangi hujjat aniqlandi", '15.11.2026', 'done'], ['Mazmuni tahlil qilindi', '3 ta band', 'done'], ["Avvalgi tahrir bilan farq", 'ustama stavkasi o\'zgardi', 'done'], ["Ta'sir doirasi", '3 modul', 'done'], ["Tashkilotlarga ta'siri baholandi", '2 814 tashkilot', 'done'], ["Mas'ullarga ogohlantirish", '128 xodim', 'done'], ["Keyingi operatsiyalar yangi talab bo'yicha tekshiriladi", '01.12.2026 dan', 'run']];
-    return `${pageHead('scale', 'Qonunchilik nazorati', "Operatsiya qaysi sanada bajarilgan bo'lsa, o'sha sanadagi amaldagi tahrir bo'yicha tekshiriladi", `<label class="fsel"><span class="fl">Tekshiruv sanasi</span><select><option>14.06.2026 (operatsiya sanasi)</option><option>27.11.2026 (bugun)</option><option>01.01.2025</option></select></label><button class="btn btn-p" data-toast="Hujjat yuklash: PDF / DOCX (demo)">${ic('plus', 16)} Hujjat qo'shish</button>`)}
-    <div class="grid" style="grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,330px)" id="legalGrid">
-      ${card('l-docs', 'Normativ hujjatlar <small>3 482 ta</small>', `<div class="search-in" style="margin-bottom:10px">${ic('search', 15)}<input placeholder="Norma yoki modda bo'yicha qidirish"></div><div class="filter-chips" style="margin-bottom:10px">${['Barchasi', 'Qonunlar', 'VM qarorlari', 'Idoraviy', 'Ichki'].map((t, i) => `<button class="fchip ${i === 0 ? 'on' : ''}" data-toast="Filtr: ${t}">${t}</button>`).join('')}</div>
-        <div class="doc-l">${DOCS.map((d, i) => `<div class="doc-i ${i === 0 ? 'on' : ''}" data-toast="Hujjat ochildi (demo)"><b>${d[0]}</b><div class="m"><span class="tag">${d[1]}</span><span class="badge ${d[4]}">${d[2]}</span><span class="sub-t">${d[3]}</span></div></div>`).join('')}</div>`)}
-      ${card('l-view', `${ic('book', 16)} Davlat xaridlari to'g'risida`, `<div class="sub-t">Tahrirlar tarixi</div>
-        <div class="tline">${[['Kuchga kirdi', '2021', 'old'], ["O'zgartirish", '2023', 'old'], ["O'zgartirish", '2025', 'old'], ['Joriy tahrir', '01.03.2026', 'cur']].map(t => `<div class="tl-i ${t[2]}"><b>${t[1]}</b><br>${t[0]}</div>`).join('')}</div>
-        <div class="note info" style="margin:8px 0 12px">${ic('info', 16)}<div>Tekshiruv sanasi <b>14.06.2026</b> — <b>01.03.2026 tahriri</b> qo'llanmoqda. Bekor qilingan normalar amaldagilardan ajratilgan.</div></div>
-        <div id="arts">${arts.map((a, i) => `<div class="art ${i === this.art ? 'on' : ''}" data-art="${i}"><h5><span>${i + 20}-modda. ${a[0]}</span><span class="badge b-info nodot">${a[2]} ta holat</span></h5><p>${a[1]}</p></div>`).join('')}</div>
-        <div class="sec-t" style="margin-top:6px">${ic('link', 14)} Bog'langan nazorat qoidalari</div>
-        <div class="acts" style="margin-top:6px"><span class="tag">XR-014 Bo'lib xarid qilish</span><span class="tag">XR-021 Chegara yaqinidagi summalar</span><span class="tag">XR-030 Qisqa muddatda bir xil xaridlar</span></div>`, `<span class="badge b-low">Amalda</span><button class="btn btn-sm" data-go="legal/chat">${ic('sparkles', 13)} So'rash</button>`)}
-      ${card('l-imp', "Qonunchilik o'zgarishi ta'siri", `<div class="ins" style="margin-bottom:12px"><span class="badge b-mid nodot" style="align-self:flex-start">Yangi · 15.11.2026</span><b style="font-size:calc(13px * var(--fs, 1))">Budjet tashkilotlarida ish haqi hisoblash tartibiga o'zgartirish</b><span class="sub-t">Ta'sir: Ish haqi, Kadrlar, E-Hisobotlar modullari</span></div>
-        <div class="plan">${imp.map((p, i) => `<div class="plan-i"><span class="st ${p[2]}">${p[2] === 'done' ? ic('check', 14, 2.6) : '<span class="spin"></span>'}</span><span style="font-size:calc(12.5px * var(--fs, 1))">${p[0]}</span><span class="r">${p[1]}</span></div>`).join('')}</div>
-        <div class="note warn" style="margin-top:10px">${ic('help', 16)}<div>3-band ikki xil talqin qilinishi mumkin — <b>yurist ko'rib chiqishi kerak</b>.</div></div>`)}
-    </div>`;
-  },
-  mount() {
-    $$('#arts .art').forEach(a => a.onclick = () => { this.art = +a.dataset.art; $$('#arts .art').forEach(x => x.classList.toggle('on', x === a)); });
-    const fit = () => { const g = $('#legalGrid'); if (g) g.style.gridTemplateColumns = innerWidth < 1200 ? 'minmax(0,1fr)' : 'minmax(0,300px) minmax(0,1fr) minmax(0,330px)'; };
-    fit(); window.addEventListener('resize', fit);
-  },
-};
+/* ===================== 6. Qonunchilik — sahifa legal-ai.js da (AI norma nazorati) ===================== */
 ICONS.link = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
 
 /* ===================== 8. Topshiriqlar (ijro nazorati) ===================== */

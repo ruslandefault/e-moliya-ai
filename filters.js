@@ -134,7 +134,7 @@ function cfInject(root) {
   if (CF_SKIP.test(state.page)) return;
   root.querySelectorAll('.card').forEach((c, i) => {
     const h = c.querySelector(':scope > .card-h');
-    if (!h) return;
+    if (!h || c.classList.contains('no-cf')) return; /* no-cf: ro'yxat/navigatsiya kartochkalari — filtr ma'nosiz */
     if (!c.dataset.cfk) c.dataset.cfk = state.page + '|' + (c.id || 'i' + i);
     if (!h.querySelector(':scope > .cf-btn, :scope > .r > .cf-btn')) {
       const r = h.querySelector(':scope > .r') || h;
