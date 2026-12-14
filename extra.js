@@ -161,29 +161,6 @@ PAGES['settings/coverage'] = {
   },
 };
 
-/* ===================== 5.2 Operatsiyani qonunga tekshirish (Qonunchilik sahifasiga) ===================== */
-const LEGAL_CHECK = {
-  ih: ["Ish haqi hisoblash · IH-06/2026-118 · 3-son QT, Toshkent v.", [["Xodim tegishli lavozimda ishlayaptimi?", 'ok', 'Kadrlar buyrug\'i № 14-k'], ['Shtat jadvali mavjud va tasdiqlanganmi?', 'ok', '05.01.2026'], ['Ish haqi stavkasi to\'g\'rimi?', 'ok', 'Tarif setkasi, 12-razryad'], ['Ustama va qo\'shimcha to\'lovlar uchun asos bormi?', 'bad', "2 ta ustama bo'yicha buyruq yo'q"], ['Mukofotlash tartibiga rioya qilinganmi?', 'bad', 'Mukofot buyrug\'i topilmadi'], ['Ishlangan vaqt va hisob mosmi?', 'warn', '3 kunlik tafovut (tabel)'], ["Soliq va ushlanmalar to'g'rimi?", 'ok', 'JShDS 12%'], ['Summalar tegishli hisobvaraqlarda aks etganmi?', 'ok', 'Memorial order 5'], ["To'lov tegishli tartibda amalga oshirilganmi?", 'bad', "Takroriy to'lov topshiriqnomasi"]]],
-  xr: ['Davlat xaridi · UZEX-26-118842 · 1-son QT, Toshkent v.', [['Xarid usuli', 'ok', 'Tanlov — summa chegarasiga mos'], ['Rejalashtirish', 'ok', 'Xarid rejasida bor'], ["E'lon qilish", 'ok', '10 kun muddat bilan'], ["Takliflarni ko'rib chiqish", 'warn', 'Takliflar farqi 1.4% — kelishilganlik alomati'], ["G'olibni aniqlash", 'warn', 'Affillanganlik tekshirilmoqda'], ['Shartnoma tuzish', 'ok', '5 ish kuni ichida'], ['Tovarni qabul qilish', 'ok', 'Dalolatnoma bor'], ["To'lovni amalga oshirish", 'ok', "G'azna orqali, to'g'ri modda"]]],
-};
-const _legalRender = PAGES.legal.render, _legalMount = PAGES.legal.mount;
-PAGES.legal.lc = 'ih';
-PAGES.legal.render = function () {
-  return _legalRender.call(this) + card('l-check', "Operatsiyani qonunchilikka tekshirish <small>TZ 5.2 · operatsiya sanasidagi tahrir bo'yicha</small>", `<div id="lcBody"></div>`, `<div class="seg" id="lcSeg"><button data-k="ih" class="on">Ish haqi</button><button data-k="xr">Davlat xaridi</button></div>`).replace('class="card "', 'class="card" style="margin-top:14px"');
-};
-PAGES.legal.mount = function () {
-  _legalMount.call(this);
-  const draw = () => {
-    const c = LEGAL_CHECK[this.lc], m = { ok: ['checkc', 'ok-c', 'Muvofiq'], bad: ['xc', 'bad-c', 'Nomuvofiq'], warn: ['alert', 'warn-c', 'Tekshirilmoqda'] };
-    const bad = c[1].filter(x => x[1] === 'bad').length;
-    $('#lcBody').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b>${c[0]}</b><span style="display:flex;gap:6px"><span class="badge b-low">${c[1].filter(x => x[1] === 'ok').length} muvofiq</span><span class="badge b-crit">${bad} nomuvofiq</span><span class="badge b-mid">${c[1].filter(x => x[1] === 'warn').length} tekshirilmoqda</span></span></div>
-      <div class="grid g-11" style="margin-top:0">${[c[1].slice(0, Math.ceil(c[1].length / 2)), c[1].slice(Math.ceil(c[1].length / 2))].map(col => `<div>${col.map(x => `<div class="qa-step"><span class="${m[x[1]][1]}">${ic(m[x[1]][0], 16)}</span><span><b style="font-weight:600">${x[0]}</b><br><span class="sub-t">${x[2]}</span></span><span class="res ${m[x[1]][1]}">${m[x[1]][2]}</span></div>`).join('')}</div>`).join('')}</div>
-      ${bad ? `<div class="note warn" style="margin-top:10px">${ic('scale', 16)}<div>Nomuvofiqliklar ${this.lc === 'ih' ? "Mehnatga haq to'lash tartibi" : "Davlat xaridlari to'g'risidagi Qonun"} (01.03.2026 tahriri) bo'yicha baholandi. Yakuniy huquqiy xulosani yurist beradi.</div></div>` : ''}`;
-  };
-  draw();
-  $('#lcSeg').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; this.lc = b.dataset.k; $$('#lcSeg button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
-};
-
 /* ===================== AI Chat: budjet, qarzdorlik, pensiya savollari (3.1) ===================== */
 const _answerBase = answer;
 answer = function (q) {
