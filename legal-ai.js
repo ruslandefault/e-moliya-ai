@@ -144,9 +144,10 @@ PAGES.legal = {
   sections: [], // yon panelda "Sahifa qismlari" ko'rsatilmaydi
   area: 'xr', doc: 0, tab: 'norms', lg: 0, lq: '', fNorm: '', fSt: '', all: false, open: true, q: '', row: -1,
   render() {
-    const kp = [['file', '124', 'Jami normativ hujjatlar', 'primary'], ['listcheck', '534', 'Jami nazorat normalari', 'purple'], ['alert', '23', 'Aniqlangan buzilishlar', 'danger'], ['checkc', '511', 'Muvofiq holatlar', 'success'], ['trend', '95.7%', 'Rioya etish darajasi', 'purple']];
+    /* Ko'rsatkich bloklari — Topshiriqlar sahifasidagi dizaynda: [nomi, qiymat, rang, ikon, izoh] */
+    const kp = [['Jami normativ hujjatlar', '124', 'primary', 'file', '8 ta qonunchilik sohasi bo\'yicha'], ['Jami nazorat normalari', '534', 'purple', 'listcheck', 'AI tomonidan uzluksiz tekshiriladi'], ['Aniqlangan buzilishlar', '23', 'danger', 'alert', 'Norma talabiga nomuvofiq holatlar'], ['Muvofiq holatlar', '511', 'success', 'checkc', 'Talablarga to\'liq mos keladi'], ['Rioya etish darajasi', '95.7%', 'sky', 'trend', '534 normadan 511 tasi bajarilgan']];
     return `${pageHead('scale', 'AI Norma Nazorati', "Qonunchilik normalari ijrosini avtomatik tahlil qilish va aniqlangan nomuvofiqliklar monitoringi", `<button class="btn" data-toast="Davr tanlash oynasi (demo)">${ic('cal', 16)} <span class="sub-t">Monitoring davri:</span> <b>01.01.2026 – 27.11.2026</b></button><button class="btn" id="lnRefresh">${ic('refresh', 16)} Yangilash</button><button class="btn btn-p" data-toast="Hisobot PDF ko'rinishida tayyorlandi (demo)">${ic('download', 16)} Hisobot yuklash</button>`)}
-    <div class="ln-kpis">${kp.map(k => `<div class="ln-kpi ${k[3] === 'danger' || k[3] === 'success' ? 'tint' : ''}" style="--c:var(--${k[3]});--cs:var(--${k[3]}-soft)"><span class="ln-kic">${ic(k[0], 22)}</span><div><b>${k[1]}</b><span>${k[2]}</span></div></div>`).join('')}</div>
+    <div class="ln-kpis">${taskStatHtml(kp)}</div>
     <div class="ln-grid">
       <div class="ln-col">
         <section class="card ln-areas no-cf"><div class="card-h"><h3>Qonunchilik sohalari</h3><div class="r"><button class="tb-btn ln-tg ${this.open ? '' : 'off'}" id="lnToggle" title="Yig'ish / yoyish">${ic('chev', 16)}</button></div></div><div id="lnAreas"></div></section>
